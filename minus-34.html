@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="−34°">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>−34° · Ралли и спринт · v92 · Pioneer</title>
+<title>−34° · Ралли и спринт · v93 · Pioneer</title>
 <script>
 // Set up touch handling before parsing the game bundle and compiling shaders.
 (()=>{
@@ -231,8 +231,6 @@ body.clean #hud,body.clean #actions{display:none}
 }
 @media(max-width:365px){#openAudio small{display:none}.mixBox header{gap:5px}.mixBox header button{font-size:11px}.mixBox .listen{padding:8px}#mixRPM{font-size:10px}.listenBar button{padding-inline:5px;font-size:11px}}
 @media(max-height:300px){.mixBox{overflow:auto;display:block;touch-action:pan-y}#mixControls{overflow:visible}}
-#gladePractice{background:#12161bc2;border-color:#ffffff40;height:44px}
-#gladePractice:hover,#gladePractice:focus-visible{background:#2b3038}
 @media(min-width:761px) and (max-width:1120px){#intro .keyBar{display:none}}
 @media(max-width:375px){#intro .row{gap:7px}#intro .row button{padding-inline:9px;font-size:13px}}
 #seatPanel #speedLensEnabled{height:27px;padding:3px 10px;font-size:12px}
@@ -2300,7 +2298,7 @@ const phoneText={
    if(column>=0)for(const [k,row] of Object.entries(dictionary))words[k]=row[column];
    root.lang=languages[active][2];
    decimal=new Intl.NumberFormat(root.lang,{numberingSystem:'latn'}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';
-   document.title='−34° · '+tr('Ралли и спринт')+' · v92 · Pioneer';
+   document.title='−34° · '+tr('Ралли и спринт')+' · v93 · Pioneer';
    document.getElementById('load').textContent=tr('Подготовка трассы…');
  }
  function select(code){
@@ -2343,7 +2341,6 @@ const phoneText={
 </div><h1 dir="ltr">−34°</h1>
 <button id="openGarage" type="button" title="Гараж" aria-haspopup="dialog" aria-controls="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9.5L12 4l9 5.5V20h-6v-6H9v6H3ZM7.5 11.5h9"/></svg><span>Гараж</span></button>
 <div class="row"><button id="start" class="primary"><kbd>W</kbd> Дать газ <svg viewBox="0 0 20 20"><path d="M5 4l5 6-5 6M11 4l5 6-5 6"/></svg></button>
-<button id="gladePractice" title="Тренировка с отметки 1 060 м"><kbd>G</kbd> К поляне</button>
 <div class="keyBar"><span><kbd>A</kbd><kbd>D</kbd> Руль</span><span><kbd>S</kbd> Тормоз</span><span><kbd>Пробел</kbd> Ручник</span></div></div>
 <div id="routeInfo"><button id="copyCode" title="Скопировать код трассы"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg><span id="seedLabel"></span></button><button id="newRally">Новая трасса</button><span id="miniBest"></span></div></div>
 <div class="map"><svg id="mapView" viewBox="0 0 320 66" aria-label="Профиль трассы"></svg><div class="mapLegend"><span id="mapCaption">BMW E34 &nbsp; · &nbsp; Задний привод</span><span id="bestIntro"></span></div></div>
@@ -2413,9 +2410,6 @@ const phoneText={
 </div>
 <div class="helpRow"><b>Газ · тормоз / задний ход</b><span><kbd>W</kbd> <kbd>S</kbd> &nbsp; или &nbsp; ↑ ↓</span></div>
 <div class="helpRow"><b>Руль · ручник</b><span><kbd>A</kbd> <kbd>D</kbd> &nbsp; <kbd>Пробел</kbd></span></div>
-<div class="helpRow"><b>На старте · к поляне<span id="straightHelp" hidden> / к прямой</span></b><span><kbd>G</kbd> <kbd id="straightKey" hidden>J</kbd></span></div>
-<div class="helpRow" hidden id="fastHelp"><b>На старте · разгон со 110 км/ч</b><span><kbd>Shift</kbd> <kbd>J</kbd></span></div>
-<div class="helpRow" hidden id="eventHelp"><b>На старте и в тренировке · особые участки</b><span><kbd>N</kbd></span></div>
 <div class="helpRow"><b>На старт</b><span><kbd>R</kbd></span></div>
 <div class="helpRow"><b>Дворники · скрыть интерфейс</b><span><kbd>E</kbd> <kbd>H</kbd></span></div>
 <div class="helpRow"><b>Обзор · пауза</b><span>Потянуть мышью &nbsp; <kbd>Esc</kbd></span></div>
@@ -52488,46 +52482,11 @@ float lampShadow(int i,vec3 p,vec3 n) {
         station: (m) => m <= 0 ? m : get(Math.floor(m / D)).station(m),
         bendsBetween,
         sector: at,
-        // A training jump must not build the intervening kilometres. Resolve
-        // just the address, then construct the selected sector on demand.
-        // Choose an existing run-out that begins on a descent. Skip
-        // unsuitable sectors without generating their geometry or changing the road.
-        fastEntry() {
-          for (let i = 1; i < 2048; i++) {
-            const span = runout(i);
-            if (span < 185 || !longHill(i - 1) || longHill(i)) continue;
-            const s = i * L, from = s - span + 1, to = s + span;
-            const a = get(i - 1).elev(from), b = get(i).elev(to);
-            if (a - b > 12 && b <= edgeY(i) + 1.5) return Math.ceil(get(i - 1).metres(from));
-          }
-          return null;
-        },
-        practiceSite(kind) {
-          for (let i = 0; i < 2048; i++) {
-            if (kind === "crest" && longHill(i)) return get(i).hill.summit - 180;
-            if (kind === "opening" && !meadow(i) && noise(i, 94) < 0.43) {
-              const p = get(i).opening;
-              if (!p) continue;
-              return p.centre - p.span - 36;
-            }
-            if (kind === "narrow" || kind === "wide") {
-              const span = runout(i);
-              if (!span) continue;
-              const p = straightAt(i, span);
-              if (kind === "narrow" ? p.shift < 0 : p.shift > 0) return p.centre - span + 2;
-            }
-          }
-          return null;
-        },
         width: (s) => straightShift(s, at(s).straight),
         note(m) {
           let i = max(0, Math.floor(m / D));
           for (const p of get(i).turns) if (m < p.end - 4) return p.note;
           return get(i + 1).turns[0].note;
-        },
-        practice() {
-          const p = get(1).glade;
-          return Math.floor(get(1).metres(p.centre - p.span - 83));
         },
         bank(s) {
           for (const b of at(s).turns) {
@@ -60815,7 +60774,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         [247, 10, 26, 18, 31, 11, 86, 12, 11, 15, 17, 41, 6, 31, 12, 6, 3, 3, 1],
         [271, 8, 29, 20, 25, 8, 91, 11, 13, 16, 14, 42, 5, 25, 15, 7, 4, 2, 1],
         [300, 11, 25, 27, 24, 8, 80, 10, 12, 13, 12, 33, 9, 28, 11, 5, 5, 3, 1],
-        [350, 10, 21, 28, 25, 8, 74, 10, 11, 15, 12, 25, 8, 25, 13, 5, 4, 2, 1],
+        [350, 10, 21, 28, 25, 8, 74, 10, 11, 15, 12, 25, 8, 25, 13, 5, 4, 2, 1],
         [420, 9, 19, 26, 24, 8, 70, 11, 12, 16, 13, 24, 8, 24, 12, 5, 4, 2, 1]
       ];
       const N = 1024, low = [], high = [], breath = [];
@@ -62548,7 +62507,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         const metres = Math.floor(max(0, m));
         return metres < 1e3 ? unitText(metres, "\u043C") : unitText((metres / 1e3).toFixed(3), "\u043A\u043C");
       }, saveDistance = function(force = false) {
-        if (!endless || practice || !car || !highWater) return;
+        if (!endless || !car || !highWater) return;
         const metres = Math.floor(highWater);
         rankedRun?.progress(metres, car.t, force);
         if (metres <= (best || 0) || !force && metres - lastSaved < 100) return;
@@ -62669,10 +62628,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (mode === "ready" || tuning(mode) || mode === "pause" && returnMode === "ready") return;
         if (movie.active) {
           movie.stop();
-          get("moviePanel").addEventListener("close", () => restart(0, false, true), { once: true, signal: lifetime.signal });
+          get("moviePanel").addEventListener("close", () => restart(true), { once: true, signal: lifetime.signal });
           return;
         }
-        restart(0, false, true);
+        restart(true);
       }, setCar = function(key, quiet) {
         const spec = CAR_SPECS[key] || CAR_SPECS.bmw;
         activeCar = CAR_SPECS[key] ? key : "bmw";
@@ -62705,12 +62664,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           if (cap) cap.textContent = tr(ct.map).replace(" · ", " \u00A0·\u00A0 ");
         }
         if (garage) garage.labels();
-      }, restart = function(m = 0, fastStart = false, toGrid = false) {
-        if (sprintMode && m !== 0) {
-          m = 0;
-          fastStart = false;
-          toGrid = true;
-        }
+      }, restart = function(toGrid = false) {
         if (movie.active) {
           movie.stop();
           return;
@@ -62719,33 +62673,20 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         atGrid = false;
         waitForTriggers = toGrid;
         audioDrive.reset();
-        if (!m) trainingIndex = 0;
         saveDistance(true);
         rankedRun = null;
         highWater = 0;
-        streamAround(roadStation(m));
+        rallyAssisted = null;
+        streamAround(roadStation(0));
         updateLanternWords.reset?.();
         clearKeys();
         resetFrames();
         personal();
-        car = newCar(m);
-        mark = m;
+        car = newCar(0);
         lastNote = -1;
-        practice = m > 0;
+        practice = false;
         returnMode = "ready";
         get("crashDistance").textContent = "";
-        if (practice && !toGrid) {
-          if (fastStart) {
-            car.speed = car.u = 110 / 3.6;
-            car.gear = car.fromGear = car.nextGear = 3;
-            car.rpm = car.u * 30.15 * gearRatios[3];
-          } else {
-            car.speed = car.u = 15;
-            car.gear = car.fromGear = car.nextGear = 2;
-            car.rpm = 3328;
-          }
-          for (const w2 of car.wheels) w2.rolling = car.u;
-        }
         userYaw = lookUp = userRoll = 0;
         drag = null;
         updateCar.reset();
@@ -62763,11 +62704,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           showPioneerHint();
           return;
         }
-        setMode(practice ? "run" : "ready");
-        if (practice) {
-          refresh();
-          flash(tr("\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430") + " \xB7 " + unitText(m, "\u043C"));
-        }
+        setMode("ready");
       }, pause = function() {
         if (mode === "pause" && !get("keySheet").hidden) {
           get("backControls").click();
@@ -62801,7 +62738,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       }, paintCrash = function() {
         if (endless) {
           saveDistance(true);
-          get("crashDistance").textContent = practice ? tr("\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430") + " \xB7 " + formatDistance(car.distance) : (Math.floor(highWater) > previousBest ? tr("\u041D\u043E\u0432\u044B\u0439 \u0440\u0435\u043A\u043E\u0440\u0434") + " \xB7 " + formatDistance(highWater) : tr("\u041F\u0440\u043E\u0439\u0434\u0435\u043D\u043E {0}", formatDistance(highWater))) + "  /  " + display(car.t);
+          get("crashDistance").textContent = (Math.floor(highWater) > previousBest ? tr("\u041D\u043E\u0432\u044B\u0439 \u0440\u0435\u043A\u043E\u0440\u0434") + " \xB7 " + formatDistance(highWater) : tr("\u041F\u0440\u043E\u0439\u0434\u0435\u043D\u043E {0}", formatDistance(highWater))) + "  /  " + display(car.t);
         } else get("crashDistance").textContent = tr("\u041F\u0440\u043E\u0439\u0434\u0435\u043D\u043E {0} \u0438\u0437 {1}", Math.floor(driveClamp(car.distance, 0, routeLength)), unitText(routeLength, "\u043C"));
       }, crash = function() {
         paintCrash();
@@ -62811,7 +62748,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("finishTitle").textContent = practice ? tr("\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0430") : tr(record ? "\u041B\u0443\u0447\u0448\u0435\u0435 \u0432\u0440\u0435\u043C\u044F" : "\u0424\u0438\u043D\u0438\u0448") + "  /  " + raceLabel();
         get("total").textContent = display(car.t);
         get("result").textContent = [
-          practice ? tr("\u041E\u0442\u0440\u0435\u0437\u043E\u043A {0}", unitText(Math.round(routeLength - mark), "\u043C")) : best ? tr("\u0420\u0435\u043A\u043E\u0440\u0434 {0}", display(best)) : raceLabel(),
+          practice ? tr("\u041E\u0442\u0440\u0435\u0437\u043E\u043A {0}", unitText(Math.round(routeLength), "\u043C")) : best ? tr("\u0420\u0435\u043A\u043E\u0440\u0434 {0}", display(best)) : raceLabel(),
           car.maxSlide > 1 ? tr("\u0417\u0430\u043D\u043E\u0441 {0}", unitText(car.maxSlide.toFixed(1), "\u043C")) : tr("\u0411\u0435\u0437 \u0434\u043B\u0438\u043D\u043D\u043E\u0433\u043E \u0437\u0430\u043D\u043E\u0441\u0430"),
           car.bestAngle > 0.1 ? tr("\u0423\u0433\u043E\u043B \u0434\u043E {0}\xB0", Math.round(car.bestAngle * 180 / PI)) : ""
         ].filter(Boolean).join("   \xB7   ");
@@ -62829,7 +62766,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           atGrid = true;
           enteringRace = true;
           setMode("run");
-          mark = 0;
           if (atGrid) {
             refresh();
             if (showHUD) {
@@ -62844,15 +62780,11 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
       }, toggleAssist = function() {
         if (!phoneLayout) return;
-        saveDistance(true);
         assisted = !assisted;
         get("assist").setAttribute("aria-pressed", String(assisted));
         get("assist").textContent = tr("\u041F\u043E\u043C\u043E\u0449\u044C \u0432 \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0438");
-        if (car && (car.distance > 0 || endless && car.t > 0) && returnMode === "run") {
-          practice = true;
-          mark = Math.max(0, mark);
-        }
-        personal();
+        if (sprintMode && car && car.distance > 0 && returnMode === "run") practice = true;
+        if (sprintMode || rallyAssisted === null) personal();
       }, driverWipe = function() {
         if (mode === "ready" || mode === "pause" && returnMode === "ready") return;
         if (mode === "pause") setMode(returnMode);
@@ -62888,43 +62820,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (item.textContent !== label) item.textContent = label;
         graphicsSelect.value = displayMode;
         get("scaleLabel").textContent = displayModes[displayMode].label;
-      }, goStraight = function(fastStart = false) {
-        if (fastStart) {
-          const start = rally.fastEntry();
-          if (start !== null) {
-            restart(start, true);
-            if (mode === "run") flash(tr("\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430 \xB7 \u0420\u0430\u0437\u0433\u043E\u043D \u0441 \u0445\u043E\u0434\u0430 \xB7 W \u0434\u043B\u044F \u0433\u0430\u0437\u0430"));
-            return;
-          }
-        }
-        const bend = rally.bendsBetween(0, 3500).find((b) => b.afterStraight);
-        if (bend) restart(Math.floor(bend.start - 225));
-      }, nextTraining = function() {
-        if (movie.active || !endless || !(mode === "ready" || practice && (mode === "run" || mode === "crash"))) return;
-        const [kind, label] = [
-          ["rose", "\u0420\u043E\u0437\u043E\u0432\u044B\u0435 \u0444\u043E\u043D\u0430\u0440\u0438"],
-          ["dark", "\u0414\u0432\u0430 \u0444\u043E\u043D\u0430\u0440\u044F"],
-          ["crest", "\u0417\u0430\u0442\u044F\u0436\u043D\u043E\u0439 \u043F\u043E\u0434\u044A\u0451\u043C"],
-          ["opening", "\u041F\u0440\u043E\u0441\u0432\u0435\u0442 \u0432 \u043B\u0435\u0441\u0443"],
-          ["narrow", "\u0423\u0437\u043A\u0430\u044F \u043F\u0440\u044F\u043C\u0430\u044F"],
-          ["wide", "\u0428\u0438\u0440\u043E\u043A\u0430\u044F \u043F\u0440\u044F\u043C\u0430\u044F"]
-        ][trainingIndex++ % 6];
-        let s = null;
-        if (kind === "rose") {
-          for (let b = 0; b < 6; b++) {
-            const i = lampSection(b).pinkStart;
-            if (i !== null) {
-              s = lampSite(i) - 38;
-              break;
-            }
-          }
-        } else if (kind === "dark") {
-          const i = lampSection(0).sparse;
-          s = 0.5 * (lampSite(i) + lampSite(i + 1)) - 150;
-        } else s = rally.practiceSite(kind);
-        if (!(s > 0)) return;
-        restart(Math.floor(trackDistance(s)));
-        flash(tr("\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430 \xB7 {0} \xB7 N \u0434\u043B\u044F \u0441\u043C\u0435\u043D\u044B", tr(label)));
       }, newCourse = function() {
         goCourse("#rally=" + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0").toUpperCase());
       }, cameraRange = function(id, field, unit = "%", target = driverCamera) {
@@ -63778,7 +63673,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (endless) {
           note = rally.note(m);
           index = note[0];
-          get("rallyBest").textContent = practice ? tr("\u0422\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0430 \xB7 \u0431\u0435\u0437 \u0440\u0435\u043A\u043E\u0440\u0434\u0430") : previousBest ? highWater >= previousBest + 1 ? tr("\u041D\u043E\u0432\u044B\u0439 \u0440\u0435\u043A\u043E\u0440\u0434") : tr("\u0420\u0435\u043A\u043E\u0440\u0434 {0}", formatDistance(previousBest)) : tr("\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0440\u0430\u043B\u043B\u0438");
+          get("rallyBest").textContent = previousBest ? highWater >= previousBest + 1 ? tr("\u041D\u043E\u0432\u044B\u0439 \u0440\u0435\u043A\u043E\u0440\u0434") : tr("\u0420\u0435\u043A\u043E\u0440\u0434 {0}", formatDistance(previousBest)) : tr("\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0440\u0430\u043B\u043B\u0438");
         } else {
           index = stages.findIndex((q) => m < q[1] - 4);
           if (index < 0) index = stages.length - 1;
@@ -63839,10 +63734,17 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         tracker.push(recycled);
       }, stepSimulation = function(input) {
         const struck = car.crashing, opening = car.wakeAge < 1.32;
+        if (endless && mode === "run" && !car.crashing) {
+          if (rallyAssisted === null) rallyAssisted = input.assist !== false;
+          else if (!rallyAssisted && input.assist !== false) {
+            rallyAssisted = true;
+            personal();
+          }
+        }
         if (mode === "run") movie.step(input);
         driveTick(input);
         if (!endless && mode === "run" && !practice) rankedRun?.checkpoint(car.distance, car.t, input);
-        if (endless && mode === "run" && !practice) {
+        if (endless && mode === "run") {
           highWater = max(highWater, car.distance);
           saveDistance();
         }
@@ -63915,7 +63817,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               requestAnimationFrame(animate);
               return;
             }
-            if (!practice && !exportingMovie) rankedRun = onlineBoard.start(endless ? "rally" : "sprint");
+            if (!exportingMovie && (endless || !practice)) rankedRun = onlineBoard.start(endless ? "rally" : "sprint");
             atGrid = false;
             waitForTriggers = false;
             frameDeadline = null;
@@ -64221,14 +64123,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         const tip = radioTip = document.createElement("div"), lang = langCode(), words = radioHelp[lang] || radioHelp.en;
         tip.id = "pioneerHint";
         tip.dir = lang === "ar" ? "rtl" : "ltr";
-        const mark2 = document.createElement("strong");
-        mark2.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M2 7v3m4-7v10m4-8v6m4-4v2"/></svg>';
-        tip.append(mark2);
+        const mark = document.createElement("strong");
+        mark.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M2 7v3m4-7v10m4-8v6m4-4v2"/></svg>';
+        tip.append(mark);
         if (phoneLayout) {
           tip.className = "pioneerTouch";
           tip.append(document.createTextNode(words[5]));
         } else {
-          mark2.append("Pioneer");
+          mark.append("Pioneer");
           const strip = document.createElement("div");
           for (const [i, key] of (lang === "ru" ? ["O / \u0429", "K / \u041B", "[ ]", "I / \u0428", "M / \u042C"] : ["O", "K", "[ ]", "I", "M"]).entries()) {
             const row = document.createElement("span"), cap = document.createElement("kbd");
@@ -64514,7 +64416,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const opts = get("options"), panel = get("lensPanel"), seatPanel = get("seatPanel"), stepSize = 1 / 120;
       const mirrorPanel = get("mirrorPanel");
       const tuning = (m) => m === "audio" || m === "lens" || m === "seat" || m === "mirrors";
-      let mode = "ready", returnMode = "ready", car, clockLast = 0, carry = 0, mark = 0, practice = false, assisted = true, showHUD = launch?.hud ?? true;
+      let mode = "ready", returnMode = "ready", car, clockLast = 0, carry = 0, practice = false, assisted = true, showHUD = launch?.hud ?? true;
       const lifetime = new AbortController();
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
       const watchDocument = (type, fn) => document.addEventListener(type, fn, { signal: lifetime.signal });
@@ -64547,7 +64449,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           for (const event of ["resize", "scroll"]) vv.addEventListener(event, fitKeyboard, { signal: lifetime.signal });
         }
       }
-      let best = null, highWater = 0, previousBest = 0, lastSaved = 0, trainingIndex = 0;
+      let best = null, highWater = 0, previousBest = 0, lastSaved = 0, rallyAssisted = null;
       let frameStats;
       const ensureChevrons = endless && typeof installChevrons === "function" ? installChevrons() : null;
       watchWindow("pagehide", () => saveDistance(true));
@@ -64557,21 +64459,16 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       get("copyCode").hidden = get("newRally").hidden = !endless;
       get("rallyBest").hidden = !endless;
       if (endless) {
-        get("straightHelp").hidden = get("straightKey").hidden = false;
-        get("eventHelp").hidden = get("fastHelp").hidden = false;
         get("pauseMode").textContent = "\u0411\u0435\u0441\u043A\u043E\u043D\u0435\u0447\u043D\u043E\u0435 \u0440\u0430\u043B\u043B\u0438  /  " + rallyCode;
         get("seedLabel").textContent = "\u0422\u0440\u0430\u0441\u0441\u0430 " + rallyCode;
         get("mapCaption").textContent = "\u041F\u0435\u0440\u0432\u044B\u0435 1,5 \u043A\u043C";
-        get("gladePractice").title = "J \xB7 \u041A \u043F\u0440\u044F\u043C\u043E\u0439 \u0441 54 \u043A\u043C/\u0447. Shift + J \xB7 \u0420\u0430\u0437\u0433\u043E\u043D \u0441\u043E 110 \u043A\u043C/\u0447";
-        get("gladePractice").innerHTML = "<kbd>J</kbd> \u041A \u043F\u0440\u044F\u043C\u043E\u0439";
-        get("gladePractice").setAttribute("aria-keyshortcuts", "J Shift+J");
         get("meters").replaceChildren(document.createTextNode("0 \u043C"));
         get("line").title = "\u0414\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u043A\u0438\u043B\u043E\u043C\u0435\u0442\u0440\u0430";
       }
       const audioDrive = inCarAudio(() => ({ mode, car }), flash);
       let enteringRace = false;
       const raceLabel = () => unitText(routeLength / 1e3, "\u043A\u043C");
-      const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(assisted);
+      const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
       const stages = endless ? [] : [...bendNotes, [routeLength, routeLength, 0, 0, bendNotes.at(-1)[4]]];
       const tracker = [{}, {}, {}, {}], current = {}, older = {};
       const motionKeys = ["roadY", "roadPitch", "roadRoll", "poleAge", "polePower", "poleSide", "crashAge", "wakeAge", "crashSpeed", "crashSide", "x", "s", "body", "t", "ht", "headX", "headZ", "seatBack", "headLean", "strikeSide", "strikeUp", "strikeRoll", "strikePitch", "hitHeading", "rough", "distance", "speed", "bodyPitch", "bodyRoll", "roll", "look", "impact", "angle", "gripMotion", "hbReach", "hbLift", "leftGrip", "leftHold", "u", "v", "rpm", "sprayL", "sprayR", "beta", "yawRate", "ax", "az", "gas"];
@@ -64658,10 +64555,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       click("assist", toggleAssist);
       click("hidehud", selectHUD);
       click("wipe", driverWipe);
-      const goGlade = () => {
-        if (!sprintMode) restart(endless ? rally.practice() : 1060);
-      };
-      click("gladePractice", endless ? goStraight : goGlade);
       click("chooseRally", () => startRoute(true));
       click("chooseSprint", () => startRoute(false));
       const pickCar = (key) => {
@@ -65894,18 +65787,6 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           bypass = !bypass;
           lens();
           movie.changed();
-          return;
-        }
-        if (key === "KeyG" && mode === "ready") {
-          goGlade();
-          return;
-        }
-        if (key === "KeyJ" && mode === "ready" && endless) {
-          goStraight(e.shiftKey);
-          return;
-        }
-        if (key === "KeyN" && endless) {
-          nextTraining();
           return;
         }
         if (key === "KeyR") {
