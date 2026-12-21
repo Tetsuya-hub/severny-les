@@ -1871,6 +1871,14 @@ body.garageOpen #pioneer-player{display:none!important}
     <button id="garageLightXenon" type="button" data-light="xenon" aria-pressed="false">Ксенон</button>
    </div>
   </div>
+  <div class="garageOption">
+   <span class="garageOptLabel" id="garageTyreLabel">Шины</span>
+   <div class="garageChips" role="group" aria-labelledby="garageTyreLabel">
+    <button id="garageTyreStuds" type="button" data-tyre="studs" aria-pressed="false">Шипы</button>
+    <button id="garageTyreStd" type="button" data-tyre="std" aria-pressed="true">Стандарт</button>
+    <button id="garageTyreSoft" type="button" data-tyre="soft" aria-pressed="false">Липучка</button>
+   </div>
+  </div>
   <button id="garageChoose" type="button">Выбрать машину</button>
  </aside>
 </div>
@@ -1902,6 +1910,10 @@ const menuText={
   "Противотуманки": ["Fog lights","Nebelscheinwerfer","Antibrouillards","Antinieblas","Faróis de neblina","مصابيح الضباب","フォグライト","雾灯"],
   "Противотуманки выкл": ["Fog lights off","Nebelscheinwerfer aus","Antibrouillards éteints","Antinieblas apagados","Faróis de neblina desligados","مصابيح الضباب مطفأة","フォグライト オフ","雾灯关闭"],
   "Моргнуть дальним": ["Flash high beam","Lichthupe","Appel de phares","Ráfaga de luz larga","Lampejo de farol alto","ومضة بالضوء العالي","パッシング","闪远光灯"],
+  "Шины": ["Tyres","Reifen","Pneus","Neumáticos","Pneus","الإطارات","タイヤ","轮胎"],
+  "Шипы": ["Studded","Spikes","Cloutés","Con clavos","Com pregos","مسامير","スパイク","钉胎"],
+  "Стандарт": ["Standard","Standard","Standard","Estándar","Padrão","قياسي","スタンダード","标准"],
+  "Липучка": ["Soft","Weich","Tendres","Blandos","Macios","طرية","ソフト","软胎"],
   "BMW E34 · задний привод": ["BMW E34 · rear-wheel drive","BMW E34 · Heckantrieb","BMW E34 · propulsion","BMW E34 · propulsión trasera","BMW E34 · tração traseira","BMW E34 · دفع خلفي","BMW E34・後輪駆動","BMW E34 · 后轮驱动"],
   "Lancer Evolution IX · полный привод": ["Lancer Evolution IX · all-wheel drive","Lancer Evolution IX · Allradantrieb","Lancer Evolution IX · quatre roues motrices","Lancer Evolution IX · tracción integral","Lancer Evolution IX · tração integral","Lancer Evolution IX · دفع رباعي","Lancer Evolution IX・四輪駆動","Lancer Evolution IX · 四轮驱动"],
   "BMW E34 · Задний привод": ["BMW E34 · Rear-wheel drive","BMW E34 · Heckantrieb","BMW E34 · Propulsion","BMW E34 · Propulsión trasera","BMW E34 · Tração traseira","BMW E34 · دفع خلفي","BMW E34・後輪駆動","BMW E34 · 后轮驱动"],
@@ -49681,6 +49693,13 @@ float lampShadow(int i,vec3 p,vec3 n) {
     float snowBand(float d,float w,float feather) {
       return 1.-smoothstep(w-feather,w+feather,abs(d));
     }
+    float iceZones(float s){
+      float m=mod(s,430.);
+      float a=1.-smoothstep(26.,34.,abs(m-205.));
+      float b=1.-smoothstep(11.,17.,abs(m-338.));
+      float c=1.-smoothstep(20.,28.,abs(m-54.));
+      return max(max(a,b),c);
+    }
     void main(){
       vec3 P=vSnowPosition;
       vec3 N=normalize(vSnowNormal);
@@ -49689,8 +49708,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
       if(fogLimit<50.){
         float rut=1.-smoothstep(.10,.34,abs(abs(vRoadData.x-vRoadData.z)-.783));
         vec3 base=vec3(.82,.84,.86)*(1.-.18*rut)*(1.-.6*smoothstep(1.,6.,vRoadData.y-vGlade));
+        float iceC=iceZones(-P.z)*(1.-smoothstep(-.5,.1,vRoadData.y));
+        base=mix(base,vec3(.05,.07,.10),0.95*iceC);
         vec3 lit=winterLight(P,N)*base;
-        gl_FragColor=vec4(winterFog(lit,P),1.);
+        gl_FragColor=vec4(winterFog(lit,P)*mix(vec3(1.),vec3(.52,.60,.72),iceC),1.);
         #include <colorspace_fragment>
         return;
       }
@@ -49735,6 +49756,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
       float powderTone=1.+(.072+.094*bank)*crust.b+.15*lumps.b+.085*fine.b;
       float slopeAO=1.-.33*clamp(1.-N.y,0.,1.);
       base*=powderTone*slopeAO*(1.-woodsAO-groundAO);
+      float iceMask=iceZones(-P.z)*(1.-smoothstep(-.5,.1,shoulder+lumps.b*.35+crust.b*.15));
+      vec3 iceTint=vec3(.05,.07,.10)*(.8+.32*lumps.b+.16*fine.b);
+      base=mix(base,iceTint,iceMask*.95);
       vec2 roughness=(.088+.23*foot+.043*forest)*crust.rg+
                      (.082+.093*foot)*fine.rg+.085*lumps.rg;
       roughness.x+=fade*scuff.r*(.085+.15*pressure);
@@ -49745,7 +49769,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
       vec3 broad=normalize(vec3(-sign(vRoadData.x)*.50*(1.-crest),1.,0.));
       vec3 slope=mix(N,broad,verge*mix(.79,.90,crest));
       roughness*=1.-.56*verge;
+      roughness*=1.-.9*iceMask;
       vec3 normalSnow=normalize(slope+vec3(roughness.x,0.,roughness.y));
+      normalSnow=normalize(mix(normalSnow,vec3(0.,1.,0.),iceMask*.78));
       float scatter=.24*verge*(1.-smoothstep(1.3,3.8,shoulder));
       vec3 lit=winterIncident(P,normalSnow,beamTransmission,scatter)*base;
       float openSnow=smoothstep(2.,21.,vGlade)*smoothstep(.4,5.,shoulder)*(1.-.88*forest);
@@ -49762,7 +49788,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         shine+=pow(angle,62.)*min(1.,132./len2)*(1.-smoothstep(230.,1250.,len2));
       }
       float micro=smoothstep(.32,.498,fine.a)*smoothstep(.10,.36,crust.b);
-      lit*=1.+(.042+.28*pressure)*shine+micro*.33;
+      lit*=1.+(.042+.28*pressure+5.2*iceMask)*shine+micro*(1.-.85*iceMask)*.33;
       ${lastLantern ? `      if(lanternArc.w>0.){
         float arc=clamp(-P.z-lanternArc.x,0.,lanternArc.z)*lanternArc.w;
         float sky=sin(arc);
@@ -49779,7 +49805,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       lit+=base*vec3(.034,.042,.057)*outer;
       gl_FragColor=vec4(mix(winterFog(lit,fogPoint),haze,smoothstep(91.,126.,abs(vRoadData.x))),1.);
 #else
-      gl_FragColor=vec4(winterFog(lit,P),1.);
+      gl_FragColor=vec4(winterFog(lit,P)*mix(vec3(1.),vec3(.52,.60,.72),iceMask),1.);
 #endif
       #include <colorspace_fragment>
     }`;
@@ -53285,6 +53311,11 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     let activeCar = "bmw", applyCarVisual = null, garage = null;
     try { const sv = localStorage.getItem("sever.car"); if (sv && CAR_SPECS[sv]) activeCar = sv; } catch {}
     let driveMass = 1445, frontDist = 1.35, rearDist = 1.411, driveWB = frontDist + rearDist, driveInertia = 2480, trackF = 0.735, trackR = 0.7475, halfW = 0.705, boxBack = 2.16, boxFront = 2.13, downshiftRpm = 3560, maxRpm = 6750;
+    let tyreType = "std";
+    const TYRE_KINDS = { std: 1, studs: 1, soft: 1 };
+    const readTyre = () => { try { const v = localStorage.getItem("sever.tyres"); return TYRE_KINDS[v] ? v : "std"; } catch { return "std"; } };
+    const saveTyre = (key) => { if (!TYRE_KINDS[key]) return; tyreType = key; try { localStorage.setItem("sever.tyres", key); } catch {} };
+    const iceZoneAt = (s) => { const m = ((s % 430) + 430) % 430; return max(1 - smoothEdge(26, 34, abs(m - 205)), 1 - smoothEdge(11, 17, abs(m - 338)), 1 - smoothEdge(20, 28, abs(m - 54))); };
     const driveClamp = (v, a, b) => max(a, min(v, b));
     const respond = (x, y, k, h2) => x + (y - x) * (1 - exp(-h2 * k));
     const smoothEdge = (a, b, x) => {
@@ -53816,7 +53847,10 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const sn = sin(steerAngle), cs = cos(steerAngle), across = c.v + c.yawRate * z, forward = c.u - c.yawRate * b;
         const long = forward * cs + across * sn, lat = across * cs - forward * sn;
         const fz = max(420, mass * ((front ? rearDist : frontDist) * 9.81 + (front ? -1 : 1) * spec.loadTransfer * c.az) / driveWB * 0.5 - w2.side * mass * spec.loadTransfer * c.ax / (front ? 2.77 : 3.18));
-        const mu = (0.583 + 0.026 * rut + 0.019 * sin(ws * 0.131) + 9e-3 * sin(ws * 0.333 + off) - 0.157 * loose) * (front ? 1 : spec.rearMu);
+        const ice = iceZoneAt(ws) * (1 - smoothEdge(-0.45, 0.15, beyond));
+        const tyreM = tyreType === "studs" ? [1.06, 0.92, 0.84, 1.32] : tyreType === "soft" ? [1.04, 1.08, 1.12, 0.80] : [1, 1, 1, 1];
+        const tyreN = tyreM[0] + (tyreM[1] - tyreM[0]) * loose + (tyreM[2] - tyreM[1]) * deep;
+        const mu = (0.583 + 0.026 * rut + 0.019 * sin(ws * 0.131) + 9e-3 * sin(ws * 0.333 + off) - 0.157 * loose) * (front ? 1 : spec.rearMu) * (1 - 0.52 * ice) * (tyreN + (tyreM[3] - tyreN) * ice);
         const bite = pull * (1 - 0.85 * deep);
         const cap = fz * mu * (front ? 1 + 0.031 * set + 0.035 * offGas + 0.18 * c.exitGrip : 1 + 0.034 * offGas + 0.31 * c.exitGrip + 0.32 * recoveryLoad + 0.18 * c.catchHold) * (1 + (front ? 0.17 : 0.21) * bite) * (1 + spec.awdGrip * awdSlide * (front ? 0.8 : 1.25) * (0.55 + 0.45 * c.gas));
         const longitudinal = cap * (1 + (front ? spec.biteF : spec.biteR) * bite);
@@ -60524,7 +60558,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           return y;
         };
       }
-      const chassis = band(38, 1.75), roll = band(83, 0.95), tyre = band(252, 0.66), hiss = band(1360, 0.71), inlet = band(620, 2.1), fire = band(162, 1.23), valve = band(1320, 1.15), lowAir = band(79, 1.5), powderL = band(880, 0.78), powderR = band(970, 0.8), gravelL = band(3090, 1.1), gravelR = band(3230, 1.3), rattle = band(72, 3.8), box = band(213, 1.85), wander = band(9, 0.59), buffet = band(4, 0.72);
+      const chassis = band(38, 1.75), roll = band(83, 0.95), tyre = band(252, 0.66), hiss = band(1360, 0.71), inlet = band(620, 2.1), fire = band(162, 1.23), valve = band(1320, 1.15), lowAir = band(79, 1.5), powderL = band(880, 0.78), powderR = band(970, 0.8), gravelL = band(3090, 1.1), gravelR = band(3230, 1.3), rattle = band(72, 3.8), box = band(213, 1.85), wander = band(9, 0.59), buffet = band(4, 0.72), studL = band(4650, 2.4), studR = band(5400, 2.7), studHiL = band(7800, 2.2), studHiR = band(8600, 2.4);
       let seed = 50133;
       const noise = () => {
         seed ^= seed << 13;
@@ -60536,6 +60570,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       const clamp2 = (x) => Math.min(1, Math.max(0, x));
       let theta = 0, hz = 43.5, load = 0, rumble = 0, speed = 0, slip = 0, L = 0, R = 0, gear = 1, clack = 0, thump = 0, flutter = 0, rough = 0, prevHit = 0;
       let snow = 0, index = 0, roadLevel2 = 0.75;
+      let iceAmt = 0;
       const delay = new Float32Array(Math.max(1, Math.floor(fs * 0.0113)));
       let smoothed = 0, next = 0, pos = 0, lp = 0, lp2 = 0, softL = 0, softR = 0, airL = 0, airR = 0;
       const shelf = 1 - Math.exp(-2 * Math.PI * 4450 / fs);
@@ -60724,6 +60759,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           slip += slow * (s.slip - slip);
           rough += slow * (s.rough - rough);
           snow += slow * (s.snow - snow);
+          iceAmt += slow * ((s.ice || 0) - iceAmt);
           roadLevel2 += fast * (s.road - roadLevel2);
           L += (s.l > L ? open : tail) * (s.l - L);
           R += (s.r > R ? open : tail) * (s.r - R);
@@ -60757,7 +60793,9 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           const road = (body + wheel * (0.42 * roll(r) + 0.19 * tyre(n)) + (4e-3 * speed * speed + 6e-3 * slip + 4e-3 * snow) * hiss(b)) * (1 + 0.1 * puff);
           const blend = 7e-4 * speed + 14e-4 * slip;
           const snowL = (blend + 0.06 * L) * (0.75 * powderL(f) + 0.38 * gravelL(f));
+          const studsL = iceAmt * speed * 0.032 * (studL(f) + 0.6 * studHiL(f));
           const snowR = (blend + 0.06 * R) * (0.75 * powderR(r) + 0.38 * gravelR(r));
+          const studsR = iceAmt * speed * 0.032 * (studR(r) + 0.6 * studHiR(r));
           exhaust += open * (exhaustTarget - exhaust);
           const tailSound = tailpipe(theta, hz, load, rumble, unload, puff, f);
           const pipe = exhaust * eqPipe(tailSound);
@@ -60780,8 +60818,8 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           lp2 += 0.12 * (lp - lp2);
           const stereo = 0.067 * (lp - lp2);
           const dry = 0.96 * motor + 0.068 * lp + road * roadLevel2;
-          const a = dry + stereo + motorRoom.left + pipeRoom.left + roadLevel2 * (snowL + 0.23 * snowR);
-          const d = dry - stereo + motorRoom.right + pipeRoom.right + roadLevel2 * (snowR + 0.23 * snowL);
+          const a = dry + stereo + motorRoom.left + pipeRoom.left + roadLevel2 * (snowL + studsL + 0.23 * snowR);
+          const d = dry - stereo + motorRoom.right + pipeRoom.right + roadLevel2 * (snowR + studsR + 0.23 * snowL);
           softL += shelf * (a - softL);
           airL += shelf * (softL - airL);
           softR += shelf * (d - softR);
@@ -60853,7 +60891,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           return y;
         };
       }
-      const chassis = band(38, 1.75), roll = band(83, 0.95), tyre = band(252, 0.66), hiss = band(1360, 0.71), inlet = band(620, 2.1), fire = band(162, 1.23), valve = band(1320, 1.15), lowAir = band(79, 1.5), powderL = band(880, 0.78), powderR = band(970, 0.8), gravelL = band(3090, 1.1), gravelR = band(3230, 1.3), rattle = band(72, 3.8), box = band(213, 1.85), wander = band(9, 0.59), buffet = band(4, 0.72);
+      const chassis = band(38, 1.75), roll = band(83, 0.95), tyre = band(252, 0.66), hiss = band(1360, 0.71), inlet = band(620, 2.1), fire = band(162, 1.23), valve = band(1320, 1.15), lowAir = band(79, 1.5), powderL = band(880, 0.78), powderR = band(970, 0.8), gravelL = band(3090, 1.1), gravelR = band(3230, 1.3), rattle = band(72, 3.8), box = band(213, 1.85), wander = band(9, 0.59), buffet = band(4, 0.72), studL = band(4650, 2.4), studR = band(5400, 2.7), studHiL = band(7800, 2.2), studHiR = band(8600, 2.4);
       let seed = 50133;
       const noise = () => {
         seed ^= seed << 13;
@@ -60865,6 +60903,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       const clamp2 = (x) => Math.min(1, Math.max(0, x));
       let theta = 0, hz = 43.5, load = 0, rumble = 0, speed = 0, slip = 0, L = 0, R = 0, gear = 1, clack = 0, thump = 0, flutter = 0, rough = 0, prevHit = 0;
       let snow = 0, index = 0, roadLevel2 = 0.75;
+      let iceAmt = 0;
       const delay = new Float32Array(Math.max(1, Math.floor(fs * 0.0113)));
       let smoothed = 0, next = 0, pos = 0, lp = 0, lp2 = 0, softL = 0, softR = 0, airL = 0, airR = 0;
       const shelf = 1 - Math.exp(-2 * Math.PI * 4450 / fs);
@@ -61094,6 +61133,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           slip += slow * (s.slip - slip);
           rough += slow * (s.rough - rough);
           snow += slow * (s.snow - snow);
+          iceAmt += slow * ((s.ice || 0) - iceAmt);
           roadLevel2 += fast * (s.road - roadLevel2);
           L += (s.l > L ? open : tail) * (s.l - L);
           R += (s.r > R ? open : tail) * (s.r - R);
@@ -61127,7 +61167,9 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           const road = (body + wheel * (0.42 * roll(r) + 0.19 * tyre(n)) + (4e-3 * speed * speed + 6e-3 * slip + 4e-3 * snow) * hiss(b)) * (1 + 0.1 * puff);
           const blend = 7e-4 * speed + 14e-4 * slip;
           const snowL = (blend + 0.06 * L) * (0.75 * powderL(f) + 0.38 * gravelL(f));
+          const studsL = iceAmt * speed * 0.032 * (studL(f) + 0.6 * studHiL(f));
           const snowR = (blend + 0.06 * R) * (0.75 * powderR(r) + 0.38 * gravelR(r));
+          const studsR = iceAmt * speed * 0.032 * (studR(r) + 0.6 * studHiR(r));
           exhaust += open * (exhaustTarget - exhaust);
           const tailSound = tailpipe(theta, hz, load, rumble, unload, puff, f);
           const popOut = popEnv * (0.12 * popMid(f) + 0.06 * popLo(n)) + popCrack * (0.2 * popHi(r) + 0.1 * popMid(b));
@@ -61151,8 +61193,8 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           lp2 += 0.12 * (lp - lp2);
           const stereo = 0.067 * (lp - lp2);
           const dry = 0.96 * motor + 0.068 * lp + road * roadLevel2;
-          const a = dry + stereo + motorRoom.left + pipeRoom.left + roadLevel2 * (snowL + 0.23 * snowR);
-          const d = dry - stereo + motorRoom.right + pipeRoom.right + roadLevel2 * (snowR + 0.23 * snowL);
+          const a = dry + stereo + motorRoom.left + pipeRoom.left + roadLevel2 * (snowL + studsL + 0.23 * snowR);
+          const d = dry - stereo + motorRoom.right + pipeRoom.right + roadLevel2 * (snowR + studsR + 0.23 * snowL);
           softL += shelf * (a - softL);
           airL += shelf * (softL - airL);
           softR += shelf * (d - softR);
@@ -61222,6 +61264,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         rough: Math.min(1, Math.abs(c.rough) * 110) * spd,
         slip: Math.min(1, scrub * 0.29) * spd,
         snow: 0.25 * dirt * spd,
+        ice: tyreType === "studs" ? iceZoneAt(c.s) * spd * Math.min(1, v / 4) : 0,
         l: Math.min(1, c.sprayL),
         r: Math.min(1, c.sprayR),
         impact: Math.min(1, c.impact),
@@ -64610,7 +64653,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       };
       garage = (() => {
         const el = get("garage"), view = get("garageView");
-        let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm";
+        let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std";
         const CARS = {
           bmw: { name: "BMW E34", cls: "Седан · задний привод", sub: "Классика с атмосферным R6", engine: "2.5 л · R6", drive: "Задний", mass: "1445 кг", top: "150 км/ч", gears: "5-ступенчатая МКПП", title: "BMW E34 · задний привод" },
           evo: { name: "Lancer Evolution IX", cls: "Седан · полный привод", sub: "Турбина, полный привод и характер ралли", engine: "2.0 л · Turbo · R4", drive: "Полный", mass: "1430 кг", top: "215 км/ч", gears: "5-ступенчатая МКПП", title: "Lancer Evolution IX · полный привод" },
@@ -65499,6 +65542,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           for (const b of el.querySelectorAll(".garageChips button[data-light]")) {
             b.setAttribute("aria-pressed", String(b.getAttribute("data-light") === lampSel));
           }
+          for (const b of el.querySelectorAll(".garageChips button[data-tyre]")) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-tyre") === tyreSel));
+          }
         }
         function show(key, resetYaw) {
           viewing = CARS[key] ? key : "bmw";
@@ -65583,10 +65629,17 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           applyGarageLamp();
           labels();
         }
+        function setTyre(key) {
+          if (!TYRE_KINDS[key]) return;
+          tyreSel = key;
+          saveTyre(key);
+          labels();
+        }
         function openGarage() {
           if (open || mode !== "ready" || movie.blocked) return;
           initGL();
           lampSel = readLampColor();
+          tyreSel = readTyre();
           applyGarageLamp();
           open = true;
           el.hidden = false;
@@ -65656,6 +65709,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         for (const k of ["warm", "white", "xenon"]) {
           const b = get("garageLight" + k.charAt(0).toUpperCase() + k.slice(1));
           if (b) b.addEventListener("click", () => setLamp(k));
+        }
+        for (const k of ["studs", "std", "soft"]) {
+          const b = get("garageTyre" + k.charAt(0).toUpperCase() + k.slice(1));
+          if (b) b.addEventListener("click", () => setTyre(k));
         }
         click("garageChoose", choose);
         return { get open() { return open; }, labels, step, close: closeGarage };
@@ -66056,6 +66113,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       ];
       setupDesktop();
       applyLampColor(readLampColor());
+      tyreType = readTyre();
       setCar(activeCar, true);
       lens();
       restart();
