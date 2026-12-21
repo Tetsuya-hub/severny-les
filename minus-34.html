@@ -1758,14 +1758,16 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 
 </style>
 <style id="chooseCarStyle">
-.north #openGarage{position:absolute;z-index:2;left:50%;bottom:calc(17vh + 52px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 26px;margin:0;border:1px solid #ffffff3a;border-radius:999px;background:#070c13cc;box-shadow:0 10px 34px #00000077;backdrop-filter:blur(8px);color:#e3e9f0;font:700 clamp(12px,.92vw,15px)/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 8px #000b;cursor:pointer;pointer-events:auto;white-space:nowrap;transition:color .22s,background .22s,border-color .22s}
-.north #openGarage svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.north #openGarage:hover,.north #openGarage:focus-visible{color:#fff;background:#16263ad9;border-color:#ffffff66}
-.north #openGarage:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
-.north.driverPage #openGarage{display:none}
-@media (max-width:680px){.north #openGarage{bottom:calc(19vh + 48px);height:42px;padding:0 20px;gap:8px;font-size:12.5px;letter-spacing:.13em}.north #openGarage svg{width:18px;height:18px}}
-@media (max-height:560px){.north #openGarage{bottom:calc(13vh + 44px);height:40px}}
-.handheld .north #openGarage{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px) + 48px)}
+.north #openGarage,.north #openMods{position:absolute;z-index:2;bottom:calc(17vh + 52px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 26px;margin:0;border:1px solid #ffffff3a;border-radius:999px;background:#070c13cc;box-shadow:0 10px 34px #00000077;backdrop-filter:blur(8px);color:#e3e9f0;font:700 clamp(12px,.92vw,15px)/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 8px #000b;cursor:pointer;pointer-events:auto;white-space:nowrap;transition:color .22s,background .22s,border-color .22s}
+.north #openGarage{left:calc(50% - 79px)}
+.north #openMods{left:calc(50% + 74px)}
+.north #openGarage svg,.north #openMods svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.north #openGarage:hover,.north #openMods:hover,.north #openGarage:focus-visible,.north #openMods:focus-visible{color:#fff;background:#16263ad9;border-color:#ffffff66}
+.north #openGarage:focus-visible,.north #openMods:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+.north.driverPage #openGarage,.north.driverPage #openMods{display:none}
+@media (max-width:680px){.north #openGarage,.north #openMods{bottom:calc(19vh + 48px);height:42px;padding:0 20px;gap:8px;font-size:12.5px;letter-spacing:.13em}.north #openGarage svg,.north #openMods svg{width:18px;height:18px}.north #openGarage{left:calc(50% - 64px)}.north #openMods{left:calc(50% + 60px)}}
+@media (max-height:560px){.north #openGarage,.north #openMods{bottom:calc(13vh + 44px);height:40px}}
+.handheld .north #openGarage,.handheld .north #openMods{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px) + 48px)}
 #garage{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,370px);background:radial-gradient(120% 90% at 38% 28%,#1a2c44 0%,#0c1523 48%,#04070c 100%);color:var(--paper);font-family:var(--ui);direction:ltr;overflow:hidden}
 #garage[hidden]{display:none}
 #garage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side at 48% 52%,transparent 48%,#020408b8 100%);z-index:1}
@@ -1839,6 +1841,54 @@ body.garageOpen #pioneer-player{display:none!important}
 .garageSpecs div{padding:7px 0}
 #garageChoose{min-height:40px}
 }
+#mods{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vh,34px);background:radial-gradient(120% 90% at 50% 20%,#1a2c44 0%,#0c1523 48%,#04070c 100%);color:var(--paper);font-family:var(--ui);direction:ltr;overflow:hidden}
+#mods[hidden]{display:none}
+#mods:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side at 50% 50%,transparent 52%,#020408b8 100%)}
+.modsWrap{position:relative;z-index:1;width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;gap:14px;padding:clamp(18px,3vh,30px) clamp(18px,3vw,34px);border:1px solid #ffffff1f;border-radius:18px;background:linear-gradient(180deg,#0c1626e6,#060b13f2);box-shadow:0 26px 80px #000c;backdrop-filter:blur(10px);overflow-y:auto}
+.modsHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+#modsTitle{margin:0;font:600 clamp(24px,2.5vw,36px)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:.02em;color:#f4f2ec;text-shadow:0 4px 18px #000c}
+#modsClose{display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border:1px solid #ffffff2a;border-radius:999px;background:#0a121cb8;color:#dfe6ee;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+#modsClose:hover,#modsClose:focus-visible{background:#fff;color:#12161c;border-color:#fff}
+#modsClose:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+#modsClose svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.modsIntro{margin:0;font:400 clamp(12px,1vw,13.5px)/1.5 var(--ui);color:#9dadbf;max-width:70ch}
+.modsIntro b{color:#e8d7c8;font-weight:600}
+.modsSection{margin-top:4px;font:600 10.5px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#7d8b9c}
+.modsList{display:flex;flex-direction:column;gap:8px}
+.modsEmpty{margin:0;padding:14px 16px;border:1px dashed #ffffff24;border-radius:12px;font:500 13px/1.4 var(--ui);color:#8b99ab;text-align:center}
+.modItem{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff07}
+.modItem.hasError{border-color:#ff66566b;background:#ff665610}
+.modMain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.modTitle{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.modTitle b{font:600 clamp(14px,1.15vw,16px)/1.2 "Helvetica Neue",Arial,sans-serif;color:#f6f4ee}
+.modVer{font:600 11px/1 var(--ui);letter-spacing:.06em;color:#8fa0b3}
+.modState{padding:3px 7px;border-radius:999px;font:700 9.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase}
+.modState.isOn{background:#72e9a422;color:#8df0b6}
+.modState.isOff{background:#ffffff14;color:#9aa6b4}
+.modAuthor{font:500 12px/1.3 var(--ui);color:#9dadbf}
+.modDesc{margin:2px 0 0;font:400 12.5px/1.45 var(--ui);color:#c3cedb;max-width:62ch;overflow-wrap:anywhere}
+.modErr{margin-top:2px;font:500 12px/1.4 var(--ui);color:#ff9a8e;overflow-wrap:anywhere}
+.modActions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.modActions button{height:32px;padding:0 12px;margin:0;border:1px solid #ffffff26;border-radius:9px;background:#ffffff0d;color:#dfe6ee;font:700 10.5px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.modActions button:hover{background:#ffffff1c;color:#fff}
+.modActions button[data-act=remove]:hover{border-color:#ff665680;background:#ff66561f;color:#ffb1a6}
+.modActions button:focus-visible,.modsAdd button:focus-visible,.modsFile:focus-within{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+.modsAdd{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding-top:14px;border-top:1px solid #ffffff14}
+.modsRow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.modsRow input[type=url]{flex:1;min-width:180px;height:38px;padding:0 12px;border:1px solid #ffffff26;border-radius:10px;background:#050a12b3;color:#eef2f7;font:500 13px/1 var(--ui);outline:none;direction:ltr}
+.modsRow input[type=url]:focus{border-color:#ffffff66}
+.modsRow input[type=url]::placeholder{color:#6f7d8e}
+.modsFile{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 14px;border:1px solid #ffffff2a;border-radius:10px;background:#ffffff0d;color:#dfe6ee;font:700 11px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.modsFile:hover{background:#ffffff1c;color:#fff}
+.modsFile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.modsFile svg,.modsAdd button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.modsAdd button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;margin:0;border:1px solid var(--ember,#ff6656);border-radius:10px;background:var(--ember,#ff6656);color:#190a08;font:700 11px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.modsAdd button:hover{background:#ff8174;border-color:#ff8174}
+.modsHint{margin:0;font:400 11.5px/1.45 var(--ui);color:#7f8ea0}
+.modsMsg{margin:0;font:600 12.5px/1.4 var(--ui);color:#cfe3d4}
+.modsMsg.isErr{color:#ff9a8e}
+body.modsOpen #pioneer-player{display:none!important}
+@media (max-width:680px){.modItem{flex-direction:column}.modActions{flex-direction:row;width:100%}.modActions button{flex:1}.modsAdd button{flex:1}}
 </style>
 </head>
 <body>
@@ -1899,6 +1949,28 @@ body.garageOpen #pioneer-player{display:none!important}
   </div>
   <button id="garageChoose" type="button">Выбрать машину</button>
  </aside>
+</div>
+<div id="mods" hidden role="dialog" aria-modal="true" aria-labelledby="modsTitle">
+ <div class="modsWrap">
+  <div class="modsHead">
+   <div><span class="garageKicker" dir="ltr">−34°</span><h2 id="modsTitle">Моды</h2></div>
+   <button id="modsClose" type="button" aria-label="Закрыть" title="Закрыть · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+  </div>
+  <p class="modsIntro">Моды подключаются отдельно и не входят в игру. Это сторонний код — устанавливайте только файлы, которым доверяете. После установки страница перезагрузится.</p>
+  <div class="modsSection">Установленные моды</div>
+  <p class="modsEmpty" id="modsEmpty">Модов пока нет</p>
+  <div class="modsList" id="modsList"></div>
+  <div class="modsAdd">
+   <div class="modsSection">Добавить мод</div>
+   <div class="modsRow">
+    <label class="modsFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Выбрать файлы</span><input id="modsFiles" type="file" multiple accept=".js,.json,application/json,text/javascript"></label>
+    <input id="modsUrl" type="url" placeholder="Ссылка на mod.json или mod.js" spellcheck="false" autocomplete="off" inputmode="url">
+    <button id="modsLoad" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg><span>Загрузить</span></button>
+   </div>
+   <p class="modsHint">Выберите mod.json и mod.js (или один .js с SeverMods.define) либо укажите ссылку на mod.json. Моды хранятся в этом браузере.</p>
+   <p class="modsMsg" id="modsMsg" hidden></p>
+  </div>
+ </div>
 </div>
 <div id="load">Подготовка трассы…</div>
 <script>// Runs before the 3D bundle, including for the loading and error messages.
@@ -1985,6 +2057,27 @@ const menuText={
   "Заглушить": ["Shut off","Motor abstellen","Couper le moteur","Apagar el motor","Desligar o motor","إيقاف المحرك","エンジンを止める","熄火"],
   "Перегазовать": ["Rev engine","Aufheulen lassen","Donner un coup d’accélérateur","Acelerar","Dar uma acelerada","دعس البنزين","空ぶかし","轰油门"],
   "об/мин": ["rpm","U/min","tr/min","rpm","rpm","دورة/د","回転/分","转/分"],
+  "Моды": ["Mods","Mods","Mods","Mods","Mods","التعديلات","モッド","模组"],
+  "Моды подключаются отдельно и не входят в игру. Это сторонний код — устанавливайте только файлы, которым доверяете. После установки страница перезагрузится.": ["Mods are connected separately and are not part of the game. They are third-party code — only install files you trust. The page will reload after installation.","Mods werden separat verbunden und sind nicht Teil des Spiels. Es ist Fremdcode — installiere nur Dateien, denen du vertraust. Nach der Installation wird die Seite neu geladen.","Les mods sont connectés séparément et ne font pas partie du jeu. C’est du code tiers — n’installez que des fichiers auxquels vous faites confiance. La page se rechargera après l’installation.","Los mods se conectan por separado y no forman parte del juego. Es código de terceros: instala solo archivos de confianza. La página se recargará tras la instalación.","Os mods são conectados separadamente e não fazem parte do jogo. É código de terceiros — instale apenas arquivos em que confia. A página será recarregada após a instalação.","تُضاف التعديلات بشكل منفصل وليست جزءًا من اللعبة. إنها شيفرة طرف ثالث — ثبّت فقط الملفات التي تثق بها. ستُعاد تحميل الصفحة بعد التثبيت.","モッドは別途接続され、ゲーム本体には含まれません。第三者のコードです。信頼できるファイルのみをインストールしてください。インストール後、ページが再読み込みされます。","模组需单独连接，不属于游戏本体。它们是第三方代码——请只安装你信任的文件。安装后页面将重新加载。"],
+  "Установленные моды": ["Installed mods","Installierte Mods","Mods installés","Mods instalados","Mods instalados","التعديلات المثبتة","インストール済みモッド","已安装的模组"],
+  "Модов пока нет": ["No mods yet","Noch keine Mods","Aucun mod pour l’instant","Aún no hay mods","Nenhum mod ainda","لا توجد تعديلات بعد","モッドはまだありません","暂无模组"],
+  "Добавить мод": ["Add a mod","Mod hinzufügen","Ajouter un mod","Añadir un mod","Adicionar um mod","إضافة تعديل","モッドを追加","添加模组"],
+  "Выбрать файлы": ["Choose files","Dateien wählen","Choisir des fichiers","Elegir archivos","Escolher arquivos","اختيار الملفات","ファイルを選択","选择文件"],
+  "Ссылка на mod.json или mod.js": ["Link to mod.json or mod.js","Link zu mod.json oder mod.js","Lien vers mod.json ou mod.js","Enlace a mod.json o mod.js","Link para mod.json ou mod.js","رابط mod.json أو mod.js","mod.json または mod.js のリンク","mod.json 或 mod.js 的链接"],
+  "Загрузить": ["Load","Laden","Charger","Cargar","Carregar","تحميل","読み込む","加载"],
+  "Выберите mod.json и mod.js (или один .js с SeverMods.define) либо укажите ссылку на mod.json. Моды хранятся в этом браузере.": ["Pick mod.json and mod.js (or a single .js with SeverMods.define) or enter a link to mod.json. Mods are stored in this browser.","Wähle mod.json und mod.js (oder eine einzelne .js mit SeverMods.define) oder gib einen Link zu mod.json an. Mods werden in diesem Browser gespeichert.","Choisissez mod.json et mod.js (ou un seul .js avec SeverMods.define) ou indiquez un lien vers mod.json. Les mods sont stockés dans ce navigateur.","Elige mod.json y mod.js (o un solo .js con SeverMods.define) o indica un enlace a mod.json. Los mods se guardan en este navegador.","Escolha mod.json e mod.js (ou um único .js com SeverMods.define) ou informe um link para mod.json. Os mods ficam salvos neste navegador.","اختر mod.json وmod.js (أو ملف .js واحدًا مع SeverMods.define) أو أدخل رابط mod.json. تُحفظ التعديلات في هذا المتصفح.","mod.json と mod.js（または SeverMods.define を含む単一の .js）を選択するか、mod.json へのリンクを入力してください。モッドはこのブラウザに保存されます。","选择 mod.json 和 mod.js（或含 SeverMods.define 的单个 .js），或输入 mod.json 的链接。模组保存在此浏览器中。"],
+  "Включён": ["On","Aktiv","Activé","Activado","Ativado","مفعّل","有効","已启用"],
+  "Выключен": ["Off","Inaktiv","Désactivé","Desactivado","Desativado","معطّل","無効","已停用"],
+  "Включить": ["Enable","Aktivieren","Activer","Activar","Ativar","تفعيل","有効にする","启用"],
+  "Выключить": ["Disable","Deaktivieren","Désactiver","Desactivar","Desativar","تعطيل","無効にする","停用"],
+  "Удалить": ["Remove","Entfernen","Supprimer","Eliminar","Remover","إزالة","削除","删除"],
+  "Автор": ["Author","Autor","Auteur","Autor","Autor","المؤلف","作者","作者"],
+  "Ошибка": ["Error","Fehler","Erreur","Error","Erro","خطأ","エラー","错误"],
+  "Установка…": ["Installing…","Installation…","Installation…","Instalando…","Instalando…","جارٍ التثبيت…","インストール中…","正在安装…"],
+  "Загрузка…": ["Loading…","Wird geladen…","Chargement…","Cargando…","Carregando…","جارٍ التحميل…","読み込み中…","正在加载…"],
+  "Перезагрузка…": ["Reloading…","Neu laden…","Rechargement…","Recargando…","Recarregando…","جارٍ إعادة التحميل…","再読み込み中…","正在重新加载…"],
+  "Не удалось установить": ["Could not install","Installation fehlgeschlagen","Échec de l’installation","No se pudo instalar","Falha ao instalar","تعذّر التثبيت","インストールできませんでした","安装失败"],
+  "Не удалось загрузить": ["Could not load","Laden fehlgeschlagen","Échec du chargement","No se pudo cargar","Falha ao carregar","تعذّر التحميل","読み込めませんでした","加载失败"],
   "Подготовка трассы…": ["Preparing the course…","Strecke wird vorbereitet…","Préparation du parcours…","Preparando el recorrido…","Preparando a pista…","جارٍ تجهيز المسار…","コースを準備中…","正在准备赛道…"],
   "Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.": ["Couldn’t start the 3D view. Open the file in Chrome with hardware acceleration enabled for WebGL 2.","Die 3D-Ansicht konnte nicht gestartet werden. Öffne die Datei in Chrome mit aktivierter Hardwarebeschleunigung für WebGL 2.","Impossible de lancer la 3D. Ouvrez le fichier dans Chrome avec l’accélération matérielle activée pour WebGL 2.","No se pudo iniciar la vista 3D. Abre el archivo en Chrome con la aceleración de hardware activada para WebGL 2.","Não foi possível iniciar a visualização 3D. Abra o arquivo no Chrome com a aceleração de hardware ativada para WebGL 2.","تعذّر تشغيل العرض ثلاثي الأبعاد. افتح الملف في Chrome بعد تفعيل تسريع الأجهزة لدعم WebGL 2.","3D表示を開始できませんでした。Chrome で WebGL 2 のハードウェア アクセラレーションを有効にしてファイルを開いてください。","无法启动 3D 画面。请在 Chrome 中启用 WebGL 2 硬件加速后打开文件。"],
   "На весь экран": ["Full screen","Vollbild","Plein écran","Pantalla completa","Tela cheia","ملء الشاشة","全画面","全屏"],
@@ -2396,6 +2489,7 @@ const phoneText={
 <button id="chooseSprint" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/></svg>Спринт · 2,5 км</button>
 </div><h1 dir="ltr">−34°</h1>
 <button id="openGarage" type="button" title="Гараж" aria-haspopup="dialog" aria-controls="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9.5L12 4l9 5.5V20h-6v-6H9v6H3ZM7.5 11.5h9"/></svg><span>Гараж</span></button>
+<button id="openMods" type="button" title="Моды" aria-haspopup="dialog" aria-controls="mods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8ZM12 16v5"/></svg><span>Моды</span></button>
 <div class="row"><button id="start" class="primary"><kbd>W</kbd> Дать газ <svg viewBox="0 0 20 20"><path d="M5 4l5 6-5 6M11 4l5 6-5 6"/></svg></button>
 <div class="keyBar"><span><kbd>A</kbd><kbd>D</kbd> Руль</span><span><kbd>S</kbd> Тормоз</span><span><kbd>Пробел</kbd> Ручник</span></div></div>
 <div id="routeInfo"><button id="copyCode" title="Скопировать код трассы"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg><span id="seedLabel"></span></button><button id="newRally">Новая трасса</button><span id="miniBest"></span></div></div>
@@ -2593,6 +2687,329 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
  -->
+<script id="severModsLoader">
+/* Sever Mods loader v1.0 — external mods for Minus 34.
+   Mods are third-party code: only connect files you trust.
+   Storage: localStorage "sever.mods" (array of {id, manifest, code, enabled, addedAt, source, lastError}).
+   File formats:
+     mod.json  { "id": "my-mod", "name": "...", "author": "...", "version": "1.0", "description": "...", "entry": "mod.js", "api": 1 }
+     mod.js    SeverMods.define({ id, name, author, version, description, api: 1 }, function (api) { ... });
+*/
+(function () {
+  "use strict";
+  var STORE_KEY = "sever.mods";
+  var API_VERSION = 1;
+  var SLOTS = ["decl", "blade", "windshield", "side"];
+  var MAX_CHUNK = 60000, MAX_CODE = 400000, MAX_DESC = 400;
+  var hostRef = null;
+  var scopes = [];
+  var booted = false;
+
+  function normText(v, max) {
+    return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
+  }
+  function normalizeManifest(raw) {
+    if (!raw || typeof raw !== "object") throw new Error("manifest: not an object");
+    var id = String(raw.id == null ? "" : raw.id).trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{1,47}$/.test(id)) throw new Error("manifest: bad id (use a-z, 0-9, dot, dash, 2-48 chars)");
+    if (raw.api != null && Number(raw.api) > API_VERSION) throw new Error("manifest: requires newer loader (api " + raw.api + ")");
+    var author = normText(raw.author, 60);
+    return {
+      format: "sever-mod/1",
+      id: id,
+      name: normText(raw.name, 80) || id,
+      author: author || "\u2014",
+      version: normText(raw.version, 24),
+      description: normText(raw.description, MAX_DESC),
+      api: API_VERSION
+    };
+  }
+
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var r = arr[i];
+        if (!r || typeof r !== "object" || typeof r.id !== "string" || typeof r.code !== "string" || !r.manifest || typeof r.manifest !== "object") continue;
+        var m;
+        try { m = normalizeManifest(r.manifest); } catch (e) { m = { format: "sever-mod/1", id: r.id, name: r.id, author: "\u2014", version: "", description: "", api: API_VERSION }; }
+        out.push({ id: r.id, manifest: m, code: r.code, enabled: r.enabled !== false, addedAt: Number(r.addedAt) || 0, source: String(r.source || ""), lastError: String(r.lastError || "") });
+      }
+      return out;
+    } catch (e) { return []; }
+  }
+  function writeStore(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+
+  function makeScope(rec) {
+    return { rec: rec, id: rec.id, dead: false, failed: false, err: "", fx: { decl: [], blade: [], windshield: [], side: [] }, uniforms: [], frames: [], modeCbs: [], keys: Object.create(null), wipers: null };
+  }
+  function fail(scope, err, where) {
+    if (scope.failed) return;
+    scope.failed = true;
+    scope.dead = true;
+    scope.err = (where ? where + ": " : "") + String((err && err.message) || err).slice(0, 200);
+    try { console.error("[SeverMods] " + scope.id + " " + scope.err, err); } catch (e) {}
+    try {
+      var list = readStore(), changed = false;
+      for (var i = 0; i < list.length; i++) if (list[i].id === scope.id) { list[i].lastError = scope.err; changed = true; break; }
+      if (changed) writeStore(list);
+    } catch (e) {}
+  }
+
+  function createApi(scope) {
+    return {
+      manifest: Object.assign({}, scope.rec.manifest),
+      modId: scope.id,
+      api: API_VERSION,
+      fx: {
+        chunk: function (slot, glsl) {
+          if (SLOTS.indexOf(slot) < 0) throw new Error("fx.chunk: unknown slot '" + slot + "'");
+          if (typeof glsl !== "string") throw new Error("fx.chunk: GLSL must be a string");
+          if (glsl.length > MAX_CHUNK) throw new Error("fx.chunk: chunk too large");
+          scope.fx[slot].push(glsl);
+        },
+        uniform: function (name, factory) {
+          if (!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(name)) throw new Error("fx.uniform: bad name");
+          if (typeof factory !== "function") throw new Error("fx.uniform: factory must be a function");
+          scope.uniforms.push([name, factory]);
+        }
+      },
+      onFrame: function (fn) {
+        if (typeof fn !== "function") throw new Error("onFrame: function expected");
+        scope.frames.push(fn);
+      },
+      onMode: function (fn) {
+        if (typeof fn === "function") scope.modeCbs.push(fn);
+      },
+      key: function (code, fn) {
+        if (typeof code !== "string" || !code || typeof fn !== "function") throw new Error("key: code and handler expected");
+        scope.keys[code] = fn;
+      },
+      wipers: {
+        set: function (ctrl) {
+          if (!ctrl || typeof ctrl.cycleTime !== "function" || typeof ctrl.keyDown !== "function" || typeof ctrl.keyUp !== "function" || typeof ctrl.tick !== "function" || typeof ctrl.reset !== "function") throw new Error("wipers.set: controller expected");
+          scope.wipers = ctrl;
+        },
+        solver: function () { return hostRef.solver(); },
+        strokeTime: hostRef.strokeTime,
+        wipe: function (t, dur) { return hostRef.wipe(t, dur); },
+        blade: function (t) { return hostRef.blade(t); },
+        recordWipe: function () { hostRef.recordWipe(); },
+        mode: function () { return hostRef.mode(); }
+      },
+      ui: {
+        root: function () { return hostRef.uiRoot(); }
+      },
+      mode: function () { return hostRef.mode(); },
+      storage: {
+        get: function (k) { try { return localStorage.getItem("sever.mod." + scope.id + "." + k); } catch (e) { return null; } },
+        set: function (k, v) { try { localStorage.setItem("sever.mod." + scope.id + "." + k, String(v)); return true; } catch (e) { return false; } },
+        remove: function (k) { try { localStorage.removeItem("sever.mod." + scope.id + "." + k); } catch (e) {} }
+      }
+    };
+  }
+
+  function runCode(code, defineObj, id) {
+    var fn = new Function("SeverMods", "\"use strict\";" + code + "\n//# sourceURL=sever-mod/" + id + ".js");
+    fn(defineObj);
+  }
+
+  function bootEarly(host) {
+    hostRef = host;
+    if (booted) return;
+    booted = true;
+    var list = readStore();
+    var changed = false;
+    for (var i = 0; i < list.length; i++) {
+      var rec = list[i];
+      if (!rec.enabled) continue;
+      var scope = makeScope(rec);
+      scopes.push(scope);
+      try {
+        var captured = null, calls = 0;
+        runCode(rec.code, {
+          define: function (manifest, setup) {
+            calls++;
+            if (calls > 1) throw new Error("SeverMods.define called more than once");
+            captured = { manifest: manifest, setup: setup };
+          }
+        }, rec.id);
+        if (!captured || typeof captured.setup !== "function") throw new Error("mod did not call SeverMods.define(manifest, setup)");
+        var m = normalizeManifest(captured.manifest);
+        if (m.id !== rec.id) throw new Error("manifest id '" + m.id + "' does not match installed id '" + rec.id + "'");
+        scope.rec.manifest = m;
+        captured.setup(createApi(scope));
+        if (rec.lastError) changed = true;
+      } catch (err) {
+        fail(scope, err, "boot");
+        changed = true;
+      }
+    }
+    if (changed) {
+      var stored = readStore();
+      for (var j = 0; j < scopes.length; j++) {
+        for (var k = 0; k < stored.length; k++) {
+          if (stored[k].id === scopes[j].id) {
+            stored[k].lastError = scopes[j].failed ? scopes[j].err : "";
+            if (!scopes[j].failed) stored[k].manifest = scopes[j].rec.manifest;
+          }
+        }
+      }
+      writeStore(stored);
+    }
+  }
+
+  function fx(slot) {
+    var out = [];
+    for (var i = 0; i < scopes.length; i++) {
+      var s = scopes[i];
+      if (s.dead) continue;
+      var chunks = s.fx[slot] || [];
+      for (var j = 0; j < chunks.length; j++) out.push(chunks[j]);
+    }
+    return out.join("\n");
+  }
+  function uniforms(target, T) {
+    for (var i = 0; i < scopes.length; i++) {
+      var s = scopes[i];
+      if (s.dead) continue;
+      for (var j = 0; j < s.uniforms.length; j++) {
+        var pair = s.uniforms[j];
+        try {
+          if (Object.prototype.hasOwnProperty.call(target, pair[0])) throw new Error("fx.uniform: uniform '" + pair[0] + "' already exists");
+          target[pair[0]] = { value: pair[1](T) };
+        } catch (err) { fail(s, err, "uniform"); if (s.dead) break; }
+      }
+    }
+  }
+  function frame(ev) {
+    for (var i = 0; i < scopes.length; i++) {
+      var s = scopes[i];
+      if (s.dead) continue;
+      for (var j = 0; j < s.frames.length; j++) {
+        try { s.frames[j](ev); } catch (err) { fail(s, err, "frame"); if (s.dead) break; }
+      }
+    }
+  }
+  function key(e) {
+    for (var i = 0; i < scopes.length; i++) {
+      var s = scopes[i];
+      if (s.dead) continue;
+      var fn = s.keys[e.code];
+      if (!fn) continue;
+      try { if (fn(e) !== false) return true; } catch (err) { fail(s, err, "key"); }
+    }
+    return false;
+  }
+  function wipers() {
+    for (var i = 0; i < scopes.length; i++) if (!scopes[i].dead && scopes[i].wipers) return scopes[i].wipers;
+    return null;
+  }
+  function modeChanged(m) {
+    for (var i = 0; i < scopes.length; i++) {
+      var s = scopes[i];
+      if (s.dead) continue;
+      for (var j = 0; j < s.modeCbs.length; j++) {
+        try { s.modeCbs[j](m); } catch (err) { fail(s, err, "mode"); if (s.dead) break; }
+      }
+    }
+  }
+
+  function list() {
+    var store = readStore();
+    var bootMap = {};
+    for (var i = 0; i < scopes.length; i++) bootMap[scopes[i].id] = scopes[i];
+    var out = [];
+    for (var j = 0; j < store.length; j++) {
+      var r = store[j], b = bootMap[r.id];
+      out.push({
+        id: r.id,
+        manifest: r.manifest,
+        enabled: r.enabled,
+        addedAt: r.addedAt,
+        source: r.source,
+        error: b && b.failed ? b.err : (b ? "" : (r.lastError || "")),
+        active: !!(b && !b.failed)
+      });
+    }
+    return out;
+  }
+  function extractManifest(code) {
+    var captured = null;
+    try {
+      runCode(code, { define: function (manifest, setup) { captured = manifest; } }, "probe");
+    } catch (e) {}
+    return captured && typeof captured === "object" ? captured : null;
+  }
+  function install(manifest, code, source) {
+    var m = normalizeManifest(manifest);
+    if (typeof code !== "string") throw new Error("mod code must be a string");
+    if (code.length > MAX_CODE) throw new Error("mod code is too large");
+    if (code.indexOf("SeverMods.define") < 0) throw new Error("mod code must call SeverMods.define(manifest, setup)");
+    if (code.indexOf("<" + "/script") >= 0) throw new Error("mod code must not contain a closing script tag");
+    var captured = null;
+    try {
+      runCode(code, { define: function (man, setup) { captured = { manifest: man, setup: setup }; } }, m.id);
+    } catch (err) { throw new Error("mod code error: " + ((err && err.message) || err)); }
+    if (!captured || typeof captured.setup !== "function") throw new Error("mod code did not call SeverMods.define(manifest, setup)");
+    var cm = captured.manifest && typeof captured.manifest === "object" ? captured.manifest : {};
+    var dm = normalizeManifest(captured.manifest);
+    if (dm.id !== m.id) throw new Error("manifest id mismatch: json '" + m.id + "' vs code '" + dm.id + "'");
+    var finalManifest = {
+      format: "sever-mod/1",
+      id: m.id,
+      api: API_VERSION,
+      name: normText(cm.name, 80) || m.name,
+      author: normText(cm.author, 60) || m.author,
+      version: normText(cm.version, 24) || m.version,
+      description: normText(cm.description, MAX_DESC) || m.description
+    };
+    var store = readStore();
+    var rec = { id: m.id, manifest: finalManifest, code: code, enabled: true, addedAt: Date.now(), source: String(source || ""), lastError: "" };
+    var found = false;
+    for (var i = 0; i < store.length; i++) if (store[i].id === m.id) { store[i] = rec; found = true; break; }
+    if (!found) store.push(rec);
+    if (!writeStore(store)) throw new Error("cannot save mod to localStorage");
+    return finalManifest;
+  }
+  function setEnabled(id, on) {
+    var store = readStore();
+    for (var i = 0; i < store.length; i++) if (store[i].id === id) {
+      store[i].enabled = !!on;
+      store[i].lastError = "";
+      return writeStore(store);
+    }
+    return false;
+  }
+  function remove(id) {
+    return writeStore(readStore().filter(function (r) { return r.id !== id; }));
+  }
+
+  window.SeverMods = {
+    version: "1.0",
+    api: API_VERSION,
+    bootEarly: bootEarly,
+    fx: fx,
+    uniforms: uniforms,
+    frame: frame,
+    key: key,
+    wipers: wipers,
+    modeChanged: modeChanged,
+    list: list,
+    install: install,
+    setEnabled: setEnabled,
+    remove: remove,
+    extractManifest: extractManifest,
+    normalizeManifest: normalizeManifest
+  };
+})();
+</script>
 <script>(() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {
@@ -47690,7 +48107,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const at = original.indexOf(plain);
         bindings.push(() => target[field] = original.slice(0, at) + tr(plain) + original.slice(at + plain.length));
       }
-      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#stage,#touch,#screenHelp,#garage")) {
+      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#stage,#touch,#screenHelp,#garage,#mods")) {
         const nodes = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         let el = root;
         while (el) {
@@ -53574,7 +53991,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       audi: { stage: "Зимняя трасса, вид из салона Audi Quattro", map: "Audi Quattro · Полный привод" },
       lancia: { stage: "Зимняя трасса, вид из салона Lancia Delta HF", map: "Lancia Delta HF · Полный привод" }
     };
-    let activeCar = "bmw", applyCarVisual = null, garage = null;
+    let activeCar = "bmw", applyCarVisual = null, garage = null, modsPanel = null;
     try { const sv = localStorage.getItem("sever.car"); if (sv && CAR_SPECS[sv]) activeCar = sv; } catch {}
     let driveMass = 1445, frontDist = 1.35, rearDist = 1.411, driveWB = frontDist + rearDist, driveInertia = 2480, trackF = 0.735, trackR = 0.7475, halfW = 0.705, boxBack = 2.16, boxFront = 2.13, downshiftRpm = 3560, maxRpm = 6750;
     let tyreType = "std";
@@ -56314,6 +56731,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       };
     }
     const strokeTime = 1.46;
+    let modWipers = null, modHost = null, modDesktop = null;
     const paneTilt = 0.718, paneZ = 0.016, bladeRest = -0.4, bladeCant = 0.401;
     const bladeAlong = 0.284;
     const blades = [
@@ -56329,14 +56747,14 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     function resetGlass() {
       glassSolver?.reset();
     }
-    function wipeNow(t) {
-      return glassSolver?.wipe(t) ?? false;
+    function wipeNow(t, duration = strokeTime) {
+      return glassSolver?.wipe(t, duration) ?? false;
     }
     function advanceGlass(st, dt) {
       if (dt > 0) glassSolver?.advance(st, dt);
     }
     function bladePhase(t) {
-      const elapsed = t - (glassSolver?.start ?? -Infinity);
+      const elapsed = modWipers ? modWipers.cycleTime(t - (glassSolver?.start ?? -Infinity), glassSolver?.m34Duration || strokeTime) : t - (glassSolver?.start ?? -Infinity);
       return elapsed > 0 && elapsed < strokeTime ? sin(PI * elapsed / strokeTime) ** 1.5 : 0;
     }
     function threadAngle(x, y, b) {
@@ -56344,6 +56762,34 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       if (r < b.rMin || r > b.rMax) return -1;
       return (Math.atan2(dy, dx) - Math.asin(min(0.999, b.bladeCross / r)) - bladeCant - bladeRest) / b.sweep;
     }
+    modHost = (() => {
+      const layer = window.__severModLayer || (window.__severModLayer = document.createElement("div"));
+      layer.id = "severModLayer";
+      layer.style.cssText = "position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:80;";
+      if (!layer.isConnected) document.body.appendChild(layer);
+      const host = {
+        strokeTime,
+        solver: () => glassSolver,
+        wipe: (t, duration) => wipeNow(t, duration),
+        blade: (t) => bladePhase(t),
+        recordWipe: () => { if (modDesktop) modDesktop.wiped(); },
+        mode: () => modDesktop ? modDesktop.mode() : "ready",
+        uiRoot: () => layer,
+        u: () => u
+      };
+      const S = window.SeverMods;
+      if (S) { try { S.bootEarly(host); } catch (err) { console.error("[SeverMods] boot failed", err); } }
+      return {
+        fx: (slot) => S ? S.fx(slot) : "",
+        uniforms: (target, three) => { if (S) S.uniforms(target, three); },
+        frame: (st, exporting, peek) => { if (S) S.frame({ t: st.t, speed: st.speed, st, exporting, peek, u: host.u() }); },
+        key: (e) => S ? S.key(e) : false,
+        wipers: () => S ? S.wipers() : null,
+        modeChanged: (m) => { if (S) S.modeChanged(m); }
+      };
+    })();
+    modWipers = modHost.wipers();
+    function modFx(slot) { return modHost.fx(slot); }
     function liveGlass(rubber) {
       const drops = Array.from({ length: glassDropLimit }, () => ({})), trails = Array.from({ length: glassTrailLimit }, () => ({}));
       const grid = new Int32Array(180 * 63);
@@ -56375,12 +56821,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const collected = [0, 0];
       const snow = state.snow = makeGlassSnow(rubber, collected);
       function checkpoint() {
-        const { count, threads, start, previous, left, right, strokeIndex } = state;
+        const { count, threads, start, previous, left, right, strokeIndex, m34Duration, m34PreviousDuration } = state;
         const saved = structuredClone({ seed, airCarry, sprayCarry, dirty, driving, collected, drops, trails });
         const restoreRubber = rubber.checkpoint(), restoreSnow = snow.checkpoint();
         return () => {
           ({ seed, airCarry, sprayCarry, dirty, driving } = saved);
-          Object.assign(state, { count, threads, start, previous, left, right, strokeIndex });
+          Object.assign(state, { count, threads, start, previous, left, right, strokeIndex, m34Duration, m34PreviousDuration });
           Object.assign(collected, saved.collected);
           for (let i = 0; i < drops.length; i++) drops[i] = { ...saved.drops[i] };
           for (let i = 0; i < trails.length; i++) trails[i] = { ...saved.trails[i] };
@@ -56428,12 +56874,15 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         );
         revision++;
       }
-      function wipe(t) {
-        if (!Number.isFinite(t) || t < state.start + strokeTime) return false;
+      function wipe(t, duration = strokeTime) {
+        const previousDuration = state.m34Duration || strokeTime;
+        if (!Number.isFinite(t) || t < state.start + previousDuration) return false;
+        state.m34PreviousDuration = previousDuration;
+        state.m34Duration = Number.isFinite(duration) && duration >= 0.5 && duration <= 3 ? duration : strokeTime;
         if (Number.isFinite(state.start)) state.strokeIndex = (state.strokeIndex + 1) % 3;
         state.previous = state.start;
         state.start = t;
-        rubber.begin(t - state.previous - strokeTime);
+        rubber.begin(t - state.previous - (state.m34PreviousDuration || strokeTime));
         snow.swept();
         dirty = driving = 0;
         collected[0] = collected[1] = 0;
@@ -56507,12 +56956,13 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         if (speed > 2.4 && !st.titleShot) {
           driving += dt * (0.4 + 0.6 * v);
           const due = Number.isFinite(snow.nextWipe) ? t >= snow.nextWipe : driving >= 6.8 || dirty >= 0.86;
-          if (t - state.start > 2.4 && due) wipe(t);
+          if (!modWipers && t - state.start > 2.4 && due) wipe(t);
         }
         const cycle = t - state.start;
-        const wiping = cycle >= 0 && cycle < strokeTime + dt;
+        const m34StrokeDuration = state.m34Duration || strokeTime;
+        const wiping = cycle >= 0 && cycle < m34StrokeDuration + dt;
         const a0 = wiping ? bladePhase(t - dt) : 0, a1 = wiping ? bladePhase(t) : 0;
-        const reversing = wiping && cycle >= strokeTime * 0.5 && cycle - dt < strokeTime * 0.5;
+        const reversing = wiping && cycle >= m34StrokeDuration * 0.5 && cycle - dt < m34StrokeDuration * 0.5;
         const lo = min(a0, a1), hi = reversing ? 1 : max(a0, a1);
         if (wiping) for (let k = 0; k < 2; k++) {
           const w2 = sweepWindow[k], sweep = blades[k].sweep;
@@ -56613,7 +57063,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         state.count = n;
         snow.advance(st, dt, wiping, lo, hi);
         if (wiping) {
-          rubber.advance(cycle);
+          rubber.advance(modWipers ? modWipers.cycleTime(cycle, m34StrokeDuration) : cycle);
           if (reversing) reversal(t);
         }
         revision++;
@@ -57150,8 +57600,8 @@ float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
         if (t === prior && revision === live.revision) return;
         prior = t;
         revision = live.revision;
-        const cycle = Number.isFinite(live.start) ? min(60, t - live.start) : -1;
-        const age = Number.isFinite(live.previous) ? t - live.previous - strokeTime : t + 2.41;
+        const cycle = Number.isFinite(live.start) ? min(60, modWipers ? modWipers.cycleTime(t - live.start, live.m34Duration || strokeTime) : t - live.start) : -1;
+        const age = Number.isFinite(live.previous) ? t - live.previous - (live.m34PreviousDuration || strokeTime) : t + 2.41;
         u.wipeState.value.set(cycle, min(60, age), rubber.pair);
         u.sideWet.value.set(live.left, live.right);
         rubber.upload();
@@ -57197,6 +57647,7 @@ float rubberWet(float side,float radius,float contact,float cycle,vec2 span) {
     const wetGlass = `
 uniform sampler2D film;
 ${bladeMoistGLSL}
+${modFx("decl")}
 vec4 bladeFilm(vec2 p,float sweep,float side,float cycle,float ageBase,vec3 rubber){
  float radius=length(p);
  float radialMask=smoothstep(rubber.x-.001,rubber.x+.001,radius)*
@@ -57211,6 +57662,7 @@ vec4 bladeFilm(vec2 p,float sweep,float side,float cycle,float ageBase,vec3 rubb
  // Controlled by time since contact at this particular point on the glass.
  float load=rubberWet(side,radius,cycle>=back?back:outward,cycle,rubber.xy);
  float fresh=mask*exp(-age*2.87);
+${modFx("blade")}
  float older=mask*exp(-age*.39);
  float noise=valueNoise(vec2(a*3.5+side*13.,radius*156.));
  float r=radius+.00036*(noise-.5);
@@ -59198,6 +59650,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
      vec3 frostColor=min(vec3(1.65),mix(softened,nearRoad,.44)*vec3(.95,.986,1.02));
      outside=mix(outside,frostColor,state.b*.52);
      ${phoneLayout ? "" : "outside+=wetLight(wp,dir,slope,drops,state,marks.y+marks.x,grit);"}
+     ${modFx("windshield")}
    }
    if(dot(slush,vec4(1.))>.001){
      float lensEdge=clamp(1.6*length(flow),0.,1.);
@@ -59225,6 +59678,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
    if(windshield&&peek<.5){
      ${interlayer}
    }
+   ${modFx("side")}
 
  }
  vec3 rgb=outside*(1.-interior.a)+interior.rgb;
@@ -60269,6 +60723,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     u.sensorCrop = { value: new T.Vector2(1, 1) };
     u.rallyFlash = { value: 0 };
     u.eyelids = { value: 0 };
+    modHost.uniforms(u, T);
     let outputRect = null;
     function sizeDrive(width, height = width * 9 / 16) {
       const wide = lightPhone && width === 1216 && visibleFrame.x === 0 && visibleFrame.y > 0;
@@ -60530,6 +60985,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       handShutter.draw();
       updateMeter(st);
       if (!peek) flushFilm(t);
+      modHost.frame(st, exporting, peek);
       captureLens(fx, cockpit.width, cockpit.sensorHeight || cockpit.height, crop);
     }
     function drawDrive(st, prior, rear = "lite", exporting = false) {
@@ -62505,7 +62961,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         if (!writing) return;
         if (!tape.ticks.length) tape.start = checkpoint();
         if (!config) config = settings();
-        tape.ticks.push({ radio: tape.radio.tick(tape.ticks.length), input, config, wipe, yaw: userYaw, pitch: lookUp, roll: userRoll });
+        tape.ticks.push({ radio: tape.radio.tick(tape.ticks.length), input, config, wipe, m34WipeDuration: wipe ? (glassSolver?.m34Duration || strokeTime) : 0, yaw: userYaw, pitch: lookUp, roll: userRoll });
         wipe = false;
         const sec = Math.floor(tape.ticks.length / rideTickRate);
         if (second !== sec) {
@@ -62930,6 +63386,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("toast").hidden = false;
         toastTimer = setTimeout(() => get("toast").hidden = true, 1650);
       }, setMode = function(m) {
+        modHost?.modeChanged(m);
         nextRear = null;
         if (mode === "mirrors" && m !== "mirrors") {
           inspectMirror = 0;
@@ -63121,7 +63578,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         paintFinish();
         setMode("done");
       }, introGo = function() {
-        if (mode === "ready" && !garage?.open) {
+        if (mode === "ready" && !garage?.open && !modsPanel?.open) {
           atGrid = true;
           enteringRace = true;
           setMode("run");
@@ -64100,7 +64557,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             personal();
           }
         }
-        if (mode === "run") movie.step(input);
+        if (mode === "run") {
+          if (modWipers) modWipers.tick(car.t, mode, car.crashing, () => movie.wiped());
+          movie.step(input);
+        }
         driveTick(input);
         if (!endless && mode === "run" && !practice) rankedRun?.checkpoint(car.distance, car.t, input);
         if (endless && mode === "run") {
@@ -64206,7 +64666,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             dirty = false;
           }
         } else if (mode === "ready" || returnMode === "ready" && (mode === "pause" || mode === "audio")) {
-          if (!garage?.open && (mode === "ready" || dirty)) titleFrame(now);
+          if (!garage?.open && !modsPanel?.open && (mode === "ready" || dirty)) titleFrame(now);
         } else {
           if (mode === "ready" && (input.steer || input.handbrake || abs(car.angle) > 1e-4 || abs(car.steerInput) > 1e-4 || car.hand > 1e-4 || car.hbPhase > 0 || car.gripMotion > 1e-3)) {
             carry += elapsed;
@@ -64573,7 +65033,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         dressInstruments();
         for (const b of choice.children) b.removeAttribute("aria-pressed");
         old.append(...get("intro").childNodes);
-        get("intro").append(title, choice, get("openGarage"));
+        get("intro").append(title, choice, get("openGarage"), get("openMods"));
         get("intro").after(get("actions"));
         menu.innerHTML = `<div id="pauseMain">
   <header class="menuHead"><div id="menuHeading"></div><button id="leavePanel" class="dismiss" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" title="\u0417\u0430\u043A\u0440\u044B\u0442\u044C \xB7 Esc"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></header>
@@ -64731,6 +65191,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         function translateMenu() {
           bindLabels();
           syncCarLabels();
+          modsPanel?.labels();
           driverDesk.labels();
           if (phoneLayout) {
             get("wipe").setAttribute("aria-label", tr("\u0412\u0437\u043C\u0430\u0445 \u0449\u0451\u0442\u043E\u043A"));
@@ -66339,7 +66800,156 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         click("garageChoose", choose);
         return { get open() { return open; }, labels, step, close: closeGarage };
       })();
-      click("newRally", newCourse);
+      modsPanel = (() => {
+        const el = get("mods"), listEl = get("modsList"), emptyEl = get("modsEmpty"), msgEl = get("modsMsg"), urlEl = get("modsUrl"), filesEl = get("modsFiles");
+        let open = false, busy = false, msg = "", msgErr = false;
+        function paintMsg() {
+          if (!msgEl) return;
+          msgEl.textContent = msg ? tr(msg) : "";
+          msgEl.hidden = !msg;
+          msgEl.classList.toggle("isErr", msgErr);
+        }
+        function setMsg(s, err) { msg = s || ""; msgErr = !!err; paintMsg(); }
+        function render() {
+          const S = window.SeverMods;
+          if (!S || !listEl) return;
+          const items = S.list();
+          listEl.textContent = "";
+          if (emptyEl) emptyEl.hidden = items.length > 0;
+          for (const it of items) {
+            const row = document.createElement("div");
+            row.className = "modItem" + (it.error ? " hasError" : "");
+            const main = document.createElement("div");
+            main.className = "modMain";
+            const head = document.createElement("div");
+            head.className = "modTitle";
+            const nm = document.createElement("b"); nm.textContent = it.manifest.name;
+            head.appendChild(nm);
+            if (it.manifest.version) { const v = document.createElement("span"); v.className = "modVer"; v.textContent = "v" + it.manifest.version; head.appendChild(v); }
+            const st = document.createElement("span"); st.className = "modState " + (it.enabled ? "isOn" : "isOff"); st.textContent = tr(it.enabled ? "Включён" : "Выключен"); head.appendChild(st);
+            main.appendChild(head);
+            const au = document.createElement("div"); au.className = "modAuthor"; au.textContent = tr("Автор") + ": " + it.manifest.author; main.appendChild(au);
+            if (it.manifest.description) { const de = document.createElement("p"); de.className = "modDesc"; de.textContent = it.manifest.description; main.appendChild(de); }
+            if (it.error) { const er = document.createElement("div"); er.className = "modErr"; er.textContent = tr("Ошибка") + ": " + it.error; main.appendChild(er); }
+            row.appendChild(main);
+            const act = document.createElement("div"); act.className = "modActions";
+            const tg = document.createElement("button"); tg.type = "button"; tg.dataset.act = "toggle"; tg.dataset.id = it.id; tg.textContent = tr(it.enabled ? "Выключить" : "Включить"); act.appendChild(tg);
+            const rm = document.createElement("button"); rm.type = "button"; rm.dataset.act = "remove"; rm.dataset.id = it.id; rm.textContent = tr("Удалить"); act.appendChild(rm);
+            row.appendChild(act);
+            listEl.appendChild(row);
+          }
+        }
+        function reload() { setMsg("Перезагрузка…"); busy = true; setTimeout(() => { try { location.reload(); } catch {} }, 250); }
+        listEl?.addEventListener("click", (e) => {
+          const b = e.target && e.target.closest ? e.target.closest("button[data-act]") : null;
+          if (!b || busy) return;
+          const S = window.SeverMods;
+          if (!S) return;
+          const id = b.dataset.id;
+          if (b.dataset.act === "toggle") {
+            const cur = S.list().find((x) => x.id === id);
+            if (!cur) return;
+            S.setEnabled(id, !cur.enabled);
+            reload();
+          } else if (b.dataset.act === "remove") {
+            S.remove(id);
+            reload();
+          }
+        });
+        function readText(file) {
+          return new Promise((res, rej) => { const r = new FileReader(); r.onerror = () => rej(new Error("read " + file.name)); r.onload = () => res(String(r.result || "")); r.readAsText(file); });
+        }
+        async function installFiles(fileList) {
+          const files = Array.from(fileList || []);
+          if (filesEl) filesEl.value = "";
+          if (!files.length || busy) return;
+          busy = true; setMsg("Установка…");
+          try {
+            const S = window.SeverMods;
+            if (!S) throw new Error("SeverMods loader is not available");
+            const jsons = [], jsMap = [];
+            for (const f of files) {
+              const n = f.name.toLowerCase();
+              if (n.endsWith(".json")) jsons.push(JSON.parse(await readText(f)));
+              else if (n.endsWith(".js")) jsMap.push({ name: f.name, text: await readText(f) });
+            }
+            if (!jsMap.length) throw new Error("no .js file selected");
+            let manifest = jsons[0] || null, code = "";
+            const entry = manifest && typeof manifest.entry === "string" ? manifest.entry.split("/").pop().toLowerCase() : "";
+            if (entry) { const hit = jsMap.find((j) => j.name.toLowerCase() === entry); if (hit) code = hit.text; }
+            if (!code) { const hit = jsMap.find((j) => S.extractManifest(j.text)); if (hit) code = hit.text; }
+            if (!code) throw new Error("no file with SeverMods.define(...)");
+            if (!manifest) manifest = S.extractManifest(code);
+            if (!manifest) throw new Error("manifest not found: add mod.json or call SeverMods.define");
+            S.install(manifest, code, "file: " + files.map((f) => f.name).join(", "));
+            reload();
+          } catch (err) {
+            busy = false;
+            setMsg(tr("Не удалось установить") + ": " + String((err && err.message) || err), true);
+          }
+        }
+        async function installUrl() {
+          const url = urlEl && urlEl.value ? urlEl.value.trim() : "";
+          if (!url || busy) return;
+          busy = true; setMsg("Загрузка…");
+          try {
+            const S = window.SeverMods;
+            if (!S) throw new Error("SeverMods loader is not available");
+            const abs = new URL(url, location.href).href;
+            if (!/^https?:/i.test(abs)) throw new Error("only http(s) links are supported");
+            const res = await fetch(abs, { cache: "no-store" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const text = await res.text();
+            let manifest = null, code = "", isJson = abs.split("?")[0].split("#")[0].toLowerCase().endsWith(".json");
+            if (!isJson) { try { const j = JSON.parse(text); if (j && typeof j === "object") { manifest = j; isJson = true; } } catch {} }
+            if (isJson) {
+              manifest = manifest || JSON.parse(text);
+              if (typeof manifest.entry !== "string" || !manifest.entry) throw new Error("mod.json: entry missing");
+              const r2 = await fetch(new URL(manifest.entry, abs).href, { cache: "no-store" });
+              if (!r2.ok) throw new Error("entry: HTTP " + r2.status);
+              code = await r2.text();
+            } else {
+              code = text;
+              manifest = S.extractManifest(code);
+              if (!manifest) throw new Error("manifest not found: link mod.json or a file calling SeverMods.define");
+            }
+            S.install(manifest, code, abs);
+            reload();
+          } catch (err) {
+            busy = false;
+            setMsg(tr("Не удалось загрузить") + ": " + String((err && err.message) || err), true);
+          }
+        }
+        function openPanel() {
+          if (open || mode !== "ready" || movie.blocked || garage?.open) return;
+          open = true;
+          el.hidden = false;
+          document.body.classList.add("modsOpen");
+          setMsg("");
+          render();
+          const c = get("modsClose");
+          if (c) c.focus({ preventScroll: true });
+        }
+        function close(focusBack) {
+          if (!open) return;
+          open = false;
+          el.hidden = true;
+          document.body.classList.remove("modsOpen");
+          if (focusBack !== false) { const o = get("openMods"); if (o) o.focus({ preventScroll: true }); }
+        }
+        function labels() {
+          paintMsg();
+          if (urlEl) urlEl.placeholder = tr("Ссылка на mod.json или mod.js");
+          if (open) render();
+        }
+        click("openMods", openPanel);
+        click("modsClose", () => close());
+        click("modsLoad", () => installUrl());
+        if (filesEl) filesEl.addEventListener("change", () => installFiles(filesEl.files));
+        if (urlEl) urlEl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); installUrl(); } });
+        el.addEventListener("pointerdown", (e) => { if (e.target === el) close(); });
+        return { get open() { return open; }, close, labels };
+      })();      click("newRally", newCourse);
       const hosted = /^https?:$/.test(location.protocol);
       get("copyCode").title = hosted ? "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443 \u043D\u0430 \u044D\u0442\u0443 \u0442\u0440\u0430\u0441\u0441\u0443" : "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434 \u0442\u0440\u0430\u0441\u0441\u044B";
       click("copyCode", async () => {
@@ -66471,6 +67081,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
           return;
         }
+        if (modsPanel?.open) {
+          if (e.key === "Escape" && !e.isComposing) {
+            e.preventDefault();
+            if (!e.repeat) modsPanel.close();
+          }
+          return;
+        }
         if (garage?.open) {
           if (e.key === "Escape" && !e.isComposing) {
             e.preventDefault();
@@ -66513,6 +67130,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (e.target.tagName === "BUTTON" && (key === "Enter" || key === "Space")) return;
         if (drivingCodes.includes(key) || key === "Escape" || key === "Enter") e.preventDefault();
         if (e.repeat || desktopPad?.active && drivingCodes.includes(key)) return;
+        if (modHost && modHost.key(e)) return;
         if (key === "KeyV" && !tuning(mode)) {
           e.preventDefault();
           movie.toggle();
@@ -66555,6 +67173,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           return;
         }
         if (key === "KeyE") {
+          if (modWipers && mode === "run") {
+            modWipers.keyDown(e, mode);
+            return;
+          }
           driverWipe();
           return;
         }
@@ -66588,8 +67210,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (["KeyW", "ArrowUp", "KeyS", "ArrowDown"].includes(key)) introGo();
         keys.add(key);
       });
-      watchWindow("keyup", (e) => keys.delete(e.code));
-      watchWindow("blur", unfocus);
+      watchWindow("keyup", (e) => {
+        keys.delete(e.code);
+        if (e.code === "KeyE" && modWipers) modWipers.keyUp(e, mode);
+      });
+      watchWindow("blur", () => {
+        if (modWipers) modWipers.cancelPress();
+        unfocus();
+      });
       watchDocument("visibilitychange", () => {
         if (document.hidden) unfocus();
         clockLast = performance.now();
@@ -66657,7 +67285,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               userYaw = tick.yaw;
               lookUp = tick.pitch;
               userRoll = tick.roll;
-              if (tick.wipe) wipeNow(car.t);
+              if (tick.wipe) wipeNow(car.t, tick.m34WipeDuration || strokeTime);
               driveTick(tick.input);
             }
             const sound = prior.audio;
@@ -66738,6 +67366,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       tyreType = readTyre();
       setCar(activeCar, true);
       lens();
+      modDesktop = { wiped: () => movie.wiped(), mode: () => mode };
       restart();
       try {
         primeDrive();

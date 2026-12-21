@@ -1,0 +1,9 @@
+{
+  "id": "niwori-frost-wipers",
+  "name": "Иней, обдув и дворники",
+  "author": "niwori",
+  "version": "2.1",
+  "description": "Mod by niwori. Based on Minus 34 by mamon.xx. Иней и запотевание стёкол, обдув (B) и ручные дворники OFF/1X/INT/LOW/HIGH (E).",
+  "entry": "mod.js",
+  "api": 1
+}
