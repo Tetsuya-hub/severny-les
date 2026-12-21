@@ -50331,9 +50331,270 @@ float lampShadow(int i,vec3 p,vec3 n) {
       }, enamel, "BMW enamel roundel", true);
       return root;
     }
-    function buildWheelEvo(THREE, hub) {
+    const CABIN_THEMES = (() => {
+      const hx = (s) => parseInt(s.slice(1), 16);
+      const emblems = {
+        evo(c, TAU) {
+      const enamelBg = c.createRadialGradient(0, -60, 20, 0, 0, 256);
+      enamelBg.addColorStop(0, "#1e1e22");
+      enamelBg.addColorStop(0.55, "#0c0c0e");
+      enamelBg.addColorStop(1, "#040405");
+      c.fillStyle = enamelBg;
+      c.fillRect(-256, -256, 512, 512);
+      function circle(rad, stroke, width) {
+        c.strokeStyle = stroke;
+        c.lineWidth = width;
+        c.beginPath();
+        c.arc(0, 0, rad, 0, TAU);
+        c.stroke();
+      }
+      circle(243, "#8f949a", 4);
+      circle(236, "#d9dce0", 1.5);
+      for (let j = 0; j < 3; j++) {
+        c.save();
+        c.translate(0, -24);
+        c.rotate(j * TAU / 3);
+        const R0 = 160, R1 = 15, a = (R0 - R1) / 2, b = a / Math.sqrt(3), cy = -(R0 + R1) / 2;
+        const red = c.createLinearGradient(-b, cy - a, b, cy + a);
+        red.addColorStop(0, "#ff3a2c");
+        red.addColorStop(0.5, "#e2000f");
+        red.addColorStop(1, "#a30008");
+        c.fillStyle = red;
+        c.beginPath();
+        c.moveTo(0, cy - a);
+        c.lineTo(b, cy);
+        c.lineTo(0, cy + a);
+        c.lineTo(-b, cy);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = "rgba(255,128,116,0.55)";
+        c.lineWidth = 3;
+        c.stroke();
+        c.restore();
+      }
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = "italic 900 56px Arial, sans-serif";
+      c.fillStyle = "#f2f3f5";
+      c.fillText("MOMO", 0, 198);
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+        },
+        subaru(c, TAU) {
+          const bg = c.createRadialGradient(0, -70, 20, 0, 0, 256);
+          bg.addColorStop(0, "#241a22");
+          bg.addColorStop(0.55, "#120c12");
+          bg.addColorStop(1, "#050305");
+          c.fillStyle = bg;
+          c.fillRect(-256, -256, 512, 512);
+          const circle = (rad, stroke, width) => {
+            c.strokeStyle = stroke;
+            c.lineWidth = width;
+            c.beginPath();
+            c.arc(0, 0, rad, 0, TAU);
+            c.stroke();
+          };
+          circle(243, "#8f949a", 4);
+          circle(236, "#d9dce0", 1.5);
+          c.strokeStyle = "#ff2f6d";
+          c.lineWidth = 16;
+          c.beginPath();
+          c.arc(0, 0, 196, -2.35, -0.79);
+          c.stroke();
+          c.lineWidth = 11;
+          c.beginPath();
+          c.arc(0, 0, 170, -0.5, -0.1);
+          c.stroke();
+          c.beginPath();
+          c.arc(0, 0, 170, 0.36, 0.76);
+          c.stroke();
+          c.beginPath();
+          c.arc(0, 0, 170, 1.22, 1.62);
+          c.stroke();
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.font = "italic 900 150px Arial, sans-serif";
+          c.fillStyle = "#ff2f6d";
+          c.fillText("STI", 0, 6);
+          c.font = "bold 36px Arial, sans-serif";
+          c.fillStyle = "#e6e8ea";
+          c.fillText("SUBARU", 0, -110);
+          c.font = "bold 23px Arial, sans-serif";
+          c.fillStyle = "#ff6a8e";
+          c.fillText("TECHNICA INTERNATIONAL", 0, 112);
+        },
+        audi(c, TAU) {
+          const bg = c.createRadialGradient(0, -70, 20, 0, 0, 256);
+          bg.addColorStop(0, "#1e1e22");
+          bg.addColorStop(0.55, "#0c0c0e");
+          bg.addColorStop(1, "#040405");
+          c.fillStyle = bg;
+          c.fillRect(-256, -256, 512, 512);
+          const ringAt = (x) => {
+            const lg = c.createLinearGradient(0, -84, 0, 64);
+            lg.addColorStop(0, "#f6f7f9");
+            lg.addColorStop(0.5, "#a7adb4");
+            lg.addColorStop(1, "#474b50");
+            c.strokeStyle = lg;
+            c.lineWidth = 19;
+            c.beginPath();
+            c.arc(x, -14, 66, 0, TAU);
+            c.stroke();
+          };
+          for (const x of [-117, -39, 39, 117]) ringAt(x);
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.font = "bold 44px Arial, sans-serif";
+          c.fillStyle = "#d9dce0";
+          c.fillText("AUDI", 0, 148);
+          c.strokeStyle = "#8f949a";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(-132, 112);
+          c.lineTo(132, 112);
+          c.stroke();
+        },
+        lancia(c, TAU) {
+          const bg = c.createRadialGradient(0, -70, 20, 0, 0, 256);
+          bg.addColorStop(0, "#1e1e22");
+          bg.addColorStop(0.55, "#0c0c0e");
+          bg.addColorStop(1, "#040405");
+          c.fillStyle = bg;
+          c.fillRect(-256, -256, 512, 512);
+          const shield = () => {
+            c.beginPath();
+            c.moveTo(-142, -178);
+            c.lineTo(142, -178);
+            c.lineTo(142, 36);
+            c.quadraticCurveTo(142, 140, 0, 200);
+            c.quadraticCurveTo(-142, 140, -142, 36);
+            c.closePath();
+          };
+          shield();
+          const sg = c.createLinearGradient(0, -178, 0, 200);
+          sg.addColorStop(0, "#2458b8");
+          sg.addColorStop(0.55, "#143e8e");
+          sg.addColorStop(1, "#0a2661");
+          c.fillStyle = sg;
+          c.fill();
+          c.save();
+          c.clip();
+          c.fillStyle = "#c8151b";
+          c.fillRect(-150, 48, 300, 82);
+          c.fillStyle = "#ffd34a";
+          c.fillRect(-150, 34, 300, 12);
+          c.fillStyle = "#c8151b";
+          c.fillRect(-150, -76, 300, 26);
+          c.restore();
+          shield();
+          c.strokeStyle = "#d9dce0";
+          c.lineWidth = 9;
+          c.stroke();
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.save();
+          c.translate(0, 89);
+          c.scale(0.62, 1);
+          c.font = "italic 900 86px Arial, sans-serif";
+          c.fillStyle = "#f2f3f5";
+          c.fillText("LANCIA", 0, 0);
+          c.restore();
+          c.font = "bold 44px Arial, sans-serif";
+          c.fillStyle = "#ffd34a";
+          c.fillText("HF", 0, -136);
+        }
+      };
+      const wheel = (o) => Object.assign({
+        name: "Leather steering wheel",
+        grip: 0x171719, pad: 0x242325, spoke: 0x1d1d1f, vinyl: 0x17171a, thread: 0x4c4946,
+        emblem: emblems.evo,
+        emblemName: "Steering wheel emblem"
+      }, o);
+      const wheels = {
+        evo: wheel({ name: "MOMO \u2022 leather steering wheel \u2014 Lancer Evolution IX", emblem: emblems.evo, emblemName: "Mitsubishi triple-diamond emblem" }),
+        subaru: wheel({ name: "STI leather steering wheel \u2014 Subaru Impreza WRC", grip: 0x191a1e, pad: 0x26272c, spoke: 0x1f2025, vinyl: 0x18191c, thread: 0xe8c21e, emblem: emblems.subaru, emblemName: "STI emblem" }),
+        audi: wheel({ name: "Audi Sport leather steering wheel \u2014 Audi Quattro", grip: 0x19191b, pad: 0x262628, spoke: 0x1f1f22, vinyl: 0x18181a, thread: 0x9aa0a6, emblem: emblems.audi, emblemName: "Audi four-ring emblem" }),
+        lancia: wheel({ name: "Lancia leather steering wheel \u2014 Delta HF Integrale", grip: 0x221a15, pad: 0x34271f, spoke: 0x2a1f18, vinyl: 0x221a16, thread: 0xc9862e, emblem: emblems.lancia, emblemName: "Lancia emblem" })
+      };
+      const clusters = {
+        evo: {
+          back: "#070707",
+          hot: "#eef3f7", orange: "#c5cdd4", small: "#8d969e", red: "#ff3a22",
+          zone: "#d8200c", zoneHot: "#ff4a26",
+          faceGrad: [[0, "#040202"], [0.49, "#060301"], [0.83, "#090302"], [0.956, "#050202"], [1, "#070303"]],
+          ringColor: "#38150d", square: false,
+          tachMax: 9, zoneStart: 28, speedMax: 260,
+          tachBadge: "MIVEC", boostLabel: "BOOST", badgeColor: "#ff5a33",
+          engineCode: "4G63T", brand: "MITSUBISHI", modeLine: "TARMAC  GRAVEL  SNOW", model: "LANCER EVOLUTION IX", modelSize: 4.25, sport: "RALLIART",
+          accent1: "#c77345", accent2: "#945031", accent3: "#b3834c", accent4: "#b0602f",
+          acdLabel: "ACD",
+          warnings: ["", "(!)", "ABS", "4WD", "CHECK", "", "", "AYC"],
+          enamel: ["#070606", "#100d0d", "#080808"],
+          lit: [2.5, 2.28, 2.16],
+          needle: ["#6e0d04", "#ff2a0a", "#ff4024", "#ffc4a8"], needleLit: [2.6, 1.12, 0.96], hubRing: "#563526"
+        },
+        subaru: {
+          back: "#05070c",
+          hot: "#eaf4ff", orange: "#8fb8e8", small: "#5c82b0", red: "#ff3a22",
+          zone: "#d8200c", zoneHot: "#ff4a26",
+          faceGrad: [[0, "#020408"], [0.49, "#040912"], [0.83, "#071426"], [0.956, "#040a14"], [1, "#060e1c"]],
+          ringColor: "#14355e", square: false,
+          tachMax: 9, zoneStart: 28, speedMax: 260,
+          tachBadge: "STI", boostLabel: "BOOST", badgeColor: "#ff3d5e",
+          engineCode: "EJ257", brand: "SUBARU", modeLine: "TARMAC  GRAVEL  SNOW", model: "IMPREZA WRC", modelSize: 4.6, sport: "STI",
+          accent1: "#6fa8e8", accent2: "#3f78c4", accent3: "#5f93cf", accent4: "#3f78c4",
+          acdLabel: "DCCD",
+          warnings: ["", "(!)", "ABS", "4WD", "CHECK", "", "", "DCCD"],
+          enamel: ["#06080c", "#0e131b", "#070a0f"],
+          lit: [1.78, 2.08, 2.62],
+          needle: ["#6e0d04", "#ff2a0a", "#ff4024", "#ffc4a8"], needleLit: [2.6, 1.12, 0.96], hubRing: "#5a2c2c"
+        },
+        audi: {
+          back: "#0a1205",
+          hot: "#f4f8c8", orange: "#bcd45e", small: "#7e9a3a", red: "#ff3a22",
+          zone: "#c43212", zoneHot: "#ff6a2a",
+          faceGrad: [[0, "#16290a"], [0.49, "#2a4c12"], [0.83, "#46761e"], [0.956, "#2a4512"], [1, "#365c18"]],
+          ringColor: "#7aa33a", square: true,
+          tachMax: 8, zoneStart: 24, speedMax: 260,
+          tachBadge: "quattro", boostLabel: "BOOST", badgeColor: "#ffd23a",
+          engineCode: "AAN", brand: "AUDI", modeLine: "TURBO  QUATTRO", model: "QUATTRO", modelSize: 5.2, sport: "quattro",
+          accent1: "#a8c84a", accent2: "#7a9a32", accent3: "#93b53e", accent4: "#7a9a32",
+          acdLabel: "",
+          warnings: ["", "(!)", "ABS", "4WD", "CHECK", "", "", ""],
+          enamel: ["#050601", "#0c1004", "#070902"],
+          lit: [1.95, 2.25, 1.5],
+          needle: ["#5e2a06", "#ff8a1a", "#ff9a2a", "#ffe0a0"], needleLit: [2.5, 1.7, 0.9], hubRing: "#4a4a1c"
+        },
+        lancia: {
+          back: "#070401",
+          hot: "#ffd9a0", orange: "#ff9e45", small: "#b8672a", red: "#ff3a22",
+          zone: "#d8200c", zoneHot: "#ff6a26",
+          faceGrad: [[0, "#070301"], [0.49, "#0d0602"], [0.83, "#150a03"], [0.956, "#0a0401"], [1, "#100701"]],
+          ringColor: "#4a2410", square: false,
+          tachMax: 8, zoneStart: 24, speedMax: 240,
+          tachBadge: "HF", boostLabel: "TURBO", badgeColor: "#ff7a2a",
+          engineCode: "2.0 16V", brand: "LANCIA", modeLine: "TURBO  4WD", model: "DELTA HF", modelSize: 5.0, sport: "HF INTEGRALE",
+          accent1: "#e08a3a", accent2: "#a35a22", accent3: "#c97a30", accent4: "#a35a22",
+          acdLabel: "",
+          warnings: ["", "(!)", "ABS", "4WD", "CHECK", "", "", ""],
+          enamel: ["#080402", "#140b05", "#0a0502"],
+          lit: [2.7, 1.85, 1.2],
+          needle: ["#6e0d04", "#ff2a0a", "#ff4024", "#ffc4a8"], needleLit: [2.6, 1.12, 0.96], hubRing: "#563526"
+        }
+      };
+      const stacks = {
+        evo: { emit: "#f28348", emitDim: "#b65a31", emitBright: "#ffa05d", emitRed: "#f04023", glow: "#9a2200", symbols: hx("#ffe6e1"), ink: [hx("#c0bdb4"), hx("#ffeee0")], warm: [hx("#9d2519"), hx("#ff612c")], rim: [hx("#6a1113"), hx("#e9120a")], redLit: [hx("#89120b"), hx("#ff3212")], consoleText: "CLIMATE CONTROL" },
+        subaru: { emit: "#86ccff", emitDim: "#3f86c4", emitBright: "#c4e6ff", emitRed: "#ff4a4a", glow: "#0c3f86", symbols: hx("#b8e2ff"), ink: [hx("#b0c4d8"), hx("#e4f2ff")], warm: [hx("#1d4d8a"), hx("#5cb4ff")], rim: [hx("#1a3a6a"), hx("#4a9aff")], redLit: [hx("#5a1a1a"), hx("#ff5a4a")], consoleText: "SUBARU  AWD" },
+        audi: { emit: "#cfe86a", emitDim: "#8fb040", emitBright: "#ecff9c", emitRed: "#ff5a30", glow: "#4a6a10", symbols: hx("#e6ff9c"), ink: [hx("#c2cfa0"), hx("#f2ffd8")], warm: [hx("#2a5a14"), hx("#9cf04a")], rim: [hx("#23500f"), hx("#8ae83a")], redLit: [hx("#5a2008"), hx("#ff7a3a")], consoleText: "quattro" },
+        lancia: { emit: "#ffb04a", emitDim: "#c47a2a", emitBright: "#ffd27a", emitRed: "#ff4020", glow: "#8a3a00", symbols: hx("#ffe0b0"), ink: [hx("#c8b090"), hx("#ffe8c0")], warm: [hx("#7a2a10"), hx("#ffa040")], rim: [hx("#6a2410"), hx("#ff8a30")], redLit: [hx("#6a1a08"), hx("#ff5a20")], consoleText: "HF INTEGRALE" }
+      };
+      const out = {};
+      for (const key of ["evo", "subaru", "audi", "lancia"]) out[key] = { wheel: wheels[key], cluster: clusters[key], stack: stacks[key] };
+      return out;
+    })();
+    function buildWheelEvo(THREE, hub, th) {
       const root = new THREE.Group();
-      root.name = "MOMO \u2022 leather steering wheel \u2014 Lancer Evolution IX";
+      root.name = th.name;
       hub.add(root);
       const TAU = 2 * Math.PI, sin2 = Math.sin, cos2 = Math.cos, sq = (x) => x * x;
       const R = 0.178, r = 0.018, round = (x, p) => Math.sign(x) * Math.pow(Math.abs(x), p);
@@ -50392,9 +50653,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
         normalScale: new THREE.Vector2(relief, relief),
         envMapIntensity: 0.7
       });
-      const grip = leather(1513241, 0.39, 0.62), pad = leather(2368293, 0.55, 1.05);
-      const spoke = leather(1907999, 0.49, 0.95), vinyl = leather(1513242, 0.54, 0.67);
-      const rubber = mat(526345, 0.82), thread = mat(4999494, 0.68), blackChrome = mat(3618876, 0.26, 0.56);
+      const grip = leather(th.grip, 0.39, 0.62), pad = leather(th.pad, 0.55, 1.05);
+      const spoke = leather(th.spoke, 0.49, 0.95), vinyl = leather(th.vinyl, 0.54, 0.67);
+      const rubber = mat(526345, 0.82), thread = mat(th.thread, 0.68), blackChrome = mat(3618876, 0.26, 0.56);
       const bright = mat(12172995, 0.23, 0.74, { envMapIntensity: 1.04 });
       const add = (g, m, name) => {
         const mesh = new THREE.Mesh(g, m);
@@ -50575,48 +50836,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       canvas.width = canvas.height = 512;
       const c = canvas.getContext("2d");
       c.translate(256, 256);
-      const enamelBg = c.createRadialGradient(0, -60, 20, 0, 0, 256);
-      enamelBg.addColorStop(0, "#1e1e22");
-      enamelBg.addColorStop(0.55, "#0c0c0e");
-      enamelBg.addColorStop(1, "#040405");
-      c.fillStyle = enamelBg;
-      c.fillRect(-256, -256, 512, 512);
-      function circle(rad, stroke, width) {
-        c.strokeStyle = stroke;
-        c.lineWidth = width;
-        c.beginPath();
-        c.arc(0, 0, rad, 0, TAU);
-        c.stroke();
-      }
-      circle(243, "#8f949a", 4);
-      circle(236, "#d9dce0", 1.5);
-      for (let j = 0; j < 3; j++) {
-        c.save();
-        c.translate(0, -24);
-        c.rotate(j * TAU / 3);
-        const R0 = 160, R1 = 15, a = (R0 - R1) / 2, b = a / Math.sqrt(3), cy = -(R0 + R1) / 2;
-        const red = c.createLinearGradient(-b, cy - a, b, cy + a);
-        red.addColorStop(0, "#ff3a2c");
-        red.addColorStop(0.5, "#e2000f");
-        red.addColorStop(1, "#a30008");
-        c.fillStyle = red;
-        c.beginPath();
-        c.moveTo(0, cy - a);
-        c.lineTo(b, cy);
-        c.lineTo(0, cy + a);
-        c.lineTo(-b, cy);
-        c.closePath();
-        c.fill();
-        c.strokeStyle = "rgba(255,128,116,0.55)";
-        c.lineWidth = 3;
-        c.stroke();
-        c.restore();
-      }
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.font = "italic 900 56px Arial, sans-serif";
-      c.fillStyle = "#f2f3f5";
-      c.fillText("MOMO", 0, 198);
+      th.emblem(c, TAU);
       const badge = new THREE.CanvasTexture(canvas);
       badge.colorSpace = THREE.SRGBColorSpace;
       badge.anisotropy = 4;
@@ -50631,7 +50851,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       grid(96, 8, (u2, v) => {
         const radius = 1 - v, x = radius * cos2(u2 * TAU), y = radius * sin2(u2 * TAU);
         return [0.0212 * x, 0.0212 * y, 69e-4 + 135e-5 * (1 - radius * radius), 0.5 + x * 0.5, 0.5 + y * 0.5];
-      }, enamel, "Mitsubishi triple-diamond emblem", true);
+      }, enamel, th.emblemName, true);
       return root;
     }
     function buildClusterBmw(THREE, cluster) {
@@ -50998,7 +51218,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       updateGauges.frame = frame;
       return updateGauges;
     }
-    function buildClusterEvo(THREE, cluster) {
+    function buildClusterEvo(THREE, cluster, th) {
       const scale = 7, tau = Math.PI * 2, deg = Math.PI / 180;
       const frame = new THREE.Group();
       frame.scale.set(1e-3, 1e-3, 42e-5);
@@ -51020,7 +51240,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       }
       const main = paint(324, 134);
       let g = main;
-      const hot = "#eef3f7", orange = "#c5cdd4", small = "#8d969e", red = "#ff3a22";
+      const hot = th.hot, orange = th.orange, small = th.small, red = th.red, zone = th.zone, zoneHot = th.zoneHot;
       function rect(x, y, w2, h2, c) {
         g.fillStyle = c;
         g.fillRect(x, y, w2, h2);
@@ -51089,39 +51309,57 @@ float lampShadow(int i,vec3 p,vec3 n) {
           text(s[i], l + w2 * 0.49, y + (i === s.length - 1 ? 0.09 : 0), h2 * 0.91, pale ? "#34180e" : "#f19563", 0.83, "Courier New");
         }
       }
-      rect(-162, -67, 324, 134, "#070707");
+      rect(-162, -67, 324, 134, th.back);
       const gauges = [[-51, -8, 46], [51, -8, 46], [-125, 14, 20], [125, 14, 20]];
       for (const [x, y, r] of gauges) {
         local(x, y, () => {
-          grad(0, 0, r + 0.12, [[0, "#040202"], [0.49, "#060301"], [0.83, "#090302"], [0.956, "#050202"], [1, "#070303"]]);
-          ring(r - 1, 0, 360, 0.32, "#38150d");
+          if (th.square) {
+            const s = r + 0.12, sg = g.createLinearGradient(0, -s, 0, s);
+            sg.addColorStop(0, th.faceGrad[1][1]);
+            sg.addColorStop(0.5, th.faceGrad[2][1]);
+            sg.addColorStop(1, th.faceGrad[4][1]);
+            rect(-s, -s, s * 2, s * 2, th.faceGrad[2][1]);
+            g.fillStyle = sg;
+            g.fillRect(-s + 1.5, -s + 1.5, s * 2 - 3, s * 2 - 3);
+            g.strokeStyle = th.ringColor;
+            g.lineWidth = 1.3;
+            g.strokeRect(-s, -s, s * 2, s * 2);
+            g.strokeStyle = hot;
+            g.lineWidth = 0.34;
+            g.strokeRect(-s + 2.4, -s + 2.4, s * 2 - 4.8, s * 2 - 4.8);
+          } else {
+            grad(0, 0, r + 0.12, th.faceGrad);
+            ring(r - 1, 0, 360, 0.32, th.ringColor);
+          }
         });
       }
       local(-51, -8, () => {
-        ring(40.15, 66.67, 120, 5.31, "#d8200c");
-        for (let k = 0; k <= 36; k++) {
-          const t = -120 + 240 * k / 36, tzone = k >= 28;
+        ring(40.15, 66.67, 120, 5.31, zone);
+        const tachN = th.tachMax * 4;
+        for (let k = 0; k <= tachN; k++) {
+          const t = -120 + 240 * k / tachN, tzone = k >= th.zoneStart;
           if (k % 4 === 0) {
-            tick(43, t, 7.1, 1.55, tzone ? "#ff4a26" : hot);
-            label(k / 4, 32.15, t, 7.0, tzone ? "#ff5a33" : hot, 0.82);
-          } else if (k % 2 === 0) tick(43, t, 4.35, 0.95, tzone ? "#e2502c" : orange);
-          else tick(43, t, 1.95, 0.48, tzone ? "#c2401f" : small);
+            tick(43, t, 7.1, 1.55, tzone ? zoneHot : hot);
+            label(k / 4, 32.15, t, 7.0, tzone ? zoneHot : hot, 0.82);
+          } else if (k % 2 === 0) tick(43, t, 4.35, 0.95, tzone ? zone : orange);
+          else tick(43, t, 1.95, 0.48, tzone ? zone : small);
         }
         text("r/min", 0, -16.6, 3.85, orange, 0.93);
         text("x 1000", 0, -11.6, 3.85, orange, 0.93);
-        text("MIVEC", 0, 8.2, 2.85, "#ff5a33", 0.95);
+        text(th.tachBadge, 0, 8.2, 2.85, th.badgeColor, 0.95);
         ring(40, 132, 228, 7, "#141110");
         for (let k = 0; k <= 15; k++) {
           const t = 226 - 92 * k / 15, major = k % 5 === 0;
           tick(42, t, major ? 5.4 : 2.6, major ? 1.02 : 0.42, major ? hot : orange);
           if (major) label((k / 10).toFixed(1), 33.4, t, 3.5, orange, 0.82);
         }
-        text("BOOST", 0, 21.2, 2.55, orange, 0.86);
+        text(th.boostLabel, 0, 21.2, 2.55, orange, 0.86);
         text("bar", 0, 24.8, 2.9, orange, 0.86);
       });
       local(51, -8, () => {
-        for (let k = 0; k <= 52; k++) {
-          const t = -131 + 262 * k / 52;
+        const spN = Math.round(th.speedMax / 5);
+        for (let k = 0; k <= spN; k++) {
+          const t = -131 + 262 * k / spN;
           if (k % 4 === 0) {
             tick(43, t, 6.45, 1.53, hot);
             label(k * 5, 32.45, t, k * 5 > 240 ? 5.6 : 6.2, hot, 0.76);
@@ -51131,8 +51369,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
         counter(0, -11.6, "048215", 4.38, 6.1, false);
         counter(0, 11.1, "0128", 4.53, 5.75, true);
         text("km/h", 0, 26.8, 4.45, orange, 0.89);
-        text("4G63T", 0, 31.7, 2.4, "#c77345", 0.91);
-        text("MITSUBISHI", 0, 38.8, 2.05, "#945031", 0.96);
+        text(th.engineCode, 0, 31.7, 2.4, th.accent1, 0.91);
+        text(th.brand, 0, 38.8, 2.05, th.accent2, 0.96);
       });
       local(-125, 14, () => {
         ring(16.7, -63, -52, 3.4, "#ae270f");
@@ -51175,9 +51413,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
       const face = paint(324, 134);
       g = face;
       const enamel = g.createLinearGradient(0, -67, 0, 67);
-      enamel.addColorStop(0, "#070606");
-      enamel.addColorStop(0.48, "#100d0d");
-      enamel.addColorStop(1, "#080808");
+      enamel.addColorStop(0, th.enamel[0]);
+      enamel.addColorStop(0.48, th.enamel[1]);
+      enamel.addColorStop(1, th.enamel[2]);
       rect(-162, -67, 324, 134, enamel);
       let seed = 64073;
       const rnd2 = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
@@ -51189,7 +51427,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         rect(cx - 7.6, cy - 4.8, 15.2, 9.6, "#0e0e0e");
         if (s) text(s, cx, cy, 4.17, ink, 0.91);
       }
-      const warnings = ["", "(!)", "ABS", "4WD", "CHECK", "", "", "AYC"];
+      const warnings = th.warnings;
       for (let i = 0; i < 8; i++) lamp(18 + i * 17, 49, warnings[i]);
       local(18, 49, () => {
         grad(0, 0, 10, [[0, "rgba(255,169,66,.85)"], [0.27, "rgba(255,134,41,.37)"], [1, "rgba(253,119,42,0)"]]);
@@ -51212,7 +51450,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       });
 
       for (let i = 0; i < 7; i++) rect(-32 + 5.23 * i, 47.41, 4.2, 2.92, i === 6 ? "#210f0e" : "#0d1810");
-      text("ACD", -15, 52.55, 2.75, "#b0602f");
+      text(th.acdLabel, -15, 52.55, 2.75, th.accent4);
       local(-85, 49, () => {
         ring(2.6, -72, 74, 0.68, ink);
         segment(0.66, -2.36, 0.66, 2.4, 0.62, ink);
@@ -51230,10 +51468,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
           g.fill();
         });
       }
-      text("MITSUBISHI", 0, -55.5, 3.3, hot, 0.9);
-      text("TARMAC  GRAVEL  SNOW", 0, 22.4, 2.15, "#b3834c", 0.9);
-      text("LANCER EVOLUTION IX", 0, 28.8, 4.25, hot, 0.85);
-      text("RALLIART", 0, 35.2, 3.05, "#ff5a33", 0.95);
+      text(th.brand, 0, -55.5, 3.3, hot, 0.9);
+      text(th.modeLine, 0, 22.4, 2.15, th.accent3, 0.9);
+      text(th.model, 0, 28.8, th.modelSize, hot, 0.85);
+      text(th.sport, 0, 35.2, 3.05, th.badgeColor, 0.95);
       for (const [x, y] of [[0, -37], [-95, 26], [95, 26]]) {
         grad(x, y, 2.8, [[0, "#181615"], [0.77, "#0b0909"], [0.9, "#282425"], [1, "#080707"]]);
         segment(x - 1, y - 0.67, x + 1, y + 0.67, 0.6, "#030303");
@@ -51248,7 +51486,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       function unlit(ctx, opts = {}) {
         return new THREE.MeshBasicMaterial({ map: map(ctx), toneMapped: false, ...opts });
       }
-      addMesh(new THREE.PlaneGeometry(324, 134), unlit(main, { color: new THREE.Color(2.5, 2.28, 2.16) }), -5, "Illuminated instrument faces");
+      addMesh(new THREE.PlaneGeometry(324, 134), unlit(main, { color: new THREE.Color(th.lit[0], th.lit[1], th.lit[2]) }), -5, "Illuminated instrument faces");
       const plate = new THREE.Shape();
       plate.moveTo(-162, -67);
       plate.lineTo(-162, 67);
@@ -51257,10 +51495,16 @@ float lampShadow(int i,vec3 p,vec3 n) {
       plate.closePath();
       const ps = [], cs = [], ids = [];
       for (const [x, y, r] of gauges) {
-        const hole = new THREE.Path();
-        hole.absarc(x, -y, r + 1.45, 0, tau, false);
+        const hole = new THREE.Path(), hs = r + 1.45;
+        if (th.square) {
+          hole.moveTo(x - hs, -y - hs);
+          hole.lineTo(x - hs, -y + hs);
+          hole.lineTo(x + hs, -y + hs);
+          hole.lineTo(x + hs, -y - hs);
+          hole.closePath();
+        } else hole.absarc(x, -y, hs, 0, tau, false);
         plate.holes.push(hole);
-        const layers = [[r + 1.55, -0.56, 0.014], [r + 0.99, -0.09, 9e-3], [r + 0.46, -0.08, 5e-3], [r, -0.56, 27e-4], [r - 0.02, -4.97, 12e-4]];
+        const layers = th.square ? [] : [[r + 1.55, -0.56, 0.014], [r + 0.99, -0.09, 9e-3], [r + 0.46, -0.08, 5e-3], [r, -0.56, 27e-4], [r - 0.02, -4.97, 12e-4]];
         const count = r < 30 ? 64 : 112;
         for (let a = 0; a < count; a++) {
           const alpha = a * tau / count, co = Math.cos(alpha), si = Math.sin(alpha);
@@ -51315,9 +51559,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
         g.shadowBlur = 10;
         g.shadowOffsetX = 5;
         g.shadowOffsetY = 9;
-        segment(0, tail, 0, -length, width * 1.05, "#6e0d04");
+        segment(0, tail, 0, -length, width * 1.05, th.needle[0]);
         g.shadowOffsetX = g.shadowOffsetY = 0;
-        g.shadowColor = "#ff2a0a";
+        g.shadowColor = th.needle[1];
         g.shadowBlur = 17;
         g.beginPath();
         g.moveTo(-width * 0.78, tail);
@@ -51325,14 +51569,14 @@ float lampShadow(int i,vec3 p,vec3 n) {
         g.lineTo(width * 0.28, -length);
         g.lineTo(width * 0.78, tail);
         g.closePath();
-        g.fillStyle = "#ff4024";
+        g.fillStyle = th.needle[2];
         g.fill();
         g.shadowBlur = 0;
-        segment(0, tail - 0.35, 0, -length, 0.49 * width, "#ffc4a8");
+        segment(0, tail - 0.35, 0, -length, 0.49 * width, th.needle[3]);
         const r = diameter * 0.5;
         grad(0, 0, r, [[0, "#211b18"], [0.75, "#160d0a"], [0.86, "#361c12"], [0.93, "#140c08"], [1, "#080505"]]);
-        ring(r * 0.79, -73, 29, 0.28, "#563526");
-        const m = unlit(g, { color: new THREE.Color(2.6, 1.12, 0.96), transparent: true, depthWrite: false, alphaTest: 8e-3 });
+        ring(r * 0.79, -73, 29, 0.28, th.hubRing);
+        const m = unlit(g, { color: new THREE.Color(th.needleLit[0], th.needleLit[1], th.needleLit[2]), transparent: true, depthWrite: false, alphaTest: 8e-3 });
         const p = addMesh(geom, m, z, name);
         p.position.x = x;
         p.position.y = -y;
@@ -51346,8 +51590,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
       boostHand.position.y -= 22;
       let boostLevel = 0;
       function updateGauges(t, speed, rpm, gas = 0) {
-        speedHand.rotation.z = deg * (131 - 262 * Math.min(1, Math.max(0, speed / 260)));
-        tachHand.rotation.z = deg * (120 - 240 * Math.min(1, Math.max(0, rpm / 9e3)));
+        speedHand.rotation.z = deg * (131 - 262 * Math.min(1, Math.max(0, speed / th.speedMax)));
+        tachHand.rotation.z = deg * (120 - 240 * Math.min(1, Math.max(0, rpm / (th.tachMax * 1e3))));
         fuelHand.rotation.z = deg * (43 + 0.46 * Math.sin(t * 1.7));
         tempHand.rotation.z = deg * (3.25 + 0.4 * Math.cos(t * 0.42));
         const spool = Math.min(1, Math.max(0, (rpm - 2400) / 2800)) * Math.min(1, Math.max(0, gas * 1.5));
@@ -51643,7 +51887,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       }
       return group2;
     }
-    function buildRadioEvo(THREE, cabin2) {
+    function buildRadioEvo(THREE, cabin2, th) {
       const T2 = THREE;
       const canvas = document.createElement("canvas");
       canvas.width = 2048;
@@ -51658,7 +51902,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       const resin = finish(1907740, 0.57), recess = finish(394759, 0.88);
       const graphite = finish(2302499, 0.39), satin = finish(5526101, 0.28, 0.19);
       const dial = finish(1052688, 0.48), nickel = finish(7960436, 0.27, 0.54);
-      const symbols = finish(1578775, 0.47, 0.03, { emissive: 16770785, emissiveMap: texture, emissiveIntensity: 2.55 });
+      const symbols = finish(1578775, 0.47, 0.03, { emissive: th.symbols, emissiveMap: texture, emissiveIntensity: 2.55 });
       const source = new T2.Object3D(), pose = new T2.Matrix4(), arrays = /* @__PURE__ */ new Map();
       function panel(x, y, z, rx) {
         source.position.set(x, y, z);
@@ -51711,7 +51955,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         part(new T2.CylinderGeometry(r, r + 0.23, d, 36), m, x, y, z, Math.PI * 0.5);
       }
       let u0 = 8, v0 = 8, nextH = 0;
-      const amber2 = "#f28348", dim = "#b65a31", bright = "#ffa05d", red = "#f04023", rad = Math.PI / 180;
+      const amber2 = th.emit, dim = th.emitDim, bright = th.emitBright, red = th.emitRed, rad = Math.PI / 180;
       function label(x, y, z, w2, h2, draw, rz = 0) {
         const s = 6, W = Math.ceil(w2 * s), H = Math.ceil(h2 * s);
         if (u0 + W >= canvas.width - 6) {
@@ -51733,7 +51977,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         g.lineJoin = "round";
         g.lineCap = "round";
         g.shadowBlur = 3.4;
-        g.shadowColor = "#9a2200";
+        g.shadowColor = th.glow;
         draw();
         g.restore();
         u0 += W + 12;
@@ -51820,10 +52064,10 @@ float lampShadow(int i,vec3 p,vec3 n) {
           gloss: finish(1513241, 0.245, 0.21, { emissive: 3548706, emissiveIntensity: 0.065 }),
           metal: finish(5395284, 0.325, 0.45, { emissive: 10322546, emissiveIntensity: 0.053 }),
           glass: finish(592912, 0.32, 0.11),
-          ink: lit(12631476, 16772832, 0.23),
-          warm: lit(10298649, 16736556, 1.86),
-          rim: lit(6951187, 15274506, 0.41),
-          red: lit(8983051, 16724498, 1.87)
+          ink: lit(th.ink[0], th.ink[1], 0.23),
+          warm: lit(th.warm[0], th.warm[1], 1.86),
+          rim: lit(th.rim[0], th.rim[1], 0.41),
+          red: lit(th.redLit[0], th.redLit[1], 1.87)
         };
         const decode = (Type, b64) => new Type(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
         for (const [name, [v, f]] of Object.entries(chunks)) {
@@ -51903,7 +52147,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
           }
         });
       }
-      label(0, -64, 6, 91, 7, () => text("CLIMATE CONTROL", 0, 0, 3.66, dim, 1.03));
+      label(0, -64, 6, 91, 7, () => text(th.consoleText, 0, 0, 3.66, dim, 1.03));
       box(recess, 0, -95, 2, 240, 40, 6, 1.8);
       box(resin, 0, -96, 5, 235, 35, 7, 1.7);
       box(dial, 0, -84, 10, 108, 5, 9, 1.6);
@@ -57688,8 +57932,9 @@ vec4 wipeMarks(vec2 p){
         for (let j = -4; j <= 4; j++) box(pod, trim, 245e-5 * j, -0.034, 0.017, 11e-4, 55e-4, 12e-4, 45e-5);
         for (const s of [-1, 1]) box(pod, steel, s * 0.018, -0.034, 0.013, 2e-3, 16e-4, 55e-5, 15e-5);
       }
-      const stack = buildRadioBmw(T, c), stackEvo = buildRadioEvo(T, c);
-      for (const st of [stack, stackEvo]) st.traverse((o) => {
+      const stack = buildRadioBmw(T, c), stacks = { bmw: stack };
+      for (const kc of ["evo", "subaru", "audi", "lancia"]) stacks[kc] = buildRadioEvo(T, c, CABIN_THEMES[kc].stack);
+      for (const st of Object.values(stacks)) st.traverse((o) => {
         if (!o.isMesh || o.material.emissiveMap || o.material.roughness > 0.75) return;
         const m = o.material;
         m.roughness += m.metalness > 0.3 ? 0.054 : 0.121;
@@ -57698,7 +57943,8 @@ vec4 wipeMarks(vec2 p){
       const dials = group(dash, driverAxisX, 0.895, -0.688);
       dials.rotation.x = -0.215;
       box(dials, black, 0, 0, -0.045, 0.355, 0.154, 0.075, 0.025);
-      const instrumentUpdate = buildClusterBmw(T, dials), instrumentUpdateEvo = buildClusterEvo(T, dials);
+      const instrumentUpdate = buildClusterBmw(T, dials), instruments = { bmw: instrumentUpdate };
+      for (const kc of ["evo", "subaru", "audi", "lancia"]) instruments[kc] = buildClusterEvo(T, dials, CABIN_THEMES[kc].cluster);
       for (let side of [-1, 1]) box(dash, rubber, driverAxisX + 0.178 * side, 0.882, -0.681, 0.032, 0.133, 0.107, 0.012, 0.02, 0, 0.13 * side);
       for (const side of [-1, 1]) {
         const slot = group(dash, driverAxisX + side * 0.208, 0.858, -0.68);
@@ -57772,9 +58018,10 @@ vec4 wipeMarks(vec2 p){
           g2.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
         }
       }
-      const rim = buildWheelBmw(T, hub), rimEvo = buildWheelEvo(T, hub), moveHands = buildArms(T, c, {});
+      const rim = buildWheelBmw(T, hub), rims = { bmw: rim }, moveHands = buildArms(T, c, {});
+      for (const kc of ["evo", "subaru", "audi", "lancia"]) rims[kc] = buildWheelEvo(T, hub, CABIN_THEMES[kc].wheel);
       const worn = /* @__PURE__ */ new Set();
-      for (const rr of [rim, rimEvo]) rr.traverse((o) => {
+      for (const rr of Object.values(rims)) rr.traverse((o) => {
         if (!o.isMesh || !o.material.normalMap || worn.has(o.material)) return;
         worn.add(o.material);
         const grip = o.name === "Hand-finished rim";
@@ -58104,8 +58351,7 @@ vec4 wipeMarks(vec2 p){
         parkLever.rotation.x = 0.229 + 0.623 * raised;
         parkButton.position.z = -0.319 + 6e-3 * state.hbReach;
         parkTarget.set(0, 1e-3, -0.251).applyQuaternion(parkLever.quaternion).add(parkMount.position);
-        rim.rotation.z = rimFromGrip(angle);
-        rimEvo.rotation.z = rimFromGrip(angle);
+        for (const rr of Object.values(rims)) rr.rotation.z = rimFromGrip(angle);
         moveHands(progress, angle, hub, shift.position, state, parkTarget, parkLever.rotation.x);
       }
       const setDepthBatches = phoneLayout ? null : buildCabinDepthBatches(c, lampsInside);
@@ -58114,7 +58360,7 @@ vec4 wipeMarks(vec2 p){
         const { t, s, x, sorted, body } = state;
         poseDriver(state);
         swing();
-        (activeCar === "bmw" ? instrumentUpdate : instrumentUpdateEvo)(t, state.speed * 3.6, state.rpm, state.gas || 0);
+        (instruments[activeCar] || instruments.evo)(t, state.speed * 3.6, state.rpm, state.gas || 0);
         const phase = bladePhase(t);
         for (let i = 0; i < 2; i++) wipers[i].rotation.z = bladeRest + sweepAngle[i] * phase;
         shellQ.setFromEuler(shellAxes.set(state.roadPitch + state.bodyPitch, -body, state.roadRoll + state.bodyRoll, "YXZ"));
@@ -58177,13 +58423,12 @@ vec4 wipeMarks(vec2 p){
         }
       }
       applyCarVisual = (key) => {
-        const evoOn = key !== "bmw";
-        rim.visible = !evoOn;
-        rimEvo.visible = evoOn;
-        stack.visible = !evoOn;
-        stackEvo.visible = evoOn;
-        instrumentUpdate.frame.visible = !evoOn;
-        instrumentUpdateEvo.frame.visible = evoOn;
+        for (const kk in rims) {
+          const on = kk === key;
+          rims[kk].visible = on;
+          stacks[kk].visible = on;
+          instruments[kk].frame.visible = on;
+        }
       };
       applyCarVisual(activeCar);
       updateCar2.pose = poseDriver;
@@ -58194,7 +58439,7 @@ vec4 wipeMarks(vec2 p){
           pivot.scale.setScalar(percent * 0.01);
         }
       };
-      updateCar2.movingParts = [rim, rimEvo, ...moveHands.parts, parkLever, shift];
+      updateCar2.movingParts = [...Object.values(rims), ...moveHands.parts, parkLever, shift];
       updateCar2.step = swing.step;
       updateCar2.reset = () => {
         for (const entry of weakMaps) entry.valid = false;
@@ -66476,7 +66721,7 @@ dialog.wide{width:min(948px,96vw)}
     let list = [], idx = -1, url = "", dirty = () => {
     }, mode = () => "", busy = () => true, pauseGame = () => {
     }, focus = false;
-    let muted = false, master = 0.8, ctx, lcd, oldFrame = "", seq = 0, broken = false, toggleMaster = () => {
+    let muted = false, master = 0.8, ctx, lcds = [], oldFrame = "", seq = 0, broken = false, toggleMaster = () => {
     }, fullscreen = () => {
     };
     const read = (k, d) => {
@@ -67248,7 +67493,7 @@ dialog.wide{width:min(948px,96vw)}
       ctx.lineTo(588, -17);
       ctx.stroke();
       ctx.restore();
-      lcd.needsUpdate = true;
+      for (const t of lcds) t.needsUpdate = true;
       if (mode() === "run" || focus) dirty();
     }
     function release() {
@@ -67348,8 +67593,10 @@ dialog.wide{width:min(948px,96vw)}
         bindButtons();
       },
       attach(canvas, texture) {
-        ctx = canvas.getContext("2d", { alpha: false });
-        lcd = texture;
+        if (!ctx) ctx = canvas.getContext("2d", { alpha: false });
+        texture.image = ctx.canvas;
+        texture.needsUpdate = true;
+        lcds.push(texture);
         lastText = oldFrame = "";
         draw();
       },
