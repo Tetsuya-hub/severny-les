@@ -1807,7 +1807,20 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 #garageChoose.isActive{border-color:#ffffff30;background:#ffffff10;color:#dfe6ee}
 #garageChoose.isActive:hover{background:#ffffff1c}
 body.garageOpen #pioneer-player{display:none!important}
+.garageLive{position:absolute;left:clamp(20px,3.2vw,44px);bottom:clamp(72px,11.5vh,100px);z-index:3;pointer-events:none;opacity:.94;transition:opacity .3s}
+.garageLive canvas{display:block;width:clamp(200px,19vw,268px);height:auto;filter:drop-shadow(0 8px 22px #000b)}
+.garageLiveRow{display:flex;gap:8px;margin:0 0 10px}
+.garageLiveRow button{flex:1;height:40px;padding:0 8px;margin:0;border:1px solid #ffffff2a;border-radius:10px;background:#ffffff0d;color:#dfe6ee;font:700 11px/1 var(--ui);letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,border-color .2s,opacity .2s}
+.garageLiveRow button:hover:not(:disabled){background:#ffffff1c;color:#fff}
+.garageLiveRow button:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+.garageLiveRow button:disabled{opacity:.36;cursor:default}
+#garageEngine{border-color:var(--ember,#ff6656);background:var(--ember,#ff6656);color:#190a08}
+#garageEngine:hover{background:#ff8174;border-color:#ff8174;color:#190a08}
+#garageEngine.isOn{border-color:#ffffff30;background:#ffffff10;color:#dfe6ee}
+#garageEngine.isOn:hover{background:#ffffff1c;border-color:#ffffff30;color:#fff}
 @media (max-width:860px){
+.garageLive{left:auto;right:14px;top:62px;bottom:auto}
+.garageLive canvas{width:160px}
 #garage{grid-template-columns:1fr;grid-template-rows:minmax(0,1.35fr) auto}
 .garageCard{border-left:0;border-top:1px solid #ffffff1c;justify-content:flex-start;padding:18px 20px 22px;gap:4px;box-shadow:0 -20px 50px #00000066}
 #garageName{font-size:22px}
@@ -1844,6 +1857,7 @@ body.garageOpen #pioneer-player{display:none!important}
    <button id="garageClose" type="button" aria-label="Закрыть" title="Закрыть · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
   </div>
   <p class="garageHint">Потяните, чтобы повернуть гараж</p>
+  <div class="garageLive" id="garageLive"><canvas id="garageTach" width="300" height="180" aria-hidden="true"></canvas></div>
   <div class="garageTabs" role="group" aria-label="Машина в гараже">
    <button id="garageBmw" type="button" aria-pressed="true" title="BMW E34 · задний привод">BMW E34</button>
    <button id="garageEvo" type="button" aria-pressed="false" title="Lancer Evolution IX · полный привод">Lancer Evolution IX</button>
@@ -1878,6 +1892,10 @@ body.garageOpen #pioneer-player{display:none!important}
     <button id="garageTyreStd" type="button" data-tyre="std" aria-pressed="true">Стандарт</button>
     <button id="garageTyreSoft" type="button" data-tyre="soft" aria-pressed="false">Липучка</button>
    </div>
+  </div>
+  <div class="garageLiveRow">
+   <button id="garageEngine" type="button" aria-pressed="false">Завести</button>
+   <button id="garageRev" type="button" disabled>Перегазовать</button>
   </div>
   <button id="garageChoose" type="button">Выбрать машину</button>
  </aside>
@@ -1963,6 +1981,10 @@ const menuText={
   "Зимняя трасса, вид из салона Subaru Impreza WRC": ["Winter rally stage seen from inside a Subaru Impreza WRC","Winterstrecke aus dem Subaru Impreza WRC-Cockpit","Spéciale hivernale vue depuis l’habitacle d’une Subaru Impreza WRC","Tramo invernal desde el interior de un Subaru Impreza WRC","Especial de neve vista de dentro de um Subaru Impreza WRC","مرحلة شتوية من داخل سيارة سوبارو إمبريزا WRC","スバル・インプレッサWRCの運転席から見た雪のステージ","从斯巴鲁翼豹WRC驾驶座望向冬日赛道"],
   "Зимняя трасса, вид из салона Audi Quattro": ["Winter rally stage seen from inside an Audi Quattro","Winterstrecke aus dem Audi Quattro-Cockpit","Spéciale hivernale vue depuis l’habitacle d’une Audi Quattro","Tramo invernal desde el interior de un Audi Quattro","Especial de neve vista de dentro de um Audi Quattro","مرحلة شتوية من داخل سيارة أودي كواترو","アウディ・クワトロの運転席から見た雪のステージ","从奥迪Quattro驾驶座望向冬日赛道"],
   "Зимняя трасса, вид из салона Lancia Delta HF": ["Winter rally stage seen from inside a Lancia Delta HF","Winterstrecke aus dem Lancia Delta HF-Cockpit","Spéciale hivernale vue depuis l’habitacle d’une Lancia Delta HF","Tramo invernal desde el interior de un Lancia Delta HF","Especial de neve vista de dentro de um Lancia Delta HF","مرحلة شتوية من داخل سيارة لانشيا دلتا HF","ランチア・デルタHFの運転席から見た雪のステージ","从蓝旗亚Delta HF驾驶座望向冬日赛道"],
+  "Завести": ["Start engine","Motor starten","Démarrer le moteur","Arrancar el motor","Ligar o motor","تشغيل المحرك","エンジンをかける","启动发动机"],
+  "Заглушить": ["Shut off","Motor abstellen","Couper le moteur","Apagar el motor","Desligar o motor","إيقاف المحرك","エンジンを止める","熄火"],
+  "Перегазовать": ["Rev engine","Aufheulen lassen","Donner un coup d’accélérateur","Acelerar","Dar uma acelerada","دعس البنزين","空ぶかし","轰油门"],
+  "об/мин": ["rpm","U/min","tr/min","rpm","rpm","دورة/د","回転/分","转/分"],
   "Подготовка трассы…": ["Preparing the course…","Strecke wird vorbereitet…","Préparation du parcours…","Preparando el recorrido…","Preparando a pista…","جارٍ تجهيز المسار…","コースを準備中…","正在准备赛道…"],
   "Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.": ["Couldn’t start the 3D view. Open the file in Chrome with hardware acceleration enabled for WebGL 2.","Die 3D-Ansicht konnte nicht gestartet werden. Öffne die Datei in Chrome mit aktivierter Hardwarebeschleunigung für WebGL 2.","Impossible de lancer la 3D. Ouvrez le fichier dans Chrome avec l’accélération matérielle activée pour WebGL 2.","No se pudo iniciar la vista 3D. Abre el archivo en Chrome con la aceleración de hardware activada para WebGL 2.","Não foi possível iniciar a visualização 3D. Abra o arquivo no Chrome com a aceleração de hardware ativada para WebGL 2.","تعذّر تشغيل العرض ثلاثي الأبعاد. افتح الملف في Chrome بعد تفعيل تسريع الأجهزة لدعم WebGL 2.","3D表示を開始できませんでした。Chrome で WebGL 2 のハードウェア アクセラレーションを有効にしてファイルを開いてください。","无法启动 3D 画面。请在 Chrome 中启用 WebGL 2 硬件加速后打开文件。"],
   "На весь экран": ["Full screen","Vollbild","Plein écran","Pantalla completa","Tela cheia","ملء الشاشة","全画面","全屏"],
@@ -53560,6 +53582,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     const readTyre = () => { try { const v = localStorage.getItem("sever.tyres"); return TYRE_KINDS[v] ? v : "std"; } catch { return "std"; } };
     const saveTyre = (key) => { if (!TYRE_KINDS[key]) return; tyreType = key; try { localStorage.setItem("sever.tyres", key); } catch {} };
     const iceZoneAt = (s) => { const m = ((s % 430) + 430) % 430; return max(1 - smoothEdge(26, 34, abs(m - 205)), 1 - smoothEdge(11, 17, abs(m - 338)), 1 - smoothEdge(20, 28, abs(m - 54))); };
+    const garageAudio = { running: false, rpm: 0, gas: 0, engine: "bmw" };
     const driveClamp = (v, a, b) => max(a, min(v, b));
     const respond = (x, y, k, h2) => x + (y - x) * (1 - exp(-h2 * k));
     const smoothEdge = (a, b, x) => {
@@ -61853,8 +61876,8 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       function adjust() {
         window.pioneer.mix(muted, settings.volume);
         if (!mix2) return;
-        const { mode } = read();
-        const g = (mode === "run" || mode === "audio" && preview) && !muted && !document.hidden ? settings.volume * 0.01 : 0;
+        const { mode, garage: ga } = read();
+        const g = (mode === "run" || mode === "audio" && preview || mode === "ready" && ga && ga.running) && !muted && !document.hidden ? settings.volume * 0.01 : 0;
         if (g === last) return;
         last = g;
         mix2.gain.setTargetAtTime(g, context.currentTime, g ? 0.017 : 9e-3);
@@ -61875,10 +61898,12 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       }
       function sync() {
         if (!node) return;
-        const { car, mode } = read();
+        const { car, mode, garage: ga } = read();
         adjust();
         if (!last) return;
-        if (mode === "audio" && preview) {
+        if (mode === "ready" && ga && ga.running) {
+          latest = { rpm: ga.rpm, gas: ga.gas, gear: 1, brake: 0, cut: 0, speed: 0, slip: 0, snow: 0, rough: 0, l: 0, r: 0, impact: 0, road: 0, reset: clean, engine: ga.engine };
+        } else if (mode === "audio" && preview) {
           const now = performance.now(), t = (now - since) * 1e-3;
           const ramp = Math.min(1, t * 3), phase = t % 5.8;
           const power = preview === "gas" ? ramp * (phase < 3.75 ? 0.89 + 0.1 * Math.sin(phase * 2) : 0.035) : 0;
@@ -61890,7 +61915,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
           }
         } else if (mode === "run" && car) latest = driveSoundState(car, settings.surface * 0.01, clean);
         else return;
-        latest.engine = activeCar;
+        latest.engine = latest.engine || activeCar;
         if (!waveReady && lastLantern && car && car.distance > lanternWaveStart - 620 && car.distance < 63300) {
           const pcm = getWavePCM();
           if (node.port) node.port.postMessage({ waveLoop: pcm });
@@ -64799,7 +64824,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         get("meters").replaceChildren(document.createTextNode("0 \u043C"));
         get("line").title = "\u0414\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u043A\u0438\u043B\u043E\u043C\u0435\u0442\u0440\u0430";
       }
-      const audioDrive = inCarAudio(() => ({ mode, car }), flash);
+      const audioDrive = inCarAudio(() => ({ mode, car, garage: garageAudio }), flash);
       let enteringRace = false;
       const raceLabel = () => unitText(routeLength / 1e3, "\u043A\u043C");
       const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
@@ -64899,6 +64924,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       garage = (() => {
         const el = get("garage"), view = get("garageView");
         let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std";
+        const eng = { on: false, phase: "off", t: 0, rpm: 0, gas: 0, boost: 0 };
         const CARS = {
           bmw: { name: "BMW E34", cls: "Седан · задний привод", sub: "Классика с атмосферным R6", engine: "2.5 л · R6", drive: "Задний", mass: "1445 кг", top: "150 км/ч", gears: "5-ступенчатая МКПП", title: "BMW E34 · задний привод" },
           evo: { name: "Lancer Evolution IX", cls: "Седан · полный привод", sub: "Турбина, полный привод и характер ралли", engine: "2.0 л · Turbo · R4", drive: "Полный", mass: "1430 кг", top: "215 км/ч", gears: "5-ступенчатая МКПП", title: "Lancer Evolution IX · полный привод" },
@@ -65727,7 +65753,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const snow = new T.Points(sg, new T.PointsMaterial({ color: 0xe4eefb, size: 0.036, transparent: true, opacity: 0.7, depthWrite: false, sizeAttenuation: true }));
           room.add(snow);
           // exhaust vapor: soft fading puffs drifting from the tailpipe toward the gate
-          const SMN = 44, smPos = new Float32Array(SMN * 3), smSize = new Float32Array(SMN), smAlpha = new Float32Array(SMN), smAge = new Float32Array(SMN), smLife = new Float32Array(SMN), smVel = new Float32Array(SMN * 3), smSeed = new Float32Array(SMN);
+          const SMN = 64, smPos = new Float32Array(SMN * 3), smSize = new Float32Array(SMN), smAlpha = new Float32Array(SMN), smAge = new Float32Array(SMN), smLife = new Float32Array(SMN), smVel = new Float32Array(SMN * 3), smSeed = new Float32Array(SMN);
           for (let i = 0; i < SMN; i++) { smAge[i] = 2; smLife[i] = 1; smPos[i * 3 + 1] = -6; }
           const smc = document.createElement("canvas"); smc.width = smc.height = 64;
           const smg = smc.getContext("2d");
@@ -65790,9 +65816,111 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           for (const b of el.querySelectorAll(".garageChips button[data-tyre]")) {
             b.setAttribute("aria-pressed", String(b.getAttribute("data-tyre") === tyreSel));
           }
+          const eb = get("garageEngine"), rb = get("garageRev");
+          if (eb) {
+            eb.textContent = tr(eng.on ? "Заглушить" : "Завести");
+            eb.title = tr(eng.on ? "Заглушить" : "Завести");
+            eb.setAttribute("aria-pressed", String(eng.on));
+            eb.classList.toggle("isOn", eng.on);
+          }
+          if (rb) {
+            rb.textContent = tr("Перегазовать");
+            rb.title = tr("Перегазовать");
+            rb.disabled = !eng.on;
+          }
+        }
+        const tachCv = get("garageTach"), tachG = tachCv ? tachCv.getContext("2d") : null;
+        function drawTach() {
+          if (!tachG) return;
+          const g = tachG, W = tachCv.width, H = tachCv.height, cx = W / 2, cy = 92, R = 78;
+          g.clearRect(0, 0, W, H);
+          const es = CAR_SPECS[viewing] || CAR_SPECS.bmw, turbo = viewing !== "bmw";
+          const maxR = es.maxRpm || 6750, on = eng.on, rpm = Math.max(0, eng.rpm);
+          const redFrom = Math.round(maxR * 0.82 / 500) * 500;
+          const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, span = a1 - a0;
+          const ang = (v) => a0 + span * Math.max(0, Math.min(1, v / maxR));
+          g.lineCap = "round";
+          g.lineWidth = 7;
+          g.strokeStyle = on ? "#3a4656" : "#27313d";
+          g.beginPath(); g.arc(cx, cy, R, a0, a1); g.stroke();
+          g.strokeStyle = on ? "#d8372c" : "#5a2a26";
+          g.beginPath(); g.arc(cx, cy, R, ang(redFrom), a1); g.stroke();
+          g.lineCap = "butt";
+          g.textAlign = "center"; g.textBaseline = "middle";
+          for (let v = 0; v <= maxR; v += 500) {
+            const a = ang(v), major = v % 1000 === 0, r0 = R - (major ? 15 : 10), r1 = R - 6;
+            g.strokeStyle = v >= redFrom ? (on ? "#ff6a5c" : "#7a4038") : (on ? "#c8d2de" : "#657384");
+            g.lineWidth = major ? 2.2 : 1.2;
+            g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
+            if (major) {
+              g.fillStyle = v >= redFrom ? (on ? "#ff8a7c" : "#8a5048") : (on ? "#aeb9c6" : "#5d6b7b");
+              g.font = "600 11px Arial, sans-serif";
+              g.fillText(String(v / 1000), cx + Math.cos(a) * (R - 28), cy + Math.sin(a) * (R - 28));
+            }
+          }
+          const a = ang(rpm);
+          g.lineCap = "round";
+          g.strokeStyle = on ? "#ff5d4d" : "#5c4a48";
+          g.lineWidth = 3.2;
+          g.shadowColor = on ? "#ff3a22" : "transparent";
+          g.shadowBlur = on ? 9 : 0;
+          g.beginPath(); g.moveTo(cx - Math.cos(a) * 10, cy - Math.sin(a) * 10); g.lineTo(cx + Math.cos(a) * (R - 16), cy + Math.sin(a) * (R - 16)); g.stroke();
+          g.shadowBlur = 0;
+          g.fillStyle = "#1a222d"; g.strokeStyle = on ? "#9aa7b6" : "#4c5968"; g.lineWidth = 1.6;
+          g.beginPath(); g.arc(cx, cy, 6.5, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.fillStyle = on ? "#f4f2ec" : "#5f6c7a";
+          g.font = "700 24px Arial, sans-serif";
+          g.fillText(String(Math.round(rpm / 10) * 10), cx, cy + 34);
+          g.fillStyle = on ? "#93a1b1" : "#4a5664";
+          g.font = "600 10px Arial, sans-serif";
+          g.fillText(tr("об/мин"), cx, cy + 54);
+          if (turbo) {
+            g.fillStyle = eng.boost > 0.05 ? "#ffb24a" : (on ? "#7f8b99" : "#4a5664");
+            g.font = "700 10px Arial, sans-serif";
+            g.fillText("BOOST", cx, cy + 74);
+            for (let i = 0; i < 8; i++) {
+              const lit = eng.boost * 8 > i + 0.35;
+              g.fillStyle = lit ? (i > 5 ? "#ff5d4d" : "#ffb24a") : "#232d39";
+              g.fillRect(cx - 38 + i * 10, cy + 83, 7, 4);
+            }
+          }
+        }
+        function engAudio() {
+          garageAudio.running = !!eng.on;
+          garageAudio.rpm = eng.rpm;
+          garageAudio.gas = eng.gas;
+          garageAudio.engine = viewing;
+        }
+        function engQuiet() {
+          eng.on = false; eng.phase = "off"; eng.t = 0; eng.rpm = 0; eng.gas = 0; eng.boost = 0;
+          engAudio();
+          audioDrive.sync();
+          labels();
+        }
+        function engStart() {
+          if (eng.on || !open) return;
+          eng.on = true; eng.phase = "crank"; eng.t = 0; eng.rpm = 0; eng.gas = 0; eng.boost = 0;
+          engAudio();
+          audioDrive.reset();
+          audioDrive.wake();
+          audioDrive.sync();
+          labels();
+        }
+        function engStop() {
+          if (!eng.on) return;
+          eng.on = false; eng.phase = "off"; eng.t = 0; eng.gas = 0;
+          engAudio();
+          audioDrive.sync();
+          labels();
+        }
+        function engRev() {
+          if (!eng.on || eng.phase === "crank" || eng.phase === "off") return;
+          eng.phase = "blip"; eng.t = 0;
         }
         function show(key, resetYaw) {
-          viewing = CARS[key] ? key : "bmw";
+          const next = CARS[key] ? key : "bmw";
+          if (next !== viewing) engQuiet();
+          viewing = next;
           if (resetYaw) yaw = 0.52;
           if (gl) for (const k of order) gl.cars[k].visible = k === viewing;
           labels();
@@ -65800,18 +65928,55 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         function frame(now) {
           if (!open || !gl) return;
           raf = requestAnimationFrame(frame);
-          const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+          const raw = Math.max(0.001, (now - lastT) / 1000);
+          const dt = Math.min(0.05, raw), edt = Math.min(0.5, raw);
           lastT = now;
           gl.group.rotation.y = yaw;
           const cxl = gl.camera.position.x * Math.cos(yaw) - gl.camera.position.z * Math.sin(yaw);
           gl.peg.visible = cxl < gl.wx - 0.02;
           gl.lwall.visible = cxl > -gl.wx + 0.02;
+          const es = CAR_SPECS[viewing] || CAR_SPECS.bmw, turbo = viewing !== "bmw";
+          if (eng.on) {
+            eng.t += edt;
+            const idle = es.parkRpm || es.idleRpm || 870, top = turbo ? Math.min(es.maxRpm * 0.64, 5200) : Math.min(es.maxRpm * 0.55, 3900);
+            if (eng.phase === "crank") {
+              eng.gas = 0.06;
+              eng.rpm = Math.max(0, 140 + 70 * Math.sin(eng.t * 44) + 300 * (eng.t / 0.5));
+              if (eng.t > 0.5) { eng.phase = "blip"; eng.t = 0; }
+            } else if (eng.phase === "blip") {
+              if (eng.t < 0.42) {
+                const u = eng.t / 0.42;
+                eng.rpm = idle + (top - idle) * (1 - (1 - u) * (1 - u));
+                eng.gas = 0.86;
+              } else {
+                eng.rpm = idle + (top - idle) * Math.exp(-(eng.t - 0.42) * 3.1);
+                eng.gas = 0.05;
+              }
+              if (eng.t > 1.45) { eng.phase = "idle"; eng.t = 0; }
+            } else {
+              eng.gas = 0;
+              eng.rpm = idle + (es.idleWobble || 14) * Math.sin(eng.t * 11) + 5 * Math.sin(eng.t * 39 + 1.3);
+            }
+            const want = turbo ? Math.max(0, Math.min(1, (eng.rpm - 2900) / 2500)) * eng.gas : 0;
+            eng.boost += (want - eng.boost) * (turbo ? 4.2 : 0) * edt;
+            engAudio();
+            audioDrive.wake();
+            audioDrive.sync();
+          } else if (eng.rpm > 0) {
+            eng.rpm *= Math.exp(-8 * edt);
+            eng.boost *= Math.exp(-9 * edt);
+            if (eng.rpm < 8) { eng.rpm = 0; eng.boost = 0; }
+          }
+          drawTach();
+          const cm = gl.cars[viewing];
+          if (cm) cm.position.y = eng.on ? 0.0018 * Math.sin(now * 0.17) + 0.0011 * Math.sin(now * 0.29 + 1.2) : 0;
           const t = now * 0.001, ph = t % 7.4, lp = gl.lamp;
           let k = 0.96 + 0.04 * Math.sin(t * 2.1);
           if (ph < 1.0) {
             const s = Math.sin(t * 57) * Math.sin(t * 33.3 + 1.3) * Math.sin(t * 19.1 + 0.4);
             k = s > 0.1 ? 1 : (s > -0.22 ? 0.34 : 0.04);
           }
+          if (eng.on) k *= 0.965 + 0.022 * Math.sin(t * 57) + 0.013 * Math.sin(t * 93 + 0.8);
           lp.spot.intensity = lp.iSpot * k;
           lp.fill.intensity = lp.iFill * (0.2 + 0.8 * k);
           lp.bulb.emissiveIntensity = 0.15 + 3.4 * k;
@@ -65826,19 +65991,20 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           pos.needsUpdate = true;
           const sm = gl.smoke;
           sm.t += dt;
-          if (sm.t > 0.13) {
+          const puff = eng.on;
+          if (sm.t > (puff ? 0.045 : 0.13)) {
             sm.t = 0;
             const tip = sm.tips[viewing] || sm.tips.bmw;
             for (let i = 0; i < sm.n; i++) {
               if (sm.age[i] >= sm.life[i]) {
                 sm.age[i] = 0;
-                sm.life[i] = 1.7 + Math.random() * 1.1;
+                sm.life[i] = puff ? 1.05 + Math.random() * 0.7 : 1.7 + Math.random() * 1.1;
                 sm.pos[i * 3] = tip[0] + (Math.random() - 0.5) * 0.05;
                 sm.pos[i * 3 + 1] = tip[1] + (Math.random() - 0.5) * 0.02;
                 sm.pos[i * 3 + 2] = tip[2] - Math.random() * 0.04;
                 sm.vel[i * 3] = -0.05 + (Math.random() - 0.5) * 0.1;
-                sm.vel[i * 3 + 1] = tip[3] + Math.random() * 0.12;
-                sm.vel[i * 3 + 2] = -0.42 - Math.random() * 0.28;
+                sm.vel[i * 3 + 1] = (puff ? tip[3] * 2.6 + 0.1 : tip[3]) + Math.random() * 0.12;
+                sm.vel[i * 3 + 2] = puff ? -0.6 - Math.random() * 0.42 : -0.42 - Math.random() * 0.28;
                 sm.seed[i] = Math.random() * 6.28;
                 break;
               }
@@ -65854,8 +66020,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             sm.pos[i * 3] += (sm.vel[i * 3] + Math.sin(sm.age[i] * 3.3 + sm.seed[i]) * 0.06) * dt;
             sm.pos[i * 3 + 1] += sm.vel[i * 3 + 1] * dt;
             sm.pos[i * 3 + 2] += sm.vel[i * 3 + 2] * dt;
-            sm.size[i] = 0.085 + a * 0.3;
-            sm.alpha[i] = Math.min(1, a / 0.14) * Math.pow(1 - a, 1.5) * 0.62;
+            sm.size[i] = (puff ? 0.1 : 0.085) + a * (puff ? 0.44 : 0.3);
+            sm.alpha[i] = Math.min(1, a / 0.14) * Math.pow(1 - a, 1.5) * (puff ? 0.92 : 0.62);
           }
           sm.geo.attributes.position.needsUpdate = true;
           sm.geo.attributes.aSize.needsUpdate = true;
@@ -65900,6 +66066,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         function closeGarage(focusBack) {
           if (!open) return;
           open = false;
+          engQuiet();
           dragging = null;
           if (raf) {
             cancelAnimationFrame(raf);
@@ -65959,6 +66126,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const b = get("garageTyre" + k.charAt(0).toUpperCase() + k.slice(1));
           if (b) b.addEventListener("click", () => setTyre(k));
         }
+        click("garageEngine", () => { if (eng.on) engStop(); else engStart(); });
+        click("garageRev", () => engRev());
         click("garageChoose", choose);
         return { get open() { return open; }, labels, step, close: closeGarage };
       })();
