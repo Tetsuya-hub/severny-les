@@ -65221,6 +65221,17 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const slushMat = new T.MeshStandardMaterial(Object.assign({ alphaMap: slushTex.body }, slushProps));
           const slushTireMat = new T.MeshStandardMaterial(Object.assign({ alphaMap: slushTex.tire }, slushProps));
           const snowCarMat = new T.MeshStandardMaterial({ color: 0xe8eff8, roughness: 0.87, metalness: 0, envMapIntensity: 0.8, emissive: 0x2c3f5c, emissiveIntensity: 0.5, alphaMap: snowCarAlpha, alphaTest: 0.5 });
+          // melting snow: scale alphaMap coverage in the slush/frost materials via a uniform
+          const meltUni = { value: 1 }, snowUni = { value: 1 };
+          const meltify = (mat, uni) => {
+            mat.onBeforeCompile = (sh) => {
+              sh.uniforms.uMelt = uni;
+              sh.fragmentShader = "uniform float uMelt;\n" + sh.fragmentShader.replace("#include <alphamap_fragment>", "#include <alphamap_fragment>\n\tdiffuseColor.a *= uMelt;");
+            };
+          };
+          meltify(slushMat, meltUni);
+          meltify(slushTireMat, meltUni);
+          meltify(snowCarMat, snowUni);
           const mkBox = (w, h, d, mat, x, y, z, ry, rz, rx) => {
             const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
             m.position.set(x, y, z);
@@ -65774,9 +65785,139 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           smoke.frustumCulled = false;
           smoke.renderOrder = 4;
           room.add(smoke);
+          // ── melting snow: puddle with planar reflection, falling drips and ripples ──
+          const MELT_SEC = 170;
+          const puddleTex = (() => {
+            const n = 512, cv = document.createElement("canvas"); cv.width = cv.height = n;
+            const g = cv.getContext("2d");
+            g.setTransform(n / 3.1, 0, 0, n / 6.3, n / 2, n / 2);
+            const blobW = (x, z, r, a) => {
+              const rg = g.createRadialGradient(x, z, 0, x, z, r);
+              rg.addColorStop(0, "rgba(255,255,255," + a + ")");
+              rg.addColorStop(0.55, "rgba(255,255,255," + (a * 0.86).toFixed(2) + ")");
+              rg.addColorStop(1, "rgba(255,255,255,0)");
+              g.fillStyle = rg; g.beginPath(); g.arc(x, z, r, 0, 6.3); g.fill();
+            };
+            blobW(0, 0, 1.5, 0.95); blobW(0, -1.5, 1.25, 0.86); blobW(0, 1.5, 1.25, 0.86);
+            for (const sx of [-1, 1]) {
+              blobW(sx * 1.02, -1.34, 0.66, 0.82); blobW(sx * 1.02, 1.32, 0.66, 0.82); blobW(sx * 0.98, 0, 0.6, 0.72);
+            }
+            blobW(0.1, 2.42, 1.0, 0.8); blobW(-0.15, -2.45, 0.95, 0.74);
+            blobW(0.7, 2.2, 0.5, 0.6); blobW(-0.75, -2.1, 0.45, 0.6); blobW(1.2, -0.4, 0.4, 0.55); blobW(-1.18, 0.55, 0.42, 0.55);
+            const im = g.getImageData(0, 0, n, n), d = im.data;
+            for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+              const o = (y * n + x) * 4, a = d[o + 3] / 255;
+              const v = 0.5 + 0.5 * Math.sin(x * 0.047 + Math.sin(y * 0.034) * 2.4) * Math.sin(y * 0.041 + Math.sin(x * 0.027) * 2.2);
+              const m = Math.max(0, Math.min(1, (a * (0.74 + 0.56 * v) - 0.1) * 1.45));
+              d[o] = d[o + 1] = d[o + 2] = 255; d[o + 3] = Math.round(255 * m);
+            }
+            g.putImageData(im, 0, 0);
+            const tx = new T.CanvasTexture(cv);
+            tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping;
+            return tx;
+          })();
+          const puddleGeo = new T.PlaneGeometry(3.1, 6.3);
+          puddleGeo.rotateX(-Math.PI / 2);
+          const reflRT = new T.WebGLRenderTarget(640, 400);
+          const mirrorCam = new T.PerspectiveCamera(31, 1.2, 0.1, 90);
+          const reflMat = new T.Matrix4();
+          const reflClip = new T.Plane(new T.Vector3(0, 1, 0), 0.0);
+          const reflFwd = new T.Vector3();
+          const rip = [];
+          for (let i = 0; i < 8; i++) rip.push(new T.Vector4(0, 0, -99, 0));
+          const puddleUni = { uMap: { value: puddleTex }, uRefl: { value: reflRT.texture }, uTexMat: { value: reflMat }, uWet: { value: 0 }, uTime: { value: 0 }, uRip: { value: rip } };
+          const puddleMat = new T.ShaderMaterial({
+            uniforms: puddleUni, transparent: true, depthWrite: false,
+            vertexShader: "varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+            fragmentShader: [
+              "uniform sampler2D uMap; uniform sampler2D uRefl; uniform mat4 uTexMat; uniform float uWet; uniform float uTime; uniform vec4 uRip[8];",
+              "varying vec3 vW; varying vec2 vUv;",
+              "void main(){",
+              "  float wet = texture2D(uMap, vUv).a * uWet;",
+              "  if (wet < 0.012) discard;",
+              "  vec2 dis = vec2(0.0); float ring = 0.0;",
+              "  for (int i = 0; i < 8; i++) {",
+              "    vec4 rp = uRip[i]; float age = uTime - rp.z;",
+              "    if (age > 0.0 && age < 2.4) {",
+              "      vec2 dv = vW.xz - rp.xy; float dist = length(dv) + 1e-4; float rad = age * 0.36;",
+              "      float w = exp(-abs(dist - rad) * 30.0) * (1.0 - age / 2.4) * rp.w;",
+              "      dis += dv / dist * sin((dist - rad) * 52.0 - age * 9.0) * w * 0.014;",
+              "      ring += w;",
+              "    }",
+              "  }",
+              "  dis += vec2(sin(vW.z * 7.0 + uTime * 0.8) + sin(vW.x * 13.0 - uTime * 0.55), cos(vW.x * 9.0 - uTime * 0.7) + sin(vW.z * 11.0 + uTime * 0.45)) * 0.0014;",
+              "  vec4 tc = uTexMat * vec4(vW, 1.0);",
+              "  vec2 ruv = clamp(tc.xy / max(tc.w, 1e-4) + dis, 0.002, 0.998);",
+              "  vec3 refl = texture2D(uRefl, ruv).rgb;",
+              "  vec3 col = vec3(0.014, 0.020, 0.030) + refl * vec3(0.50, 0.56, 0.68) + vec3(0.38, 0.48, 0.66) * ring * 0.07;",
+              "  gl_FragColor = vec4(col, clamp(wet, 0.0, 1.0) * 0.84);",
+              "  #include <tonemapping_fragment>",
+              "  #include <colorspace_fragment>",
+              "}"
+            ].join("\n")
+          });
+          const puddle = new T.Mesh(puddleGeo, puddleMat);
+          puddle.position.set(0, 0.012, 0);
+          puddle.renderOrder = 2;
+          puddle.frustumCulled = false;
+          room.add(puddle);
+          const drCv = document.createElement("canvas"); drCv.width = drCv.height = 32;
+          const drG = drCv.getContext("2d"), drR = drG.createRadialGradient(16, 16, 1, 16, 16, 15);
+          drR.addColorStop(0, "rgba(255,255,255,1)"); drR.addColorStop(0.35, "rgba(230,242,255,0.85)"); drR.addColorStop(1, "rgba(210,230,255,0)");
+          drG.fillStyle = drR; drG.fillRect(0, 0, 32, 32);
+          const DRN = 36, drPos = new Float32Array(DRN * 3), drSize = new Float32Array(DRN), drAlpha = new Float32Array(DRN), drVel = new Float32Array(DRN), drAge = new Float32Array(DRN), drLife = new Float32Array(DRN);
+          for (let i = 0; i < DRN; i++) { drAge[i] = 9; drLife[i] = 1; drPos[i * 3 + 1] = -9; }
+          const drGeo = new T.BufferGeometry();
+          drGeo.setAttribute("position", new T.BufferAttribute(drPos, 3));
+          drGeo.setAttribute("aSize", new T.BufferAttribute(drSize, 1));
+          drGeo.setAttribute("aAlpha", new T.BufferAttribute(drAlpha, 1));
+          const drMat = new T.ShaderMaterial({
+            uniforms: { uMap: { value: new T.CanvasTexture(drCv) }, uColor: { value: new T.Color(0xd9e9ff) }, uScale: { value: 1400 } },
+            vertexShader: "attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;void main(){vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aSize*uScale/max(0.6,-mv.z);gl_Position=projectionMatrix*mv;}",
+            fragmentShader: "uniform sampler2D uMap;uniform vec3 uColor;varying float vA;void main(){float a=texture2D(uMap,gl_PointCoord).a*vA;if(a<0.004)discard;gl_FragColor=vec4(uColor,a);}",
+            transparent: true, depthWrite: false
+          });
+          const drips = new T.Points(drGeo, drMat);
+          drips.frustumCulled = false;
+          drips.renderOrder = 3;
+          room.add(drips);
+          const DRIPS = {
+            bmw: { hw: 0.88, sy: 0.3, ax: 0.8, ay: 0.6, z: 1.9, w: [-1.32, 1.3] },
+            evo: { hw: 0.89, sy: 0.29, ax: 0.82, ay: 0.58, z: 1.88, w: [-1.3, 1.32] },
+            subaru: { hw: 0.89, sy: 0.3, ax: 0.82, ay: 0.6, z: 1.85, w: [-1.28, 1.3] },
+            audi: { hw: 0.86, sy: 0.3, ax: 0.8, ay: 0.58, z: 1.82, w: [-1.25, 1.28] },
+            lancia: { hw: 0.85, sy: 0.27, ax: 0.79, ay: 0.56, z: 1.78, w: [-1.2, 1.22] }
+          };
+          function applyMelt(p) {
+            const wet = Math.min(1, p * 2.4);
+            meltUni.value = 0.42 + 0.58 * Math.max(0, 1 - p);
+            snowUni.value = 0.4 + 0.6 * Math.max(0, 1 - Math.min(1, p / 0.6));
+            slushMat.color.setRGB(1 - 0.32 * wet, 1 - 0.27 * wet, 1 - 0.2 * wet);
+            slushMat.roughness = 0.84 - 0.5 * wet;
+            slushMat.emissiveIntensity = 0.5 - 0.34 * wet;
+            slushTireMat.color.copy(slushMat.color);
+            slushTireMat.roughness = slushMat.roughness;
+            slushTireMat.emissiveIntensity = slushMat.emissiveIntensity;
+            snowCarMat.color.setRGB(1 - 0.24 * wet, 1 - 0.2 * wet, 1 - 0.14 * wet);
+            snowCarMat.roughness = 0.87 - 0.45 * wet;
+            snowCarMat.emissiveIntensity = 0.5 - 0.36 * wet;
+            const slide = 0.42 * p;
+            slushTex.body.offset.y = slide; slushTex.tire.offset.y = slide; slushTex.color.offset.y = slide;
+            puddleUni.uWet.value = Math.max(0, Math.min(1, (p - 0.015) / 0.34));
+          }
+          function resetMelt() {
+            for (const r of rip) r.set(0, 0, -99, 0);
+            for (let i = 0; i < DRN; i++) { drAge[i] = 9; drLife[i] = 1; drPos[i * 3 + 1] = -9; drAlpha[i] = 0; }
+            applyMelt(0);
+          }
           gl = { renderer, scene, camera, group: room, cars: models, snow, snowV, snowTop, peg, lwall, wx: WX, lamp: { spot: lampSpot, fill: lampFill, bulb: bulbMat, iSpot: 23, iFill: 4.4 }, stove: stoveLight, stoveI: 2.4,
             smoke: { n: SMN, t: 0, pos: smPos, vel: smVel, age: smAge, life: smLife, seed: smSeed, size: smSize, alpha: smAlpha, geo: smGeo, mat: smokeMat, tips: { bmw: [0.6, 0.31, -2.4, 0.16], evo: [-0.5, 0.23, -2.42, 0.06], subaru: [0.36, 0.31, -2.17, 0.09], audi: [0.42, 0.37, -2.29, 0.08], lancia: [0.48, 0.3, -1.88, 0.07] } } };
           gl.beams = beams;
+          gl.puddle = { mesh: puddle, uni: puddleUni, rt: reflRT, cam: mirrorCam, mat: reflMat, clip: reflClip, fwd: reflFwd };
+          gl.drips = { n: DRN, pos: drPos, size: drSize, alpha: drAlpha, vel: drVel, age: drAge, life: drLife, geo: drGeo, mat: drMat, t: 0, defs: DRIPS };
+          gl.melt = { t: 0, p: 0, clock: 0, idx: 0, sec: MELT_SEC };
+          gl.applyMelt = applyMelt;
+          gl.resetMelt = resetMelt;
         }
         function fit() {
           if (!gl) return;
@@ -65788,6 +65929,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           gl.camera.updateProjectionMatrix();
           gl.renderer.setSize(w, h, false);
           gl.smoke.mat.uniforms.uScale.value = gl.renderer.domElement.height / (2 * Math.tan(gl.camera.fov * Math.PI / 360));
+          gl.drips.mat.uniforms.uScale.value = gl.smoke.mat.uniforms.uScale.value;
         }
         function labels() {
           const info = CARS[viewing];
@@ -65919,7 +66061,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         function show(key, resetYaw) {
           const next = CARS[key] ? key : "bmw";
-          if (next !== viewing) engQuiet();
+          if (next !== viewing) { engQuiet(); if (gl && gl.resetMelt) gl.resetMelt(); }
           viewing = next;
           if (resetYaw) yaw = 0.52;
           if (gl) for (const k of order) gl.cars[k].visible = k === viewing;
@@ -65970,6 +66112,50 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           drawTach();
           const cm = gl.cars[viewing];
           if (cm) cm.position.y = eng.on ? 0.0018 * Math.sin(now * 0.17) + 0.0011 * Math.sin(now * 0.29 + 1.2) : 0;
+          const MM = gl.melt, drp = gl.drips;
+          MM.clock += edt;
+          MM.t += edt;
+          MM.p = Math.min(1, MM.t / MM.sec);
+          gl.applyMelt(MM.p);
+          const mp = MM.p;
+          drp.t += edt;
+          if (drp.t > 0.055 + 0.1 * mp && mp < 0.99) {
+            drp.t = 0;
+            const da = drp.defs[viewing] || drp.defs.bmw, side = Math.random() < 0.5 ? -1 : 1;
+            for (let i = 0; i < drp.n; i++) {
+              if (drp.age[i] >= drp.life[i]) {
+                let x, y, z;
+                if (Math.random() < 0.6) {
+                  x = side * (da.hw + Math.random() * 0.02); y = da.sy + (Math.random() - 0.5) * 0.02; z = (Math.random() * 2 - 1) * da.z;
+                } else {
+                  x = side * (da.ax + Math.random() * 0.03); y = da.ay + (Math.random() - 0.5) * 0.03; z = da.w[Math.random() < 0.5 ? 0 : 1] + (Math.random() - 0.5) * 0.5;
+                }
+                drp.pos[i * 3] = x; drp.pos[i * 3 + 1] = y; drp.pos[i * 3 + 2] = z;
+                drp.vel[i] = -0.12 - Math.random() * 0.1;
+                drp.age[i] = 0; drp.life[i] = 2.4;
+                drp.size[i] = 0.022 + Math.random() * 0.012;
+                break;
+              }
+            }
+          }
+          for (let i = 0; i < drp.n; i++) {
+            if (drp.age[i] >= drp.life[i]) { drp.alpha[i] = 0; continue; }
+            drp.age[i] += edt;
+            drp.vel[i] -= 7.8 * edt;
+            drp.pos[i * 3 + 1] += drp.vel[i] * edt;
+            if (drp.pos[i * 3 + 1] <= 0.02) {
+              const lx = drp.pos[i * 3], lz = drp.pos[i * 3 + 2], cy = Math.cos(yaw), sy = Math.sin(yaw);
+              gl.puddle.uni.uRip.value[MM.idx].set(lx * cy + lz * sy, -lx * sy + lz * cy, MM.clock, 0.55 + Math.random() * 0.4);
+              MM.idx = (MM.idx + 1) % 8;
+              drp.age[i] = drp.life[i]; drp.alpha[i] = 0; drp.pos[i * 3 + 1] = -9;
+              continue;
+            }
+            drp.alpha[i] = 0.85;
+          }
+          drp.geo.attributes.position.needsUpdate = true;
+          drp.geo.attributes.aSize.needsUpdate = true;
+          drp.geo.attributes.aAlpha.needsUpdate = true;
+          gl.puddle.uni.uTime.value = MM.clock;
           const t = now * 0.001, ph = t % 7.4, lp = gl.lamp;
           let k = 0.96 + 0.04 * Math.sin(t * 2.1);
           if (ph < 1.0) {
@@ -66026,6 +66212,27 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           sm.geo.attributes.position.needsUpdate = true;
           sm.geo.attributes.aSize.needsUpdate = true;
           sm.geo.attributes.aAlpha.needsUpdate = true;
+          const pd = gl.puddle, cam = gl.camera;
+          if (pd.uni.uWet.value > 0.01) {
+            pd.mesh.visible = false;
+            const mc = pd.cam;
+            mc.fov = cam.fov; mc.aspect = cam.aspect; mc.near = cam.near; mc.far = cam.far;
+            mc.position.set(cam.position.x, -cam.position.y, cam.position.z);
+            pd.fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
+            mc.up.set(0, -1, 0);
+            mc.lookAt(mc.position.x + pd.fwd.x, mc.position.y - pd.fwd.y, mc.position.z + pd.fwd.z);
+            mc.updateProjectionMatrix();
+            mc.updateMatrixWorld(true);
+            pd.mat.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse);
+            gl.renderer.shadowMap.autoUpdate = false;
+            gl.renderer.clippingPlanes = [pd.clip];
+            gl.renderer.setRenderTarget(pd.rt);
+            gl.renderer.render(gl.scene, mc);
+            gl.renderer.setRenderTarget(null);
+            gl.renderer.clippingPlanes = [];
+            gl.renderer.shadowMap.autoUpdate = true;
+            pd.mesh.visible = true;
+          }
           gl.renderer.render(gl.scene, gl.camera);
         }
         function applyGarageLamp() {
@@ -66056,6 +66263,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           el.hidden = false;
           document.body.classList.add("garageOpen");
           show(activeCar, true);
+          if (gl && gl.resetMelt) gl.resetMelt();
           releasedAt = performance.now();
           fit();
           lastT = performance.now();
