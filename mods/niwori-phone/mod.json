@@ -1,0 +1,9 @@
+{
+  "id": "niwori-phone",
+  "name": "Телефон и аудиосистема Pioneer",
+  "author": "niwori",
+  "version": "1.0",
+  "description": "Mod by niwori. Based on Minus 34 by mamon.xx. iPhone XS (F8): приложение Pioneer (плеер, музыка, EQ, салон) и онлайн-радио. Spotify, SoundCloud, YouTube, YouTube Music и Яндекс Музыка — только в настольной сборке.",
+  "entry": "mod.js",
+  "api": 1
+}

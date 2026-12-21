@@ -68532,6 +68532,7 @@ dialog.wide{width:min(948px,96vw)}
       window.focus();
     });
     window.addEventListener("keydown", (e) => {
+      if (window.__severKeyCapture && window.__severKeyCapture(e)) return;
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       const code = e.code;
       if (dialog.open) {
