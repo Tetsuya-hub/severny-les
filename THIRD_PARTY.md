@@ -4,7 +4,7 @@
 
 ## [Three.js r187](https://github.com/mrdoob/three.js/tree/r187)
 
-Библиотека трёхмерной графики встроена во все три HTML-файла.
+Библиотека трёхмерной графики загружается из `assets/three-r187.<hash>.min.js` (используется всеми тремя HTML-файлами); уведомление об авторских правах и текст лицензии также встроены в `minus-34.html`, `index.html` и `iphone-44.html`.
 
 ```text
 The MIT License
@@ -32,7 +32,7 @@ THE SOFTWARE.
 
 ## [flag-icons 7.9.0](https://github.com/lipis/flag-icons/tree/v7.9.0)
 
-В `minus-34.html` использованы изображения флагов в формате WebP, 96 × 72 пикселя.
+В `minus-34.html` (и `index.html`) использованы изображения флагов в формате WebP, 96 × 72 пикселя; файлы лежат в `assets/flags/*.webp` (249 шт.).
 
 ```text
 The MIT License (MIT)

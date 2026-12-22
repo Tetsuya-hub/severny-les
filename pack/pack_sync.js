@@ -39,6 +39,7 @@ function copyRuntime(dst, withIndex, variantDir) {
   fs.copyFileSync(path.join(ROOT, 'minus-34.html'), html);
   if (withIndex) fs.copyFileSync(html, path.join(dst, 'index.html'));
   fs.copyFileSync(path.join(ROOT, 'server.js'), path.join(dst, 'server.js'));
+  copyDir(path.join(ROOT, 'assets'), path.join(dst, 'assets'));
   copyDir(path.join(ROOT, 'mods'), path.join(dst, 'mods'));
   copyModels(path.join(dst, 'models'), variantDir);
 }
