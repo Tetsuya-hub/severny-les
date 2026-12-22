@@ -3011,6 +3011,7 @@ const phoneText={
  <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
  <select id="resolution" aria-label="Разрешение игры" title="Выбрать разрешение">
   <option value="uhd">4K UHD · 3840 × 2160</option>
+  <option value="qhd">2K QHD · 2560 × 1440</option>
   <option value="native">Full HD · 1920 × 1080</option>
   <option value="hd">720p · 1280 × 720</option>
   <option value="compact">684p · 1216 × 684</option>
@@ -3256,6 +3257,7 @@ THE SOFTWARE.
     newRecord: ["Новый рекорд сервера!", "New server record!", "Neuer Serverrekord!", "Nouveau record du serveur !", "¡Nuevo récord del servidor!", "Novo recorde do servidor!", "رقم قياسي جديد للخادم!", "サーバー新記録！", "新的服务器纪录！"],
     graphics: ["Графика", "Graphics", "Grafik", "Graphismes", "Gráficos", "Gráficos", "الرسومات", "グラフィック", "画质"],
     res_uhd: ["4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160"],
+    res_qhd: ["2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440", "2K QHD · 2560 × 1440"],
     res_native: ["Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080"],
     res_hd: ["720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720"],
     res_compact: ["684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684"]
@@ -3325,7 +3327,7 @@ THE SOFTWARE.
     blizzard: { sky: 0.68, skyTint: [0.9, 0.94, 1.02], fogLimit: 30, air: [0.018, 0.02, 0.024, 2.4], snow: 2.4, tint: [0.95, 0.97, 1.03], sat: 0.74 }
   };
   var WEATHER_IDS = ["winter", "dusk", "fog", "blizzard"];
-  var RES_IDS = ["uhd", "native", "hd", "compact"];
+  var RES_IDS = ["uhd", "qhd", "native", "hd", "compact"];
   function weatherId() {
     var id = ssGet("sever.online.weather", "") || lsGet("sever.weather", "winter");
     return WEATHER_IDS.indexOf(id) >= 0 ? id : "winter";
@@ -5781,4 +5783,4 @@ THE SOFTWARE.
 })();
 </script>
 <script src="assets/three-r187.c8e2d8eb.min.js"></script>
-<script src="assets/minus34-v96.bae35123.min.js"></script></body></html>
+<script src="assets/minus34-v96.d89e551b.min.js"></script></body></html>
