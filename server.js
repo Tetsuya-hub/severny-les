@@ -22,6 +22,9 @@ const EMPTY_ROOM_MS = 90000;
 const MAX_FRAME = 262144;
 const CODES = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CARS = ['bmw', 'evo', 'subaru', 'audi', 'lancia'];
+const TRACKS = ['forest', 'ice', 'mountain'];
+const WEATHERS = ['winter', 'dusk', 'fog', 'blizzard'];
+const RECORD_MAX = 10;
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -61,6 +64,8 @@ function sanitizeName(v) {
   return s || 'Игрок';
 }
 function sanitizeCar(v) { return CARS.includes(v) ? v : 'bmw'; }
+function sanitizeTrack(v) { return TRACKS.includes(v) ? v : 'forest'; }
+function sanitizeWeather(v) { return WEATHERS.includes(v) ? v : 'winter'; }
 function sanitizeColor(v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v).toLowerCase() : '#8a8f98'; }
 function sanitizeId(v) { const s = String(v || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40); return s.length >= 6 ? s : crypto.randomBytes(8).toString('hex'); }
 function sanitizeCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); }
@@ -81,6 +86,71 @@ function startServer(options = {}) {
 
   const rooms = new Map();
   const conns = new Set();
+  const recordsFile = path.resolve(options.recordsFile || process.env.SEVER_RECORDS || path.join(__dirname, 'records.json'));
+  const records = loadRecords();
+
+  function emptyRecords() { return { sprint: { forest: [], ice: [], mountain: [] }, rally: [] }; }
+  function loadRecords() {
+    const out = emptyRecords();
+    try {
+      const raw = JSON.parse(fs.readFileSync(recordsFile, 'utf8'));
+      if (raw && typeof raw === 'object') {
+        for (const tr of TRACKS) {
+          const list = raw.sprint && Array.isArray(raw.sprint[tr]) ? raw.sprint[tr] : [];
+          out.sprint[tr] = list.filter((e) => e && typeof e === 'object' && Number.isFinite(+e.time) && +e.time > 0.5)
+            .map((e) => ({ name: sanitizeName(e.name), car: sanitizeCar(e.car), time: Math.round(+e.time * 1000) / 1000, weather: sanitizeWeather(e.weather), at: Number.isFinite(+e.at) ? +e.at : Date.now() }))
+            .sort((a, b) => a.time - b.time).slice(0, RECORD_MAX);
+        }
+        const rally = Array.isArray(raw.rally) ? raw.rally : [];
+        out.rally = rally.filter((e) => e && typeof e === 'object' && Number.isFinite(+e.dist) && +e.dist > 20)
+          .map((e) => ({ name: sanitizeName(e.name), car: sanitizeCar(e.car), dist: Math.round(+e.dist * 10) / 10, weather: sanitizeWeather(e.weather), at: Number.isFinite(+e.at) ? +e.at : Date.now() }))
+          .sort((a, b) => b.dist - a.dist).slice(0, RECORD_MAX);
+      }
+    } catch {}
+    return out;
+  }
+  function saveRecords() {
+    try { fs.writeFileSync(recordsFile, JSON.stringify(records, null, 1)); } catch (e) { log('records save failed', e && e.message); }
+  }
+  function publicRecords() {
+    return {
+      sprint: TRACKS.reduce((acc, tr) => { acc[tr] = records.sprint[tr].map((e) => Object.assign({}, e)); return acc; }, {}),
+      rally: records.rally.map((e) => Object.assign({}, e))
+    };
+  }
+  function insertSprint(track, entry) {
+    const list = records.sprint[track];
+    list.push(entry);
+    list.sort((a, b) => a.time - b.time);
+    if (list.length > RECORD_MAX) list.length = RECORD_MAX;
+    const rank = list.indexOf(entry) + 1;
+    return rank;
+  }
+  function insertRally(entry) {
+    const list = records.rally;
+    list.push(entry);
+    list.sort((a, b) => b.dist - a.dist);
+    if (list.length > RECORD_MAX) list.length = RECORD_MAX;
+    return list.indexOf(entry) + 1;
+  }
+  function flushRecord(room, p) {
+    const r = room && room.race;
+    if (!r || !p || p.recRace === r.raceId) return;
+    if (r.mode === 'sprint') {
+      if (!p.finish || !(p.finish.time > 0.5)) return;
+      p.recRace = r.raceId;
+      const entry = { name: sanitizeName(p.name), car: sanitizeCar(p.car), time: Math.round(p.finish.time * 1000) / 1000, weather: r.weather || 'winter', at: Date.now() };
+      const rank = insertSprint(r.track || 'forest', entry);
+      if (rank > 0) { saveRecords(); if (rank === 1) broadcast(room, { t: 'record', kind: 'sprint', track: r.track || 'forest', entry, rank }); }
+      return;
+    }
+    const dist = Math.max(p.finish && p.finish.dist ? p.finish.dist : 0, p.bestDist || 0);
+    if (!(dist > 20)) return;
+    p.recRace = r.raceId;
+    const entry = { name: sanitizeName(p.name), car: sanitizeCar(p.car), dist: Math.round(dist * 10) / 10, weather: r.weather || 'winter', at: Date.now() };
+    const rank = insertRally(entry);
+    if (rank > 0) { saveRecords(); if (rank === 1) broadcast(room, { t: 'record', kind: 'rally', track: r.track || 'forest', entry, rank }); }
+  }
 
   function totalPlayers() {
     let n = 0;
@@ -98,6 +168,12 @@ function startServer(options = {}) {
       const u = new URL(req.url || '/', 'http://localhost');
       if (u.pathname === '/health') {
         const body = JSON.stringify({ ok: true, rooms: rooms.size, players: totalPlayers(), game: fs.existsSync(path.join(root, 'minus-34.html')) });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
+        res.end(req.method === 'HEAD' ? undefined : body);
+        return;
+      }
+      if (u.pathname === '/records') {
+        const body = JSON.stringify({ records: publicRecords(), tracks: TRACKS, weathers: WEATHERS });
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
         res.end(req.method === 'HEAD' ? undefined : body);
         return;
@@ -213,17 +289,20 @@ function startServer(options = {}) {
   }
   function findPlayer(room, id) { return room.players.find((p) => p.id === id) || null; }
 
-  function startRace(room, endless) {
+  function startRace(room, endless, track, weather) {
+    for (const p of room.players) flushRecord(room, p);
     const race = {
       raceId: crypto.randomBytes(6).toString('hex'),
       endless: !!endless,
       mode: endless ? 'rally' : 'sprint',
+      track: sanitizeTrack(track),
+      weather: sanitizeWeather(weather),
       seed: newSeed(),
       startAt: Date.now() + PREP_MS
     };
     room.race = race;
     room.phase = 'racing';
-    for (const p of room.players) { p.finish = null; p.state = null; }
+    for (const p of room.players) { p.finish = null; p.state = null; p.bestDist = 0; }
     broadcast(room, { t: 'race', code: room.code, race });
     sendRoom(room);
     log('room', room.code, 'race start', race.mode, race.seed, 'in', room.players.length);
@@ -236,6 +315,7 @@ function startServer(options = {}) {
     const idx = room.players.findIndex((p) => p.id === pid);
     if (idx >= 0) {
       const p = room.players[idx];
+      flushRecord(room, p);
       if (p.ws === conn) p.ws = null;
       room.players.splice(idx, 1);
       if (room.players.length === 0) {
@@ -264,6 +344,7 @@ function startServer(options = {}) {
     const t = msg.t;
     if (t === 'ping') { sendObj(conn, { t: 'pong' }); return; }
     if (t === 'pong') return;
+    if (t === 'records') { sendObj(conn, { t: 'records', records: publicRecords() }); return; }
     // простая защита от флуда: не больше 400 сообщений в секунду с одного сокета
     const now = Date.now();
     if (now - (conn.secAt || 0) > 1000) { conn.secAt = now; conn.secCount = 0; }
@@ -331,7 +412,7 @@ function startServer(options = {}) {
 
     if (t === 'start') {
       if (room.host !== me.id) { sendObj(conn, { t: 'err', msg: 'notHost' }); return; }
-      startRace(room, msg.endless !== false);
+      startRace(room, msg.endless !== false, msg.track, msg.weather);
       return;
     }
 
@@ -344,6 +425,7 @@ function startServer(options = {}) {
         t: num(d.t, 0), dist: num(d.dist, 0), mode: String(d.mode || 'run').slice(0, 8),
         brk: Math.max(0, Math.min(1, num(d.brk, 0))), hb: d.hb ? 1 : 0
       };
+      if (room.race.mode === 'rally' && me.state.dist > (me.bestDist || 0)) me.bestDist = me.state.dist;
       return;
     }
 
@@ -353,6 +435,7 @@ function startServer(options = {}) {
       me.finish = { time: Math.max(0, num(msg.time, 0)), dist: Math.max(0, num(msg.dist, 0)), at: Date.now() };
       broadcast(room, { t: 'fin', id: me.id, finish: me.finish });
       sendRoom(room);
+      flushRecord(room, me);
       log('room', room.code, 'finish', me.name, me.finish.time.toFixed(2));
       return;
     }
@@ -375,6 +458,7 @@ function startServer(options = {}) {
     if (!p || p.ws !== conn) return;
     p.ws = null; p.online = false; p.offlineAt = Date.now();
     p.state = null;
+    flushRecord(room, p);
     sendRoom(room);
   }
 
@@ -420,6 +504,7 @@ function startServer(options = {}) {
       for (let i = room.players.length - 1; i >= 0; i--) {
         const p = room.players[i];
         if (!p.online && now - (p.offlineAt || 0) > GRACE_MS) {
+          flushRecord(room, p);
           room.players.splice(i, 1);
           changed = true;
           log('room', room.code, 'drop offline', p.name);

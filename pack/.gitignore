@@ -7,3 +7,5 @@ android/www/
 android/android/app/src/main/assets/public/
 *.log
 local.properties
+!electron/build/
+!electron/build/icon.ico

@@ -2017,6 +2017,25 @@ body.modsOpen #pioneer-player{display:none!important}
 .olToast{padding:9px 13px;border:1px solid #ffffff22;border-radius:10px;background:#070c13e6;color:#eef2f7;font:500 13px/1.35 var(--ui);box-shadow:0 10px 30px #000a}
 .olToast b{color:#e8d7c8}
 body.onlineOpen #pioneer-player{display:none!important}
+.olPicks{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.olPicks[hidden],#olRecords[hidden]{display:none}
+.olPick{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}
+.olPick>span{font:600 10.5px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#7d8b9c}
+.olPick select{height:38px;padding:0 10px;margin:0;border:1px solid #ffffff26;border-radius:10px;background:#050a12b3;color:#eef2f7;font:500 13px/1 var(--ui);outline:none}
+.olPick select:focus{border-color:#ffffff66}
+#online .olWrap #olRecordsBtn{align-self:flex-start}
+#olRecords{display:flex;flex-direction:column;gap:12px}
+.olRecHead{display:flex;align-items:center;gap:12px}
+.olRecHead b{font:600 18px/1.2 "Helvetica Neue",Arial,sans-serif;color:#f4f2ec}
+#online .olWrap .olRecHead button{height:32px;padding:0 12px;font-size:10.5px}
+.olRecBlock{display:flex;flex-direction:column;gap:6px}
+.olRecTitle{font:700 11px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#9fb6cd;margin-top:4px}
+.olRecRow{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #ffffff1a;border-radius:9px;background:#ffffff06;font:500 12.5px/1.25 var(--ui);color:#dfe6ee}
+.olRecRow .olRank{width:18px}
+.olRecRow .olRecName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#f4f2ec}
+.olRecRow .olRecCar{font:600 12px/1.2 "Helvetica Neue",Arial,sans-serif;color:#9dadbf;flex-shrink:0}
+.olRecRow .olRecVal{font-variant-numeric:tabular-nums;font-weight:700;color:#f1cf6d;flex-shrink:0}
+.olRecEmpty{font:500 12.5px/1.4 var(--ui);color:#7d8b9c}
 @media (max-width:680px){.olRow2{flex-direction:column;align-items:stretch}.olRow2 button{width:100%}#olHud{width:min(220px,52vw);padding:8px}.olRank{display:none}}
 .north #wheelBox{margin-top:10px;padding:12px 14px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff07;display:flex;flex-direction:column;gap:9px}
 .north #wheelBox[hidden]{display:none}
@@ -2291,7 +2310,12 @@ body.onlineOpen #pioneer-player{display:none!important}
     <label class="olField"><span data-ol="Код комнаты"></span><input id="olCode" type="text" maxlength="5" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ABC12"></label>
     <button id="olJoin" type="button" data-ol="Войти"></button>
    </div>
+   <button id="olRecordsBtn" type="button" data-ex="records"></button>
    <p class="olMsg" id="olMsg" role="status" hidden></p>
+  </div>
+  <div id="olRecords" hidden>
+   <div class="olRecHead"><button id="olRecordsBack" type="button">← <span data-ex="back"></span></button><b id="olRecTitle"></b></div>
+   <div id="olRecBody"></div>
   </div>
   <div id="olLobby" hidden>
    <div class="olRoomBar">
@@ -2307,6 +2331,10 @@ body.onlineOpen #pioneer-player{display:none!important}
     <input id="olChatInput" type="text" maxlength="160" dir="auto" autocomplete="off" data-olp="Сообщение…">
    </div>
    <div class="olLobbyActions">
+    <div class="olPicks" id="olPicks">
+     <label class="olPick"><span data-ex="track"></span><select id="olTrack"></select></label>
+     <label class="olPick"><span data-ex="weather"></span><select id="olWeather"></select></label>
+    </div>
     <label class="olCheck" id="olEndlessRow"><input id="olEndless" type="checkbox" checked><span data-ol="Бесконечное ралли (общий сид)"></span></label>
     <button id="olStart" type="button" class="olPrimary" data-ol="Начать гонку"></button>
     <button id="olLeave" type="button" data-ol="Выйти"></button>
@@ -2908,6 +2936,7 @@ const phoneText={
  <span class="scaleTitle" aria-hidden="true">Графика</span><span id="scaleLabel" aria-hidden="true">Full HD</span>
  <svg class="chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
  <select id="resolution" aria-label="Разрешение игры" title="Выбрать разрешение">
+  <option value="uhd">4K UHD · 3840 × 2160</option>
   <option value="native">Full HD · 1920 × 1080</option>
   <option value="hd">720p · 1280 × 720</option>
   <option value="compact">684p · 1216 × 684</option>
@@ -3117,6 +3146,417 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
  -->
+<script id="severExtras">
+/* Sever Extras — трассы, погода, призраки, повторы, телеметрия.
+   Загружается до основного скрипта игры; данные читает мост window.SeverDrive. */
+(function () {
+  "use strict";
+  var LANGS = ["ru", "en", "de", "fr", "es", "pt", "ar", "ja", "zh"];
+  // ru, en, de, fr, es, pt, ar, ja, zh
+  var STR = {
+    track: ["Трасса", "Track", "Strecke", "Piste", "Trazado", "Pista", "المسار", "コース", "赛道"],
+    weather: ["Погода", "Weather", "Wetter", "Météo", "Clima", "Clima", "الطقس", "天気", "天气"],
+    track_forest: ["Северный лес", "Northern Forest", "Nordwald", "Forêt du Nord", "Bosque del Norte", "Floresta do Norte", "الغابة الشمالية", "北部の森", "北方森林"],
+    track_ice: ["Ледяное кольцо", "Ice Ring", "Eisring", "Anneau de glace", "Anillo de hielo", "Anel de gelo", "الحلقة الجليدية", "アイスリング", "冰环"],
+    track_mountain: ["Горный серпантин", "Mountain Pass", "Bergpass", "Col de montagne", "Paso de montaña", "Passo da montanha", "الممر الجبلي", "山岳パス", "山口盘山道"],
+    weather_winter: ["Зима", "Winter", "Winter", "Hiver", "Invierno", "Inverno", "الشتاء", "冬", "冬季"],
+    weather_dusk: ["Сумерки", "Dusk", "Dämmerung", "Crépuscule", "Crepúsculo", "Crepúsculo", "الغسق", "夕暮れ", "黄昏"],
+    weather_fog: ["Туман", "Fog", "Nebel", "Brouillard", "Niebla", "Nevoeiro", "ضباب", "霧", "雾"],
+    weather_blizzard: ["Метель", "Blizzard", "Schneesturm", "Blizzard", "Ventisca", "Nevasca", "عاصفة ثلجية", "吹雪", "暴风雪"],
+    ghost: ["Призрак", "Ghost", "Geist", "Fantôme", "Fantasma", "Fantasma", "الشبح", "ゴースト", "幽灵"],
+    replay: ["Повтор", "Replay", "Wiederholung", "Replay", "Repetición", "Replay", "إعادة", "リプレイ", "回放"],
+    replayStop: ["Выход", "Exit", "Beenden", "Quitter", "Salir", "Sair", "خروج", "終了", "退出"],
+    replayHint: ["Повтор заезда · запись управления", "Run replay · input recording", "Wiederholung · Eingabeaufzeichnung", "Replay · enregistrement des commandes", "Repetición · grabación de controles", "Replay · gravação dos controles", "إعادة · تسجيل التحكم", "リプレイ · 操作記録", "回放 · 操作记录"],
+    telemetry: ["Телеметрия", "Telemetry", "Telemetrie", "Télémétrie", "Telemetría", "Telemetria", "القياس عن بعد", "テレメトリー", "遥测"],
+    telemetryHud: ["Телеметрия на экране", "Telemetry HUD", "Telemetrie-HUD", "HUD télémétrie", "HUD telemetría", "HUD telemetria", "شاشة القياس", "テレメトリー表示", "遥测叠加"],
+    telemetryCsv: ["Скачать телеметрию", "Export telemetry", "Telemetrie exportieren", "Exporter télémétrie", "Exportar telemetría", "Exportar telemetria", "تصدير القياس", "テレメトリー出力", "导出遥测"],
+    records: ["Рекорды", "Records", "Rekorde", "Records", "Récords", "Recordes", "الأرقام القياسية", "記録", "纪录"],
+    recordsSprint: ["Спринт", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "السرعة", "スプリント", "冲刺"],
+    recordsRally: ["Ралли", "Rally", "Rallye", "Rallye", "Rally", "Rali", "الرالي", "ラリー", "拉力"],
+    recordsEmpty: ["Пока нет результатов", "No records yet", "Noch keine Rekorde", "Aucun record", "Aún sin récords", "Ainda sem records", "لا نتائج بعد", "記録なし", "暂无记录"],
+    recordsLoad: ["Загрузка…", "Loading…", "Laden…", "Chargement…", "Cargando…", "Carregando…", "جارٍ التحميل…", "読み込み中…", "加载中…"],
+    recordsFail: ["Не удалось загрузить рекорды", "Could not load records", "Rekorde konnten nicht geladen werden", "Impossible de charger les records", "No se pudieron cargar los récords", "Não foi possível carregar os recordes", "تعذر تحميل الأرقام القياسية", "記録を読み込めませんでした", "无法加载纪录"],
+    back: ["Назад", "Back", "Zurück", "Retour", "Volver", "Voltar", "رجوع", "戻る", "返回"],
+    on: ["Вкл", "On", "Ein", "Activé", "Sí", "Sim", "تشغيل", "オン", "开"],
+    off: ["Выкл", "Off", "Aus", "Désactivé", "No", "Não", "إيقاف", "オフ", "关"],
+    newRecord: ["Новый рекорд сервера!", "New server record!", "Neuer Serverrekord!", "Nouveau record du serveur !", "¡Nuevo récord del servidor!", "Novo recorde do servidor!", "رقم قياسي جديد للخادم!", "サーバー新記録！", "新的服务器纪录！"],
+    graphics: ["Графика", "Graphics", "Grafik", "Graphismes", "Gráficos", "Gráficos", "الرسومات", "グラフィック", "画质"],
+    res_uhd: ["4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160", "4K UHD · 3840 × 2160"],
+    res_native: ["Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080", "Full HD · 1920 × 1080"],
+    res_hd: ["720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720", "720p · 1280 × 720"],
+    res_compact: ["684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684", "684p · 1216 × 684"]
+  };
+  function lang() {
+    var raw = String(document.documentElement.lang || "ru").toLowerCase().split("-")[0];
+    return LANGS.indexOf(raw) >= 0 ? raw : "ru";
+  }
+  function t(key, a, b) {
+    var row = STR[key];
+    var s = key;
+    if (row) { var i = LANGS.indexOf(lang()); s = i <= 0 ? row[0] : (row[i - 1] || row[0]); }
+    if (a != null) s = s.replace("{0}", String(a));
+    if (b != null) s = s.replace("{1}", String(b));
+    return s;
+  }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); return true; } catch (e) { return false; } }
+  function ssGet(k, d) { try { var v = sessionStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+
+  // ───────────── трассы ─────────────
+  function makeTrack(span, start, firstLen, lenStep, curv, curvStep, speeds, highs) {
+    var bends = [];
+    for (var i = 0; i < 21; i++) {
+      var a = start + i * span;
+      var b = Math.min(2478, a + firstLen + (i % 3) * lenStep);
+      var sign = i % 2 ? -1 : 1;
+      var k = sign * (curv + (i % 4) * curvStep);
+      bends.push([a, b, Math.round(k * 1000) / 1000]);
+    }
+    return { bends: bends, speeds: speeds, highs: highs };
+  }
+  var TRACKS = {
+    forest: null,
+    ice: makeTrack(116, 36, 72, 12, 0.22, 0.02,
+      [96, 90, 88, 94, 98, 88, 92, 86, 96, 90, 84, 88, 92, 96, 88, 90, 86, 94, 90, 86, 88],
+      [[120, -0.8], [330, 3.6], [560, 1.2], [800, 4.4], [1040, 0.6], [1280, 3.8], [1520, 1.4], [1760, 4.6], [2000, 0.8], [2240, 3.2], [2440, -0.4]]),
+    mountain: (function () {
+      var bends = [];
+      for (var i = 0; i < 21; i++) {
+        var a = 40 + i * 112;
+        var b = a + 58 + (i % 2) * 10;
+        var sign = i % 2 ? -1 : 1;
+        bends.push([a, b, Math.round(sign * (0.34 + (i % 3) * 0.05) * 1000) / 1000]);
+      }
+      return { bends: bends, speeds: [64, 52, 48, 58, 62, 50, 46, 60, 54, 48, 62, 50, 46, 58, 52, 48, 60, 50, 46, 56, 50],
+        highs: [[100, 2], [300, 11], [480, -1], [700, 9.5], [930, -2.5], [1160, 10.5], [1400, -3], [1640, 11.5], [1880, 0.5], [2100, 9], [2360, -1.5]] };
+    })()
+  };
+  var TRACK_IDS = ["forest", "ice", "mountain"];
+  function trackId() {
+    var id = ssGet("sever.online.track", "") || lsGet("sever.track", "forest");
+    return TRACK_IDS.indexOf(id) >= 0 ? id : "forest";
+  }
+  function setTrack(id) { if (TRACK_IDS.indexOf(id) >= 0) lsSet("sever.track", id); }
+  function track() {
+    var id = trackId();
+    return id === "forest" ? null : TRACKS[id];
+  }
+  function trackKey() { var id = trackId(); return id === "forest" ? "" : "." + id; }
+
+  // ───────────── погода ─────────────
+  var WEATHERS = {
+    winter: { sky: 1, skyTint: [1, 1, 1], fogLimit: 109, air: [0, 0, 0, 0], snow: 1, tint: [1, 1, 1], sat: 1 },
+    dusk: { sky: 0.62, skyTint: [1.08, 0.74, 0.56], fogLimit: 96, air: [0.0032, 0.0014, 0.0006, 1.3], snow: 0.8, tint: [1.07, 0.95, 0.84], sat: 1.05 },
+    fog: { sky: 0.84, skyTint: [0.92, 0.95, 1.0], fogLimit: 42, air: [0.013, 0.014, 0.016, 1.8], snow: 0.55, tint: [0.96, 0.97, 1.0], sat: 0.8 },
+    blizzard: { sky: 0.68, skyTint: [0.9, 0.94, 1.02], fogLimit: 30, air: [0.018, 0.02, 0.024, 2.4], snow: 2.4, tint: [0.95, 0.97, 1.03], sat: 0.74 }
+  };
+  var WEATHER_IDS = ["winter", "dusk", "fog", "blizzard"];
+  var RES_IDS = ["uhd", "native", "hd", "compact"];
+  function weatherId() {
+    var id = ssGet("sever.online.weather", "") || lsGet("sever.weather", "winter");
+    return WEATHER_IDS.indexOf(id) >= 0 ? id : "winter";
+  }
+  function setWeather(id) { if (WEATHER_IDS.indexOf(id) >= 0) lsSet("sever.weather", id); }
+  function weather() { return WEATHERS[weatherId()] || WEATHERS.winter; }
+  function ghostOn() { return lsGet("sever.ghost.on", "1") !== "0"; }
+  function setGhost(on) { lsSet("sever.ghost.on", on ? "1" : "0"); }
+  function telemetryHud() { return lsGet("sever.telemetry.hud", "0") === "1"; }
+  function setTelemetryHud(on) { lsSet("sever.telemetry.hud", on ? "1" : "0"); }
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name; a.style.display = "none";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, +sec || 0);
+    var m = Math.floor(sec / 60), s = sec - m * 60;
+    return m + ":" + (s < 10 ? "0" : "") + s.toFixed(2);
+  }
+
+  // ───────────── интерфейс ─────────────
+  var api = null;
+  var el = {};
+  var CSS = [
+    "#sevBar{display:none}",
+    ".north #sevBar{position:absolute;left:50%;bottom:calc(17vh + 108px);transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);gap:8px;pointer-events:auto}",
+    ".north.driverPage #sevBar,.north.drive #sevBar{display:none}",
+    "#sevBar label{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 13px;margin:0;border:1px solid #ffffff2e;border-radius:999px;background:#070c13b8;box-shadow:0 8px 26px #00000066;backdrop-filter:blur(8px);color:#9fb0c2;font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}",
+    "#sevBar select{height:28px;max-width:150px;margin:0;padding:0 22px 0 9px;border:0;border-radius:999px;background:#ffffff12;color:#eef3f8;font:600 12px/1 var(--ui);letter-spacing:.03em;cursor:pointer;outline:none}",
+    "#sevBar select:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:1px}",
+    "@media (max-width:680px){.north #sevBar{bottom:calc(19vh + 98px)}#sevBar label{height:32px;padding-left:10px}#sevBar select{height:24px;max-width:110px;font-size:11px}}",
+    "@media (max-height:560px){.north #sevBar{bottom:calc(13vh + 90px)}}",
+    ".handheld .north #sevBar{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px) + 98px)}",
+    "#sevOptions{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}",
+    "#sevOptions button,#sevOptions label{display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;margin:0;font:600 13px/1 var(--ui);border-radius:9px;cursor:pointer}",
+    "#sevOptions label{gap:7px;border:1px solid #ffffff2a;background:#ffffff0c;color:#cfd3da}",
+    "#sevOptions select{height:24px;margin:0;padding:0 4px;border:0;border-radius:7px;background:#ffffff14;color:#eef3f8;font:600 12px/1 var(--ui);cursor:pointer}",
+    "#sevOptions button[aria-pressed=true]{background:#ffffff1f;color:#fff}",
+    "#sevOptions button[disabled]{opacity:.42;cursor:default}",
+    "#sevGhostDelta{position:absolute;top:clamp(16px,3.4vh,42px);right:var(--gutter);font:700 clamp(22px,2.3vw,34px)/1 var(--ui);letter-spacing:.02em;color:#9fe3ff;text-shadow:0 2px 12px #000c;display:none}",
+    "#sevGhostDelta.isOn{display:block}",
+    "#sevGhostDelta.isAhead{color:#7dffb0}",
+    "#sevGhostDelta.isBehind{color:#ff8d7d}",
+    "#sevTelemetry{position:fixed;left:14px;bottom:14px;z-index:64;min-width:196px;padding:10px 12px;border-radius:12px;background:#05080dcc;border:1px solid #ffffff26;color:#dfe7f0;font:600 12px/1.5 ui-monospace,Consolas,monospace;pointer-events:none;display:none}",
+    "#sevTelemetry.isOn{display:block}",
+    "#sevTelemetry .sevTelHead{font-size:10px;letter-spacing:.18em;color:#8fa3b8;margin-bottom:4px}",
+    "#sevTelemetry .sevTelRow{display:flex;justify-content:space-between;gap:14px}",
+    "#sevTelemetry .sevTelRow b{color:#fff}",
+    "#sevTelemetry .sevTelBar{height:4px;border-radius:4px;background:#ffffff1a;margin:1px 0 5px;overflow:hidden}",
+    "#sevTelemetry .sevTelBar i{display:block;height:100%;background:#7dffb0}",
+    "#sevTelemetry .sevTelBar.isBrake i{background:#ff7d6d}",
+    "#sevTelemetry .sevTelBar.isSteer i{background:#9fd4ff}",
+    "#sevReplayBar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:72;display:none;align-items:center;gap:12px;padding:8px 12px 8px 16px;border-radius:999px;background:#070c13e8;border:1px solid #ffffff32;box-shadow:0 10px 34px #000a;color:#e3e9f0;font:700 13px/1 var(--ui);white-space:nowrap}",
+    "#sevReplayBar.isOn{display:flex}",
+    "#sevReplayBar .sevRepTag{letter-spacing:.18em;text-transform:uppercase;font-size:10.5px;color:#ff8d7d}",
+    "#sevReplayBar .sevRepTrack{width:150px;height:5px;border-radius:5px;background:#ffffff1f;overflow:hidden}",
+    "#sevReplayBar .sevRepTrack i{display:block;height:100%;width:0;background:#e3e9f0}",
+    "#sevReplayBar button{height:26px;padding:0 10px;margin:0;border:1px solid #ffffff2e;border-radius:999px;background:#ffffff10;color:#e3e9f0;font:700 12px/1 var(--ui);cursor:pointer}",
+    "#sevReplayBar button:hover{background:#ffffff24}",
+    "#sevFinishReplay{margin-left:10px}",
+    "#sevMsg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:76;padding:8px 16px;border-radius:999px;background:#070c13e8;border:1px solid #ffffff30;color:#e3e9f0;font:600 13px/1 var(--ui);display:none;pointer-events:none}",
+    "#sevMsg.isOn{display:block}"
+  ].join("\n");
+
+  function h(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function options(select, ids, prefix) {
+    select.textContent = "";
+    for (var i = 0; i < ids.length; i++) {
+      var o = document.createElement("option");
+      o.value = ids[i]; o.textContent = t(prefix + ids[i]);
+      select.appendChild(o);
+    }
+  }
+  function buildHome() {
+    var intro = document.getElementById("intro");
+    if (!intro) return;
+    if (el.bar && el.bar.isConnected) return;
+    var bar = h("div", { id: "sevBar" });
+    var tl = h("label", {}); tl.appendChild(h("span", { text: t("track") }));
+    var ts = h("select", { id: "sevTrack", "aria-label": t("track"), title: t("track") });
+    options(ts, TRACK_IDS, "track_");
+    ts.value = trackId();
+    ts.addEventListener("change", function () { if (api && api.setTrack) api.setTrack(ts.value); });
+    tl.appendChild(ts);
+    var wl = h("label", {}); wl.appendChild(h("span", { text: t("weather") }));
+    var ws = h("select", { id: "sevWeather", "aria-label": t("weather"), title: t("weather") });
+    options(ws, WEATHER_IDS, "weather_");
+    ws.value = weatherId();
+    ws.addEventListener("change", function () { if (api && api.setWeather) api.setWeather(ws.value); syncWeather(); });
+    wl.appendChild(ws);
+    var rl = h("label", {}); rl.appendChild(h("span", { text: t("graphics") }));
+    var rs = h("select", { id: "sevResHome", "aria-label": t("graphics"), title: t("graphics") });
+    options(rs, RES_IDS, "res_");
+    var nativeRes = document.getElementById("resolution");
+    rs.value = nativeRes && RES_IDS.indexOf(nativeRes.value) >= 0 ? nativeRes.value : "native";
+    rs.addEventListener("change", function () {
+      var r = document.getElementById("resolution");
+      if (r) { r.value = rs.value; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+    rl.appendChild(rs);
+    bar.appendChild(tl); bar.appendChild(wl); bar.appendChild(rl);
+    intro.appendChild(bar);
+    el.bar = bar; el.track = ts; el.weather = ws; el.resHome = rs;
+  }
+  function syncWeather() {
+    if (el.weather) el.weather.value = weatherId();
+    if (el.pauseWeather) el.pauseWeather.value = weatherId();
+  }
+  function buildPause() {
+    if (el.options && el.options.isConnected) return;
+    var tools = document.getElementById("movieTools");
+    if (!tools || !tools.parentNode) return;
+    var old = document.getElementById("sevOptions");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = h("div", { id: "sevOptions" });
+    var ghost = h("button", { type: "button", id: "sevGhostBtn" });
+    ghost.addEventListener("click", function () { if (api && api.setGhost) { api.setGhost(!(api.ghostEnabled && api.ghostEnabled())); refreshButtons(); if (api.refresh) api.refresh(); } });
+    var rep = h("button", { type: "button", id: "sevReplayBtn", text: t("replay") });
+    rep.addEventListener("click", function () { if (api && api.playReplay) api.playReplay(); });
+    var thud = h("button", { type: "button", id: "sevTelHudBtn", text: t("telemetryHud") });
+    thud.addEventListener("click", function () { if (api && api.setTelemetryHud) { api.setTelemetryHud(!telemetryHud()); refreshButtons(); } });
+    var tcsv = h("button", { type: "button", id: "sevCsvBtn", text: t("telemetryCsv") });
+    tcsv.addEventListener("click", function () { if (api && api.telemetryCsv) api.telemetryCsv(); });
+    var wl = h("label", {}); wl.appendChild(h("span", { text: t("weather") }));
+    var ws = h("select", { id: "sevPauseWeather", "aria-label": t("weather") });
+    options(ws, WEATHER_IDS, "weather_");
+    ws.value = weatherId();
+    ws.addEventListener("change", function () { if (api && api.setWeather) api.setWeather(ws.value); refreshButtons(); });
+    wl.appendChild(ws);
+    box.appendChild(ghost); box.appendChild(rep); box.appendChild(thud); box.appendChild(tcsv); box.appendChild(wl);
+    tools.parentNode.insertBefore(box, tools);
+    el.options = box; el.ghost = ghost; el.replay = rep; el.telHud = thud; el.csv = tcsv; el.pauseWeather = ws;
+  }
+  function buildMisc() {
+    if (!(el.ghostDelta && el.ghostDelta.isConnected)) {
+      var oldG = document.getElementById("sevGhostDelta");
+      if (oldG && oldG.parentNode) oldG.parentNode.removeChild(oldG);
+      var hud = document.getElementById("hud");
+      el.ghostDelta = null;
+      if (hud) { el.ghostDelta = h("div", { id: "sevGhostDelta", "aria-hidden": "true" }); hud.appendChild(el.ghostDelta); }
+    }
+    if (!(el.tel && el.tel.isConnected)) {
+      var oldT = document.getElementById("sevTelemetry");
+      if (oldT && oldT.parentNode) oldT.parentNode.removeChild(oldT);
+      el.tel = null;
+      el.telHud = null;
+      var tel = h("div", { id: "sevTelemetry", "aria-hidden": "true" });
+      el.tel = tel;
+      document.body.appendChild(tel);
+    }
+    if (!el.repBar) {
+      var bar = h("div", { id: "sevReplayBar", role: "status" });
+      bar.appendChild(h("span", { class: "sevRepTag", text: t("replay") }));
+      el.repTime = h("span", { id: "sevRepTime", text: "0:00.00" });
+      var tr = h("span", { class: "sevRepTrack" });
+      el.repFill = h("i", {});
+      tr.appendChild(el.repFill);
+      el.repSpeed = h("button", { type: "button", id: "sevRepSpeed", text: "1×" });
+      el.repSpeed.addEventListener("click", function () {
+        if (!api) return;
+        var next = el.repSpeed.dataset.speed === "1" ? 2 : el.repSpeed.dataset.speed === "2" ? 0.5 : 1;
+        el.repSpeed.dataset.speed = String(next);
+        el.repSpeed.textContent = String(next).replace(".", ",") + "×";
+        if (api.replaySpeed) api.replaySpeed(next);
+      });
+      el.repSpeed.dataset.speed = "1";
+      el.repStop = h("button", { type: "button", id: "sevRepStop", text: t("replayStop") });
+      el.repStop.addEventListener("click", function () { if (api && api.stopReplay) api.stopReplay(); });
+      bar.appendChild(el.repTime); bar.appendChild(tr); bar.appendChild(el.repSpeed); bar.appendChild(el.repStop);
+      document.body.appendChild(bar);
+      el.repBar = bar;
+    }
+    if (!el.msg) {
+      el.msg = h("div", { id: "sevMsg", role: "status" });
+      document.body.appendChild(el.msg);
+    }
+    if (!el.finishReplay) {
+      var again = document.getElementById("again");
+      var fin = document.getElementById("finish");
+      if (again && fin && again.parentNode) {
+        var b = h("button", { type: "button", id: "sevFinishReplay", text: t("replay") });
+        b.addEventListener("click", function () { if (api && api.playReplay) api.playReplay(); });
+        again.parentNode.insertBefore(b, again.nextSibling);
+        el.finishReplay = b;
+      }
+    }
+  }
+  function refreshButtons() {
+    if (el.ghost) {
+      var on = !!(api && api.ghostEnabled && api.ghostEnabled());
+      var avail = !!(api && api.ghostAvailable && api.ghostAvailable());
+      el.ghost.textContent = avail ? (t("ghost") + ": " + t(on ? "on" : "off")) : t("ghost");
+      el.ghost.setAttribute("aria-pressed", String(on));
+      el.ghost.disabled = !avail;
+    }
+    if (el.replay) el.replay.disabled = !(api && api.replayAvailable && api.replayAvailable());
+    if (el.finishReplay) el.finishReplay.hidden = !(api && api.replayAvailable && api.replayAvailable());
+    if (el.telHud) {
+      el.telHud.textContent = t("telemetryHud") + ": " + t(telemetryHud() ? "on" : "off");
+      el.telHud.setAttribute("aria-pressed", String(telemetryHud()));
+    }
+    if (el.tel) el.tel.classList.toggle("isOn", telemetryHud());
+    syncWeather();
+  }
+  function paintTelemetry(d) {
+    if (!el.tel) return;
+    var on = telemetryHud();
+    el.tel.classList.toggle("isOn", on && !!d);
+    if (!on || !d) return;
+    var pct = function (v) { return Math.max(0, Math.min(100, Math.round((+v || 0) * 100))) + "%"; };
+    var steer = Math.max(-1, Math.min(1, +d.steer || 0));
+    el.tel.innerHTML =
+      '<div class="sevTelHead">' + t("telemetry").toUpperCase() + "</div>" +
+      '<div class="sevTelRow"><span>SPEED</span><b>' + Math.round(d.kmh || 0) + " km/h</b></div>" +
+      '<div class="sevTelRow"><span>RPM</span><b>' + Math.round(d.rpm || 0) + " · " + (d.gear == null ? "–" : String(d.gear)) + "</b></div>" +
+      '<div class="sevTelRow"><span>THR</span><b>' + pct(d.throttle) + "</b></div><div class=\"sevTelBar\"><i style=\"width:" + pct(d.throttle) + "\"></i></div>" +
+      '<div class="sevTelRow"><span>BRK</span><b>' + pct(d.brake) + "</b></div><div class=\"sevTelBar isBrake\"><i style=\"width:" + pct(d.brake) + "\"></i></div>" +
+      '<div class="sevTelRow"><span>STEER</span><b>' + (steer >= 0 ? "+" : "") + Math.round(steer * 100) + "%</b></div><div class=\"sevTelBar isSteer\"><i style=\"width:" + Math.round(Math.abs(steer) * 100) + "%\"></i></div>";
+  }
+  var msgTimer = 0;
+  function message(text, ms) {
+    if (!el.msg) return;
+    el.msg.textContent = text || "";
+    el.msg.classList.toggle("isOn", !!text);
+    clearTimeout(msgTimer);
+    if (text) msgTimer = setTimeout(function () { el.msg.classList.remove("isOn"); }, ms || 2400);
+  }
+  function setGhostDelta(text, cls) {
+    var n = el.ghostDelta;
+    if (!n) return;
+    if (!text) { n.classList.remove("isOn"); return; }
+    n.textContent = text;
+    n.classList.add("isOn");
+    n.classList.toggle("isAhead", cls === "ahead");
+    n.classList.toggle("isBehind", cls === "behind");
+  }
+  function showReplayBar(on) {
+    if (!el.repBar) return;
+    el.repBar.classList.toggle("isOn", !!on);
+    if (on) { el.repSpeed.dataset.speed = "1"; el.repSpeed.textContent = "1×"; if (api && api.replaySpeed) api.replaySpeed(1); }
+  }
+  function updateReplayBar(d) {
+    if (!el.repBar || !d) return;
+    el.repTime.textContent = fmtTime(d.time);
+    el.repFill.style.width = Math.max(0, Math.min(100, Math.round((d.progress || 0) * 100))) + "%";
+    if (el.repSpeed.dataset.speed) el.repSpeed.textContent = String(d.speed || 1).replace(".", ",") + "×";
+  }
+
+  function init(a) {
+    api = a || {};
+    for (var k in el) { var n = el[k]; if (n && n.nodeType && !n.isConnected) el[k] = null; }
+    var st = document.getElementById("severExtrasCss");
+    if (!st) { st = document.createElement("style"); st.id = "severExtrasCss"; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
+    buildHome();
+    buildPause();
+    buildMisc();
+    refreshButtons();
+  }
+  function refresh() { buildHome(); buildPause(); buildMisc(); refreshButtons(); }
+
+  // клавиши повтора перехватываются в фазе захвата, чтобы игра их не обработала
+  window.addEventListener("keydown", function (e) {
+    if (!api || !api.replayActive || !api.replayActive()) return;
+    if (e.code === "Escape" || e.code === "KeyJ" || e.code === "KeyR") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (api.stopReplay) api.stopReplay();
+    } else if (e.code === "Space") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (api.toggleReplayPause) api.toggleReplayPause();
+    } else if (e.code === "BracketLeft" || e.code === "BracketRight") {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var btn = document.getElementById("sevRepSpeed");
+      if (btn) btn.click();
+    }
+  }, true);
+
+  window.SeverExtras = {
+    version: "1.0",
+    lang: lang, t: t, fmtTime: fmtTime, download: download,
+    TRACKS: TRACKS, TRACK_IDS: TRACK_IDS, WEATHERS: WEATHERS, WEATHER_IDS: WEATHER_IDS,
+    trackId: trackId, setTrack: setTrack, track: track, trackKey: trackKey,
+    weatherId: weatherId, setWeather: setWeather, weather: weather,
+    ghostOn: ghostOn, setGhost: setGhost, telemetryHud: telemetryHud, setTelemetryHud: setTelemetryHud,
+    init: init, refresh: refresh, refreshButtons: refreshButtons,
+    paintTelemetry: paintTelemetry, setGhostDelta: setGhostDelta, message: message,
+    showReplayBar: showReplayBar, updateReplayBar: updateReplayBar, syncWeather: syncWeather
+  };
+})();
+</script>
 <script id="severModsLoader">
 /* Sever Mods loader v1.0 — external mods for Minus 34.
    Mods are third-party code: only connect files you trust.
@@ -3177,7 +3617,7 @@ THE SOFTWARE.
   }
 
   function makeScope(rec) {
-    return { rec: rec, id: rec.id, dead: false, failed: false, err: "", fx: { decl: [], blade: [], windshield: [], side: [] }, uniforms: [], frames: [], modeCbs: [], keys: Object.create(null), wipers: null };
+    return { rec: rec, id: rec.id, dead: false, failed: false, err: "", fx: { decl: [], blade: [], windshield: [], side: [] }, uniforms: [], frames: [], modeCbs: [], eventCbs: Object.create(null), keys: Object.create(null), wipers: null };
   }
   function fail(scope, err, where) {
     if (scope.failed) return;
@@ -3216,6 +3656,11 @@ THE SOFTWARE.
       },
       onMode: function (fn) {
         if (typeof fn === "function") scope.modeCbs.push(fn);
+      },
+      on: function (name, fn) {
+        if (typeof name !== "string" || !name || typeof fn !== "function") throw new Error("on: name and handler expected");
+        if (!scope.eventCbs[name]) scope.eventCbs[name] = [];
+        scope.eventCbs[name].push(fn);
       },
       key: function (code, fn) {
         if (typeof code !== "string" || !code || typeof fn !== "function") throw new Error("key: code and handler expected");
@@ -3351,6 +3796,18 @@ THE SOFTWARE.
     }
   }
 
+  function event(name, data) {
+    for (var i = 0; i < scopes.length; i++) {
+      var s = scopes[i];
+      if (s.dead) continue;
+      var cbs = s.eventCbs[name];
+      if (!cbs) continue;
+      for (var j = 0; j < cbs.length; j++) {
+        try { cbs[j](data); } catch (err) { fail(s, err, "event:" + name); if (s.dead) break; }
+      }
+    }
+  }
+
   function list() {
     var store = readStore();
     var bootMap = {};
@@ -3419,6 +3876,15 @@ THE SOFTWARE.
   }
   function remove(id) {
     return writeStore(readStore().filter(function (r) { return r.id !== id; }));
+  }
+  function move(id, dir) {
+    var store = readStore(), i = -1;
+    for (var k = 0; k < store.length; k++) if (store[k].id === id) { i = k; break; }
+    if (i < 0) return false;
+    var j = i + (dir < 0 ? -1 : 1);
+    if (j < 0 || j >= store.length) return false;
+    var tmp = store[i]; store[i] = store[j]; store[j] = tmp;
+    return writeStore(store);
   }
 
   function fetchText(url) {
@@ -3503,10 +3969,13 @@ THE SOFTWARE.
     key: key,
     wipers: wipers,
     modeChanged: modeChanged,
+    event: event,
+    platform: null,
     list: list,
     install: install,
     setEnabled: setEnabled,
     remove: remove,
+    move: move,
     extractManifest: extractManifest,
     normalizeManifest: normalizeManifest,
     autoLoad: autoLoad
@@ -4066,6 +4535,19 @@ THE SOFTWARE.
     const m = Math.floor(t / 60), sec = t - m * 60;
     return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(2);
   };
+  const TRACK_IDS = ['forest', 'ice', 'mountain'];
+  const WEATHER_IDS = ['winter', 'dusk', 'fog', 'blizzard'];
+  function EX(key) {
+    try { const X = window.SeverExtras; if (X && typeof X.t === 'function') return X.t(key); } catch {}
+    return String(key || '');
+  }
+  function fillSelect(sel, ids, prefix) {
+    if (!sel) return;
+    if (!sel.options.length) for (const id of ids) { const o = document.createElement('option'); o.value = id; o.textContent = EX(prefix + id); sel.appendChild(o); }
+    else for (const o of sel.options) o.textContent = EX(prefix + o.value);
+  }
+  function currentTrack() { const s = $('olTrack'); return s && TRACK_IDS.includes(s.value) ? s.value : 'forest'; }
+  function currentWeather() { const s = $('olWeather'); return s && WEATHER_IDS.includes(s.value) ? s.value : 'winter'; }
 
   const SESSION_KEY = 'sever.online.session';
   const NAME_KEY = 'sever.online.name';
@@ -4181,6 +4663,7 @@ THE SOFTWARE.
         if (m.id && m.finish) { finishes[m.id] = m.finish; const p = room && room.players && room.players.find((x) => x.id === m.id); if (p) p.finish = m.finish; }
         break;
       case 'chat': onChat(m); break;
+      case 'record': onRecord(m); break;
       case 'left': break;
     }
   }
@@ -4195,6 +4678,12 @@ THE SOFTWARE.
       connecting = false;
       updateButtons();
     }
+  }
+  function onRecord(m) {
+    if (!m || !m.entry) return;
+    const e = m.entry;
+    const val = m.kind === 'sprint' ? fmtTime(e.time) : Math.max(0, Math.floor(e.dist)) + ' m';
+    toast(EX('newRecord') + ' · ' + EX('track_' + (m.track || 'forest')) + ' · ' + String(e.name || '') + ' — ' + val, 4500);
   }
   function handleRoom(m) {
     const prevPhase = room && room.phase;
@@ -4231,9 +4720,13 @@ THE SOFTWARE.
       code: code || (session && session.code) || (room && room.code),
       raceId: race.raceId, endless: !!race.endless, seed: race.seed, startAt: race.startAt, name: prof.name
     };
+    const track = TRACK_IDS.includes(race.track) ? race.track : 'forest';
+    const weather = WEATHER_IDS.includes(race.weather) ? race.weather : 'winter';
+    next.track = track; next.weather = weather;
     saveSession(next);
     session = next;
     try { localStorage.setItem(SERVER_KEY, next.server); } catch {}
+    try { sessionStorage.setItem('sever.online.track', track); sessionStorage.setItem('sever.online.weather', weather); } catch {}
     setTimeout(() => hardNavigate(location.pathname + location.search + raceHash(next)), 60);
   }
   function onStates(m) {
@@ -4313,6 +4806,9 @@ THE SOFTWARE.
     const scope = rootEl || document;
     for (const n of scope.querySelectorAll('[data-ol]')) n.textContent = T(n.dataset.ol);
     for (const n of scope.querySelectorAll('[data-olp]')) n.placeholder = T(n.dataset.olp);
+    for (const n of scope.querySelectorAll('[data-ex]')) n.textContent = EX(n.dataset.ex);
+    fillSelect($('olTrack'), TRACK_IDS, 'track_');
+    fillSelect($('olWeather'), WEATHER_IDS, 'weather_');
   }
   function setLobbyMsg(text, err) {
     for (const id of ['olMsg', 'olLobbyMsg']) {
@@ -4336,6 +4832,7 @@ THE SOFTWARE.
     document.body.classList.add('onlineOpen');
     $('olConnect').hidden = which !== 'connect';
     $('olLobby').hidden = which !== 'lobby';
+    const recEl = $('olRecords'); if (recEl) recEl.hidden = which !== 'records';
     const ar = lang() === 'ar';
     el.dir = ar ? 'rtl' : 'ltr';
   }
@@ -4370,6 +4867,7 @@ THE SOFTWARE.
         list.appendChild(row);
       }
     }
+    const picks = $('olPicks'); if (picks) picks.hidden = !isHost;
     const start = $('olStart'), again = $('olAgain2'), wait = $('olWaitHost'), endlessRow = $('olEndlessRow');
     if (start) start.hidden = !isHost;
     if (again) again.hidden = !isHost;
@@ -4388,6 +4886,49 @@ THE SOFTWARE.
       log.appendChild(line);
     }
     log.scrollTop = log.scrollHeight;
+  }
+  async function fetchRecords() {
+    showView('records');
+    const title = $('olRecTitle'); if (title) title.textContent = EX('records');
+    const body = $('olRecBody');
+    if (body) { body.textContent = ''; const p = document.createElement('p'); p.className = 'olRecEmpty'; p.textContent = EX('recordsLoad'); body.appendChild(p); }
+    const raw = (($('olServer') && $('olServer').value) || wsUrlUsed || defaultServer());
+    const wsU = normalizeServer(raw);
+    if (!wsU) return renderRecords(null);
+    let http;
+    try { const u = new URL(wsU); u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:'; u.pathname = '/records'; u.search = ''; u.hash = ''; http = u.toString(); } catch { return renderRecords(null); }
+    try {
+      const r = await fetch(http, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      renderRecords(j && j.records ? j.records : null);
+    } catch { renderRecords(null); }
+  }
+  function renderRecords(rec) {
+    const body = $('olRecBody');
+    if (!body) return;
+    body.textContent = '';
+    if (!rec) { const p = document.createElement('p'); p.className = 'olRecEmpty'; p.textContent = EX('recordsFail'); body.appendChild(p); return; }
+    const mkRow = (i, e, val) => {
+      const row = document.createElement('div'); row.className = 'olRecRow';
+      const rk = document.createElement('span'); rk.className = 'olRank'; rk.textContent = String(i + 1);
+      const nm = document.createElement('span'); nm.className = 'olRecName'; nm.textContent = String(e.name || '');
+      const car = document.createElement('span'); car.className = 'olRecCar'; car.textContent = MODE_NAMES[e.car] || e.car || '';
+      const w = document.createElement('span'); w.className = 'olRecCar'; w.textContent = EX('weather_' + (e.weather || 'winter'));
+      const v = document.createElement('span'); v.className = 'olRecVal'; v.dir = 'ltr'; v.textContent = val;
+      row.appendChild(rk); row.appendChild(nm); row.appendChild(car); row.appendChild(w); row.appendChild(v);
+      return row;
+    };
+    const mkBlock = (title, list, fmt) => {
+      const blk = document.createElement('div'); blk.className = 'olRecBlock';
+      const hd = document.createElement('div'); hd.className = 'olRecTitle'; hd.textContent = title; blk.appendChild(hd);
+      if (!list.length) { const p = document.createElement('div'); p.className = 'olRecEmpty'; p.textContent = EX('recordsEmpty'); blk.appendChild(p); }
+      else list.forEach((e, i) => blk.appendChild(mkRow(i, e, fmt(e))));
+      body.appendChild(blk);
+    };
+    const sprint = rec.sprint || {};
+    for (const tr of TRACK_IDS) mkBlock(EX('recordsSprint') + ' · ' + EX('track_' + tr), Array.isArray(sprint[tr]) ? sprint[tr] : [], (e) => fmtTime(e.time));
+    mkBlock(EX('recordsRally'), Array.isArray(rec.rally) ? rec.rally : [], (e) => Math.max(0, Math.floor(e.dist)) + ' m');
   }
   function showLobby() {
     showView('lobby');
@@ -4442,12 +4983,14 @@ THE SOFTWARE.
     const hud = $('olHud'); if (hud) hud.hidden = true;
     const cnt = $('olCount'); if (cnt) cnt.hidden = true;
     if (session) { saveSession(null); session = null; }
+    try { sessionStorage.removeItem('sever.online.track'); sessionStorage.removeItem('sever.online.weather'); } catch {}
     try { const d = window.SeverDrive; if (d && d.setPeers) d.setPeers([]); } catch {}
     if (hadSession && reloadToMenu) exitToMenu();
   }
   function exitToMenu() {
     saveSession(null);
     session = null;
+    try { sessionStorage.removeItem('sever.online.track'); sessionStorage.removeItem('sever.online.weather'); } catch {}
     try { hardNavigate(location.pathname + location.search); } catch { location.hash = ''; }
   }
   function openPanel() {
@@ -4538,7 +5081,7 @@ THE SOFTWARE.
     hudAt = now;
     const isHost = !!(room && room.host === myId);
     const codeEl = $('olHudCode');
-    if (codeEl) codeEl.textContent = session.code + ' · ' + T(session.endless ? 'Ралли' : 'Спринт') + (session.endless ? ' · ' + session.seed : '');
+    if (codeEl) codeEl.textContent = session.code + ' · ' + T(session.endless ? 'Ралли' : 'Спринт') + (session.endless ? ' · ' + session.seed : '') + ' · ' + EX('track_' + (session.track || 'forest')) + ' · ' + EX('weather_' + (session.weather || 'winter'));
     const listEl = $('olHudList');
     if (listEl) {
       const rows = [];
@@ -4602,13 +5145,23 @@ THE SOFTWARE.
     $('olStart')?.addEventListener('click', () => {
       if (!room || room.host !== myId) return;
       const endless = $('olEndless') ? $('olEndless').checked : true;
-      send({ t: 'start', endless });
+      send({ t: 'start', endless, track: currentTrack(), weather: currentWeather() });
     });
     $('olAgain2')?.addEventListener('click', () => {
       if (!room || room.host !== myId) return;
-      send({ t: 'start', endless: room.race ? !!room.race.endless : true });
+      send({ t: 'start', endless: room.race ? !!room.race.endless : true, track: room.race && room.race.track ? room.race.track : currentTrack(), weather: room.race && room.race.weather ? room.race.weather : currentWeather() });
     });
     $('olLeave')?.addEventListener('click', () => leaveAndClose(false));
+    $('olRecordsBtn')?.addEventListener('click', fetchRecords);
+    $('olRecordsBack')?.addEventListener('click', showConnect);
+    fillSelect($('olTrack'), TRACK_IDS, 'track_');
+    fillSelect($('olWeather'), WEATHER_IDS, 'weather_');
+    try {
+      const lt = localStorage.getItem('sever.track'), lw = localStorage.getItem('sever.weather');
+      const ts = $('olTrack'), ws2 = $('olWeather');
+      if (ts && lt && TRACK_IDS.includes(lt)) ts.value = lt;
+      if (ws2 && lw && WEATHER_IDS.includes(lw)) ws2.value = lw;
+    } catch {}
     const chat = $('olChatInput');
     chat?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); const text = chat.value.trim(); if (text) { send({ t: 'chat', text }); chat.value = ''; } }
@@ -4616,7 +5169,7 @@ THE SOFTWARE.
     $('olHudLeave')?.addEventListener('click', () => leaveAndClose(true));
     $('olAgain')?.addEventListener('click', () => {
       if (!room || room.host !== myId) return;
-      send({ t: 'start', endless: session ? !!session.endless : true });
+      send({ t: 'start', endless: session ? !!session.endless : true, track: room.race && room.race.track ? room.race.track : currentTrack(), weather: room.race && room.race.weather ? room.race.weather : currentWeather() });
     });
     // пока открыт оверлей — клавиши игры не ловим
     window.addEventListener('keydown', (e) => {
@@ -55272,6 +55825,7 @@ vec3 winterLight(vec3 p,vec3 n){return winterIncident(p,n,1.,0.);}
 // Optical depth shared by the road, bulb and the scattered light.
 // The short final fade lies inside the geometry streaming range.
 uniform float fogLimit,airTime;
+uniform vec4 sevAirFog;
 uniform int fogSamples;
 uniform bool unshadowedMist;
 uniform vec4 cachedRay[6];
@@ -55368,7 +55922,7 @@ vec3 winterFog(vec3 c,vec3 p) {
  // lamp integral intact, including partial occlusion on nearby boughs.
  float through=transmittance(len);
  float low=1.-smoothstep(-.035,.225,r.y);
- vec3 air=vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215);
+ vec3 air=vec3(.00020,.00029,.00044)+clearing*low*vec3(.00155,.00185,.00215)+sevAirFog.rgb*sevAirFog.w*low;
  return c*through+haze+air*(1.-through);
 }`;
     let highBeamOn = false, fogOn = false, highBeamFlashUntil = 0;
@@ -55376,7 +55930,7 @@ vec3 winterFog(vec3 c,vec3 p) {
     const readLampColor = () => { try { const v = localStorage.getItem("sever.light"); return LAMP_TINTS[v] ? v : "warm"; } catch { return "warm"; } };
     const applyLampColor = (key) => { const c = LAMP_TINTS[key] || LAMP_TINTS.warm; lightUniforms.lampTint.value.set(c[0], c[1], c[2]); };
     const saveLampColor = (key) => { if (!LAMP_TINTS[key]) return; try { localStorage.setItem("sever.light", key); } catch {} applyLampColor(key); };
-    const lightUniforms = { beamMap: { value: reflectorMap() }, highBeam: { value: 0 }, fogBeam: { value: 0 }, lampTint: { value: V(1, 0.84, 0.706) }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 } };
+    const lightUniforms = { beamMap: { value: reflectorMap() }, highBeam: { value: 0 }, fogBeam: { value: 0 }, lampTint: { value: V(1, 0.84, 0.706) }, clearing: { value: 0 }, airTime: { value: 0 }, fogLimit: { value: 109 }, sevAirFog: { value: new T.Vector4(0, 0, 0, 0) }, car: { value: V() }, aim: { value: V() }, beamUp: { value: V(0, 1, 0) }, lamps: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, skyGlow: { value: 1 } };
     if (lastLantern) {
       lightUniforms.lanternArc = lanternArc;
       lightUniforms.wordCenter = { value: new T.Vector4(0, 0, 0, 0) };
@@ -55501,7 +56055,8 @@ vec3 winterFog(vec3 c,vec3 p) {
 varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*winterLight(P,normalize(N)),P),1.);}` });
     let allLamps = [];
     const routeLength = 2500;
-    const routeBends = [
+    const _sevTrack = window.SeverExtras ? window.SeverExtras.track() : null;
+    const routeBends = _sevTrack ? _sevTrack.bends : [
       [34, 108, 0.3],
       [120, 232, -0.31],
       [252, 322, 0.315],
@@ -55524,7 +56079,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       [2152, 2246, -0.39],
       [2272, 2360, 0]
     ];
-    const bendSpeeds = [80, 72, 58, 55, 77, 92, 95, 70, 58, 58, 80, 87, 68, 70, 55, 68, 76, 65, 56, 60, 78];
+    const bendSpeeds = _sevTrack ? _sevTrack.speeds :     [80, 72, 58, 55, 77, 92, 95, 70, 58, 58, 80, 87, 68, 70, 55, 68, 76, 65, 56, 60, 78];
     function roadSlope(s) {
       if (endless) return rally.x(s, true);
       let prev = 0;
@@ -55546,7 +56101,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       }
       return x;
     }
-    const highPoints = [
+    const highPoints = _sevTrack ? _sevTrack.highs : [
       [100, 0],
       [268, 8.2],
       [459, -2.1],
@@ -58846,7 +59401,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         frame: (st, exporting, peek) => { if (S) S.frame({ t: st.t, speed: st.speed, st, exporting, peek, u: host.u() }); },
         key: (e) => S ? S.key(e) : false,
         wipers: () => S ? S.wipers() : null,
-        modeChanged: (m) => { if (S) S.modeChanged(m); }
+        modeChanged: (m) => { if (S) S.modeChanged(m); },
+        event: (name, data) => { if (S && S.event) S.event(name, data); }
       };
     })();
     modWipers = modHost.wipers();
@@ -62192,7 +62748,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
             births[a] = st.x + c * offset + s * forward;
             births[a + 2] = -st.s + s * offset - c * forward;
             births[a + 1] = roadAt(-births[a + 2], births[a]) + 0.16 + 0.22 * z;
-            births[a + 3] = st.t;
+            births[a + 3] = window.__sevSnowTime ? window.__sevSnowTime(st.t) : st.t;
             launches[a] = c * across + s * along;
             launches[a + 2] = s * across - c * along;
             launches[a + 1] = (dust ? 5.15 : 4.05) + 4.22 * z + 1.85 * amount + verticalSpeed(births[a], -births[a + 2], launches[a], launches[a + 2]);
@@ -62202,7 +62758,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         }
       }
       function update(st) {
-        uni.time.value = st.t;
+        uni.time.value = window.__sevSnowTime ? window.__sevSnowTime(st.t) : st.t;
         uni.velocity.value = st.speed;
         const c = cos(st.body), s = sin(st.body);
         const vx = c * st.v + s * st.u, vz = s * st.v - c * st.u;
@@ -62841,12 +63397,13 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       const material = new T2.ShaderMaterial({
         depthTest: false,
         depthWrite: false,
-        uniforms: { capture: { value: target.texture }, fringe: u2.fringe, softEdge: u2.softEdge, tick: u2.tick, sensorCrop: u2.sensorCrop },
+        uniforms: { capture: { value: target.texture }, fringe: u2.fringe, softEdge: u2.softEdge, tick: u2.tick, sensorCrop: u2.sensorCrop, sevGrade: u2.sevGrade },
         vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
         fragmentShader: `
   uniform sampler2D capture;
   uniform vec2 sensorCrop;
   uniform float fringe,softEdge,tick;
+  uniform vec4 sevGrade;
   varying vec2 v;
   float noise(vec2 a){vec3 p=fract(a.xyx*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
   vec3 splitSample(vec2 uv,vec2 offset){
@@ -62876,6 +63433,8 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         }
       }
     }
+    rgb=clamp(rgb,0.,8.);
+    rgb=mix(vec3(dot(rgb,vec3(.2126,.7152,.0722))),rgb,sevGrade.w)*sevGrade.rgb;
     gl_FragColor=vec4(rgb,1.);
     #include <colorspace_fragment>
     gl_FragColor.rgb+=(noise(gl_FragCoord.xy+floor(tick*24.)*71.)-.5)*.028;
@@ -62909,7 +63468,9 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
         }
       }
       return (fx2, width, height, crop) => {
-        const direct = Math.max(u2.fringe.value, u2.softEdge.value) < 1e-3;
+        const g2 = u2.sevGrade ? u2.sevGrade.value : null;
+        const graded = !!g2 && (Math.abs(g2.x - 1) + Math.abs(g2.y - 1) + Math.abs(g2.z - 1) + Math.abs(g2.w - 1)) > 1e-3;
+        const direct = !graded && Math.max(u2.fringe.value, u2.softEdge.value) < 1e-3;
         u2.directFinish.value = direct ? 1 : 0;
         if (direct) {
           present(fx2, width, height, crop);
@@ -62941,6 +63502,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     const graphicsKey = "sever.graphics.mode";
     const handheld = document.documentElement.classList.contains("handheld");
     const displayModes = {
+      uhd: { label: "4K UHD", width: 3840 },
       native: { label: "Full HD", width: 1920 },
       hd: { label: "720p", width: 1280 },
       compact: { label: "684p", width: 1216 }
@@ -62976,7 +63538,8 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       const cssWidth = Math.max(1, window.innerWidth), cssHeight = Math.max(1, window.innerHeight);
       const scale = Math.min(100, Math.max(50, Number(percent) || 50)) / 100;
       const longest = Math.max(cssWidth, cssHeight);
-      const pixels = Math.max(1, Math.floor(Math.min(1920, longest * (window.devicePixelRatio || 1)) * scale));
+      const uhd = displayMode === "uhd";
+      const pixels = Math.max(1, Math.floor(Math.min(uhd ? 3840 : 1920, (uhd ? 3840 : longest * (window.devicePixelRatio || 1))) * scale));
       return {
         width: Math.max(1, Math.round(pixels * cssWidth / longest)),
         height: Math.max(1, Math.round(pixels * cssHeight / longest))
@@ -63000,6 +63563,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
     u.sensorCrop = { value: new T.Vector2(1, 1) };
     u.rallyFlash = { value: 0 };
     u.eyelids = { value: 0 };
+    u.sevGrade = { value: new T.Vector4(1, 1, 1, 1) };
     modHost.uniforms(u, T);
     let outputRect = null;
     function sizeDrive(width, height = width * 9 / 16) {
@@ -63205,6 +63769,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       world.background = skyBase.setRGB(0.035 + 0.104 * sky, 0.044 + 0.106 * sky, 0.061 + 0.109 * sky);
       updRoad.ensure?.(s);
       updForest(t, s);
+      try { window.__sevScene && window.__sevScene(lightUniforms, skyBase, s); } catch (e) {}
     }
     const visibleFrame = { x: 0, y: 0, top: 0 };
     function updateFrameBounds(stage) {
@@ -65772,6 +66337,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         enteringRace = false;
         atGrid = false;
         waitForTriggers = toGrid;
+        try { window.__sevReset && window.__sevReset(toGrid); } catch (e) {}
         audioDrive.reset();
         saveDistance(true);
         rankedRun = null;
@@ -65853,6 +66419,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           car.bestAngle > 0.1 ? tr("\u0423\u0433\u043E\u043B \u0434\u043E {0}\xB0", Math.round(car.bestAngle * 180 / PI)) : ""
         ].filter(Boolean).join("   \xB7   ");
       }, finish = function() {
+        if (window.__sevReplayActive) return;
         if (!practice && !endless) rankedRun?.finish(car.t);
         rankedRun = null;
         finishedWithRecord = !practice && (!best || car.t < best);
@@ -65861,11 +66428,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         paintFinish();
         setMode("done");
+        try { window.__sevFinish && window.__sevFinish(car.t, finishedWithRecord, practice, endless); } catch (e) {}
       }, introGo = function() {
         if (mode === "ready" && !garage?.open && !modsPanel?.open) {
           atGrid = true;
           enteringRace = true;
           setMode("run");
+          try { window.__sevStart && window.__sevStart(); } catch (e) {}
           if (atGrid) {
             refresh();
             if (showHUD) {
@@ -66857,6 +67426,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           movie.step(input);
         }
         driveTick(input);
+        try { window.__sevReplay && window.__sevReplay.record(input); } catch (e) {}
         const ag = achvStep(car, mode, stepSize);
         if (ag) try { flash(tr("Открыто в салоне: ") + tr(TRINKET_NAMES[ag])); window.achvToast?.(); } catch (err) {}
         if (!endless && mode === "run" && !practice) rankedRun?.checkpoint(car.distance, car.t, input);
@@ -66920,6 +67490,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         const elapsed = driveClamp((now - clockLast) * 1e-3, 0, 0.083);
         clockLast = now;
         const input = inputState();
+        if (window.__sevReplay && window.__sevReplay.tick(elapsed, now)) {
+          requestAnimationFrame(animate);
+          return;
+        }
         if (!drag && abs(userYaw) + abs(lookUp) > 1e-4 && mode !== "pause" && !tuning(mode) && mode !== "crash") {
           userYaw *= exp(-5.2 * elapsed);
           lookUp *= exp(-5.2 * elapsed);
@@ -67950,7 +68524,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const audioDrive = inCarAudio(() => ({ mode, car, garage: garageAudio }), flash);
       let enteringRace = false;
       const raceLabel = () => unitText(routeLength / 1e3, "\u043A\u043C");
-      const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted);
+      const recordKey = (distance = endless) => (distance ? "sever.rally.distance." : "sever" + routeLength + ".time.") + Number(distance && endless ? rallyAssisted ?? assisted : assisted) + (distance ? "" : (window.SeverExtras ? window.SeverExtras.trackKey() : ""));
       const stages = endless ? [] : [...bendNotes, [routeLength, routeLength, 0, 0, bendNotes.at(-1)[4]]];
       const tracker = [{}, {}, {}, {}], current = {}, older = {};
       const motionKeys = ["roadY", "roadPitch", "roadRoll", "poleAge", "polePower", "poleSide", "crashAge", "wakeAge", "crashSpeed", "crashSide", "x", "s", "body", "t", "ht", "headX", "headZ", "seatBack", "headLean", "strikeSide", "strikeUp", "strikeRoll", "strikePitch", "hitHeading", "rough", "distance", "speed", "bodyPitch", "bodyRoll", "roll", "look", "impact", "angle", "gripMotion", "hbReach", "hbLift", "leftGrip", "leftHold", "u", "v", "rpm", "sprayL", "sprayR", "beta", "yawRate", "ax", "az", "gas"];
@@ -69707,6 +70281,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             if (it.error) { const er = document.createElement("div"); er.className = "modErr"; er.textContent = tr("Ошибка") + ": " + it.error; main.appendChild(er); }
             row.appendChild(main);
             const act = document.createElement("div"); act.className = "modActions";
+            const up = document.createElement("button"); up.type = "button"; up.dataset.act = "up"; up.dataset.id = it.id; up.textContent = "↑"; up.title = tr("Выше"); up.disabled = items[0] === it; act.appendChild(up);
+            const dn = document.createElement("button"); dn.type = "button"; dn.dataset.act = "down"; dn.dataset.id = it.id; dn.textContent = "↓"; dn.title = tr("Ниже"); dn.disabled = items[items.length - 1] === it; act.appendChild(dn);
             const tg = document.createElement("button"); tg.type = "button"; tg.dataset.act = "toggle"; tg.dataset.id = it.id; tg.textContent = tr(it.enabled ? "Выключить" : "Включить"); act.appendChild(tg);
             const rm = document.createElement("button"); rm.type = "button"; rm.dataset.act = "remove"; rm.dataset.id = it.id; rm.textContent = tr("Удалить"); act.appendChild(rm);
             row.appendChild(act);
@@ -69725,6 +70301,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             if (!cur) return;
             S.setEnabled(id, !cur.enabled);
             reload();
+          } else if (b.dataset.act === "up" || b.dataset.act === "down") {
+            if (S.move) { S.move(id, b.dataset.act === "up" ? -1 : 1); reload(); }
           } else if (b.dataset.act === "remove") {
             S.remove(id);
             reload();
@@ -70284,6 +70862,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       if (!launch) driverDesk?.offer();
       if (!driverDesk?.open) offerQualityTip();
       (function () {
+        const X = window.SeverExtras || null;
         const peerTrack = new Map(), peerMeshes = new Map();
         let peerGroup = null;
         const PEER_LEN = { bmw: 4.29, evo: 4.45, subaru: 4.44, audi: 4.72, lancia: 3.93 };
@@ -70297,7 +70876,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           if (!peerGroup) { peerGroup = new T.Group(); peerGroup.name = "severPeers"; world.add(peerGroup); }
           return peerGroup;
         }
-        function buildPeer(p) {
+        function buildPeer(p, plain) {
           const g = new T.Group();
           const len = PEER_LEN[p.car] || 4.4, w = PEER_W[p.car] || 1.45;
           const paint = new T.MeshBasicMaterial({ color: p.color || "#8a8f98", fog: false });
@@ -70321,22 +70900,24 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           box(lamp, 0.34, 0.11, 0.05, -w * 0.31, 0.64, -len / 2 - 0.02);
           box(lamp, 0.34, 0.11, 0.05, w * 0.31, 0.64, -len / 2 - 0.02);
           const tails = [box(tail, 0.36, 0.1, 0.05, -w * 0.31, 0.66, len / 2 + 0.02), box(tail, 0.36, 0.1, 0.05, w * 0.31, 0.66, len / 2 + 0.02)];
-          try {
-            if (T.Sprite && T.SpriteMaterial && T.CanvasTexture) {
-              const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64;
-              const c2 = cv.getContext("2d");
-              c2.fillStyle = "rgba(4,8,14,0.55)";
-              c2.beginPath();
-              if (c2.roundRect) { c2.roundRect(10, 10, 236, 44, 12); c2.fill(); } else c2.fillRect(10, 10, 236, 44);
-              c2.font = "bold 30px Arial, sans-serif"; c2.textAlign = "center"; c2.textBaseline = "middle";
-              c2.fillStyle = "#eef3f8"; c2.fillText(String(p.name || "").slice(0, 14), 128, 33, 220);
-              const tex = new T.CanvasTexture(cv);
-              if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
-              const spr = new T.Sprite(new T.SpriteMaterial({ map: tex, fog: false, depthTest: false, transparent: true }));
-              spr.scale.set(2.6, 0.65, 1); spr.position.set(0, 2.0, 0); spr.renderOrder = 5;
-              g.add(spr); g.userData.tex = tex;
-            }
-          } catch (e) {}
+          if (!plain) {
+            try {
+              if (T.Sprite && T.SpriteMaterial && T.CanvasTexture) {
+                const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64;
+                const c2 = cv.getContext("2d");
+                c2.fillStyle = "rgba(4,8,14,0.55)";
+                c2.beginPath();
+                if (c2.roundRect) { c2.roundRect(10, 10, 236, 44, 12); c2.fill(); } else c2.fillRect(10, 10, 236, 44);
+                c2.font = "bold 30px Arial, sans-serif"; c2.textAlign = "center"; c2.textBaseline = "middle";
+                c2.fillStyle = "#eef3f8"; c2.fillText(String(p.name || "").slice(0, 14), 128, 33, 220);
+                const tex = new T.CanvasTexture(cv);
+                if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+                const spr = new T.Sprite(new T.SpriteMaterial({ map: tex, fog: false, depthTest: false, transparent: true }));
+                spr.scale.set(2.6, 0.65, 1); spr.position.set(0, 2.0, 0); spr.renderOrder = 5;
+                g.add(spr); g.userData.tex = tex;
+              }
+            } catch (e) {}
+          }
           g.userData.tails = tails; g.userData.tailMat = tail; g.userData.brakeMat = brake;
           return g;
         }
@@ -70392,13 +70973,339 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             for (const tl of m.userData.tails) tl.material = braking ? m.userData.brakeMat : m.userData.tailMat;
           }
         }
+
+        // ───────────── погода: сцена и снег ─────────────
+        const sevW = () => (X && X.weather()) || { sky: 1, skyTint: [1, 1, 1], fogLimit: 109, air: [0, 0, 0, 0], snow: 1, tint: [1, 1, 1], sat: 1 };
+        window.__sevScene = (lu, skyBase, s) => {
+          const w = sevW();
+          const base = 0.45 + 0.21 * Math.cos(0.031 * s - 0.46) + 0.12 * Math.sin(0.069 * s);
+          const k = base * w.sky;
+          lu.skyGlow.value = k;
+          lu.fogLimit.value = w.fogLimit;
+          if (lu.sevAirFog) lu.sevAirFog.value.set(w.air[0], w.air[1], w.air[2], w.air[3]);
+          skyBase.setRGB((0.035 + 0.104 * k) * w.skyTint[0], (0.044 + 0.106 * k) * w.skyTint[1], (0.061 + 0.109 * k) * w.skyTint[2]);
+          if (u.sevGrade) u.sevGrade.value.set(w.tint[0], w.tint[1], w.tint[2], w.sat);
+        };
+        window.__sevSnowTime = (t) => t * ((sevW().snow) || 1);
+
+        // ───────────── призрак ─────────────
+        const sevGhost = { data: null, mesh: null, meshKey: "", samples: { t: [], s: [], x: [], b: [] }, lastSample: -1 };
+        const sevGhostKey = () => "sever.ghost." + (endless ? "rally" : recordKey());
+        function sevLoadGhost() {
+          sevGhost.data = null;
+          if (!X || endless) return;
+          try {
+            const raw = localStorage.getItem(sevGhostKey());
+            const g = raw ? JSON.parse(raw) : null;
+            if (g && g.v === 1 && Array.isArray(g.t) && Array.isArray(g.s) && Array.isArray(g.x) && Array.isArray(g.b) && g.t.length > 4 && g.t.length === g.s.length && g.t.length === g.x.length && g.t.length === g.b.length) sevGhost.data = g;
+          } catch (e) { sevGhost.data = null; }
+        }
+        function sevBuildGhost() {
+          if (sevGhost.mesh) { try { world.remove(sevGhost.mesh); } catch (e) {} sevGhost.mesh = null; }
+          const g = buildPeer({ car: activeCar, color: "#6fd3ff", name: "" }, true);
+          g.traverse((o) => {
+            if (o.material) {
+              o.material.transparent = true;
+              o.material.opacity = 0.36;
+              o.material.depthWrite = false;
+              o.material.fog = false;
+              o.renderOrder = 3;
+            }
+          });
+          g.visible = false;
+          world.add(g);
+          sevGhost.mesh = g;
+          sevGhost.meshKey = activeCar + "|" + (sevGhost.data ? sevGhost.data.time : 0);
+        }
+        function sevDrawGhost(st, playing) {
+          const d = sevGhost.data;
+          const show = !!(d && X && X.ghostOn() && st && st.t > 0.02 && (mode === "run" || mode === "crash" || playing));
+          if (!show) {
+            if (sevGhost.mesh) sevGhost.mesh.visible = false;
+            if (X) X.setGhostDelta("", "");
+            return;
+          }
+          if (!sevGhost.mesh || sevGhost.meshKey !== activeCar + "|" + d.time) sevBuildGhost();
+          const mesh = sevGhost.mesh;
+          const ts = d.t, n = ts.length, now = st.t;
+          let text = "", cls = "";
+          if (now > d.time + 0.8 || now > ts[n - 1] + 0.6) {
+            mesh.visible = false;
+          } else {
+            let lo = 0, hi = n - 1;
+            while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (ts[mid] <= now) lo = mid; else hi = mid; }
+            const span = ts[hi] - ts[lo];
+            const a = now <= ts[0] ? 0 : (span > 1e-6 ? Math.min(1, Math.max(0, (now - ts[lo]) / span)) : 1);
+            const gs = d.s[lo] + (d.s[hi] - d.s[lo]) * a, gx = d.x[lo] + (d.x[hi] - d.x[lo]) * a, gb = d.b[lo] + (d.b[hi] - d.b[lo]) * a;
+            let gy = 0, gp = 0, gr = 0;
+            try {
+              gy = roadAt(gs, gx);
+              gp = Math.atan2(roadAt(gs + 1.35, gx) - roadAt(gs - 1.35, gx), 2.7);
+              gr = Math.atan2(roadAt(gs, gx + 0.7) - roadAt(gs, gx - 0.7), 1.4);
+            } catch (e) {}
+            mesh.position.set(gx, gy + 0.015, -gs);
+            mesh.rotation.set(gp, -gb, gr, "YXZ");
+            mesh.visible = true;
+          }
+          if (car.s >= d.s[0] && car.s <= d.s[n - 1] && car.t > 0.05) {
+            let l2 = 0, h2 = n - 1;
+            while (l2 < h2 - 1) { const m2 = (l2 + h2) >> 1; if (d.s[m2] <= car.s) l2 = m2; else h2 = m2; }
+            const ds = d.s[h2] - d.s[l2];
+            const aa = ds > 1e-6 ? Math.min(1, Math.max(0, (car.s - d.s[l2]) / ds)) : 1;
+            const gt = ts[l2] + (ts[h2] - ts[l2]) * aa;
+            const delta = car.t - gt;
+            if (isFinite(delta)) {
+              text = (delta > 0 ? "+" : delta < 0 ? "−" : "") + Math.abs(delta).toFixed(2);
+              cls = delta > 0 ? "behind" : delta < 0 ? "ahead" : "";
+            }
+          }
+          if (X) X.setGhostDelta(text, cls);
+        }
+
+        // ───────────── телеметрия ─────────────
+        const sevTel = { rows: [], lastT: -1, lastUi: 0 };
+        function sevTelSample(st) {
+          if (!car) return;
+          const t = +st.t || 0;
+          if (t < sevTel.lastT - 1e-6) { sevTel.rows = []; sevTel.lastT = -1; }
+          if (sevTel.rows.length && t - sevTel.lastT < 0.048) return;
+          sevTel.lastT = t;
+          const r = [Math.round(t * 1000) / 1000, Math.round((st.s || 0) * 100) / 100, Math.round((st.speed || 0) * 36) / 10, Math.round((st.x || 0) * 1000) / 1000,
+            Math.round((st.body || 0) * 1000) / 1000, Math.round((car.gas || 0) * 100) / 100, Math.round((car.brake || 0) * 100) / 100,
+            Math.round((car.steerInput || 0) * 1000) / 1000, car.hand ? 1 : 0, Math.round(st.rpm || 0), car.gear == null ? "" : car.gear, Math.round((st.angle || 0) * 1000) / 1000];
+          if (sevTel.rows.length > 36000) sevTel.rows.shift();
+          sevTel.rows.push(r);
+        }
+        function sevTelemetryCsv() {
+          const head = "t,s,kmh,x,body,throttle,brake,steer,handbrake,rpm,gear,angle";
+          const lines = [head];
+          for (const r of sevTel.rows) lines.push(r.join(","));
+          const d = new Date(), p2 = (v) => String(v).padStart(2, "0");
+          const stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+          const ok = X ? X.download("sever-telemetry-" + activeCar + "-" + stamp + ".csv", lines.join("\n") + "\n") : false;
+          if (X) X.message(ok ? X.t("telemetryCsv") + ": " + sevTel.rows.length : "CSV: error");
+        }
+
+        // ───────────── повтор заезда ─────────────
+        const sevRep = { playing: false, paused: false, prevMode: "run", rec: [], meta: null, start: null, stored: null, last: null, play: null, steps: 0, ticks: 0, carry: 0, time: 0, speed: 1, ended: false, endedAge: 0, live: null };
+        const sevReplayKey = () => "sever.replay." + recordKey();
+        function sevLoadReplay() {
+          sevRep.stored = null;
+          if (!X) return;
+          try {
+            const raw = localStorage.getItem(sevReplayKey());
+            const p = raw ? JSON.parse(raw) : null;
+            if (p && p.v === 1 && p.meta && Array.isArray(p.rec) && p.rec.length >= 16) sevRep.stored = p;
+          } catch (e) { sevRep.stored = null; }
+        }
+        function sevReplayAvailable() {
+          if (endless) return false;
+          return !!((sevRep.meta && sevRep.rec.length >= 16) || (sevRep.stored && sevRep.stored.rec && sevRep.stored.rec.length >= 16));
+        }
+        function sevRecordTick(input) {
+          if (sevRep.playing || endless || practice || mode !== "run") return;
+          if (!sevRep.meta) {
+            try { sevRep.start = takeSnapshot(); } catch (e) { return; }
+            sevRep.meta = { assist: input.assist !== false, car: activeCar };
+            sevRep.rec = [];
+          }
+          if (sevRep.rec.length >= 14400 * 4) return;
+          const q = (v) => Math.max(-100, Math.min(100, Math.round((+v || 0) * 100)));
+          sevRep.rec.push(q(input.steer), q(input.throttle), q(input.brake), input.handbrake ? 100 : 0);
+          if (sevRep.rec.length % 480 === 0 && X) X.refreshButtons();
+        }
+        function sevReplayStart() {
+          if (sevRep.playing || endless) return false;
+          let src = null;
+          if (sevRep.meta && sevRep.rec.length >= 16) src = { meta: sevRep.meta, rec: sevRep.rec, live: true };
+          else if (sevRep.stored && sevRep.stored.rec && sevRep.stored.rec.length >= 16) src = { meta: sevRep.stored.meta, rec: sevRep.stored.rec, live: false };
+          if (!src) return false;
+          sevRep.playing = true;
+          try {
+            sevRep.live = takeSnapshot();
+            sevRep.prevMode = mode;
+            sevRep.play = src; sevRep.steps = Math.floor(src.rec.length / 4);
+            sevRep.ticks = 0; sevRep.carry = 0; sevRep.time = 0; sevRep.ended = false; sevRep.endedAge = 0; sevRep.paused = false; sevRep.speed = 1;
+            window.__sevReplayActive = true;
+            if (src.live && sevRep.start) sevRep.start();
+            else {
+              restart(true);
+              atGrid = false; waitForTriggers = false; readyGas = false; enteringRace = false;
+              try { closeDriveHints(); } catch (e) {}
+            }
+            try { audioDrive.reset(); } catch (e) {}
+            document.body.classList.remove("impact");
+            setMode("run");
+            try { get("hud").hidden = false; } catch (e) {}
+            if (showHUD) { try { refresh(); } catch (e) {} }
+            if (X) X.showReplayBar(true);
+            dirty = true;
+          } catch (e) {
+            console.warn("Sever replay", e);
+            sevReplayStop(true);
+            return false;
+          }
+          return true;
+        }
+        function sevReplayStop(silent) {
+          if (!sevRep.playing) return;
+          sevRep.playing = false; sevRep.paused = false;
+          window.__sevReplayActive = false;
+          const live = sevRep.live;
+          sevRep.live = null; sevRep.play = null;
+          try { if (live) live(); } catch (e) {}
+          document.body.classList.remove("impact");
+          const back = sevRep.prevMode || "run";
+          try { setMode(back); } catch (e) {}
+          try { get("hud").hidden = back !== "run"; } catch (e) {}
+          try { audioDrive.reset(); } catch (e) {}
+          if (X) X.showReplayBar(false);
+          if (back === "run" && showHUD) { try { refresh(); } catch (e) {} }
+          dirty = true;
+          if (!silent && X && back !== "run") X.refreshButtons();
+        }
+        function sevReplayTick(elapsed, now) {
+          if (!sevRep.playing) return false;
+          const src = sevRep.play;
+          if (!src) { sevReplayStop(true); return false; }
+          if (sevRep.paused) { if (dirty) { draw(1, now); dirty = false; } return true; }
+          if (sevRep.ended) {
+            sevRep.endedAge += elapsed;
+            draw(1, now);
+            if (X) X.updateReplayBar({ time: sevRep.time, progress: 1, speed: sevRep.speed, ended: true });
+            if (sevRep.endedAge > 0.9) sevReplayStop(false);
+            return true;
+          }
+          sevRep.carry += elapsed * (sevRep.speed || 1);
+          let guard = 0;
+          while (sevRep.carry >= stepSize && mode === "run" && guard++ < 40) {
+            sevRep.carry -= stepSize;
+            const i = sevRep.ticks * 4;
+            if (i + 3 >= src.rec.length) { sevRep.ended = true; sevRep.endedAge = 0; break; }
+            const inp = { steer: src.rec[i] / 100, throttle: src.rec[i + 1] / 100, brake: src.rec[i + 2] / 100, handbrake: src.rec[i + 3] > 0, assist: src.meta ? src.meta.assist !== false : true };
+            sevRep.ticks++;
+            stepSimulation(inp);
+            if (mode !== "run") { sevRep.ended = true; sevRep.endedAge = 0; break; }
+            if (!endless && car.distance >= routeLength) { sevRep.ended = true; sevRep.endedAge = 0; break; }
+          }
+          sevRep.time = car.t;
+          draw(mode === "run" ? sat(sevRep.carry / stepSize) : 1, now);
+          if (showHUD && !car.crashing) { try { refresh(); } catch (e) {} }
+          if (X) X.updateReplayBar({ time: sevRep.time, progress: sevRep.ended ? 1 : (sevRep.steps ? sevRep.ticks / sevRep.steps : 0), speed: sevRep.speed, ended: sevRep.ended });
+          dirty = false;
+          return true;
+        }
+
+        // ───────────── хуки игры ─────────────
+        window.__sevStart = () => {
+          if (sevRep.playing) return;
+          sevRep.rec = []; sevRep.meta = null; sevRep.start = null; sevRep.last = null;
+          sevGhost.samples = { t: [], s: [], x: [], b: [] }; sevGhost.lastSample = -1;
+          sevTel.rows = []; sevTel.lastT = -1;
+          sevLoadGhost(); sevLoadReplay();
+          try { modHost && modHost.event && modHost.event("start", { endless: !!endless, car: activeCar, track: X ? X.trackId() : "forest", weather: X ? X.weatherId() : "winter" }); } catch (e) {}
+          if (X) X.refreshButtons();
+        };
+        window.__sevReset = (toGrid) => {
+          if (sevRep.playing) return;
+          sevRep.rec = []; sevRep.meta = null; sevRep.start = null; sevRep.last = null;
+          sevGhost.samples = { t: [], s: [], x: [], b: [] }; sevGhost.lastSample = -1;
+          sevTel.rows = []; sevTel.lastT = -1; sevTel.lastUi = 0;
+          try { modHost && modHost.event && modHost.event("reset", { toGrid: !!toGrid }); } catch (e) {}
+          if (X) X.refreshButtons();
+        };
+        window.__sevFinish = (time, record, practiceRun, isEndless) => {
+          try {
+            if (X && !practiceRun && !isEndless) {
+              const smp = sevGhost.samples;
+              if (smp.t.length > 2 && (record || !sevGhost.data)) {
+                const g = { v: 1, time: Math.round(time * 1000) / 1000, car: activeCar, color: paintOf(), track: X.trackId(), t: smp.t, s: smp.s, x: smp.x, b: smp.b };
+                sevGhost.data = g;
+                try { localStorage.setItem(sevGhostKey(), JSON.stringify(g)); } catch (e) {}
+              }
+              if (sevRep.meta && sevRep.rec.length >= 16) {
+                const pack = { v: 1, meta: { time: Math.round(time * 1000) / 1000, car: activeCar, color: paintOf(), assist: sevRep.meta.assist !== false, track: X.trackId() }, rec: sevRep.rec.slice() };
+                sevRep.last = pack;
+                if (record || !sevRep.stored) {
+                  sevRep.stored = pack;
+                  try { localStorage.setItem(sevReplayKey(), JSON.stringify(pack)); } catch (e) {}
+                }
+              }
+            }
+          } catch (e) {}
+          try { modHost && modHost.event && modHost.event("finish", { time: +time || 0, record: !!record, practice: !!practiceRun, endless: !!isEndless, car: activeCar, color: paintOf(), track: X ? X.trackId() : "forest", weather: X ? X.weatherId() : "winter" }); } catch (e) {}
+          if (X) X.refreshButtons();
+        };
+        window.__sevReplay = { record: sevRecordTick, tick: sevReplayTick };
+
+        const sevDrawExtras = (st) => {
+          const playing = sevRep.playing;
+          if (st) {
+            if (mode === "run" && !playing && !endless && st.t > 0.0001) {
+              const smp = sevGhost.samples;
+              if (smp.t.length > 12000) { smp.t.length = smp.s.length = smp.x.length = smp.b.length = 0; sevGhost.lastSample = -1; }
+              if (st.t - sevGhost.lastSample >= 1 / 30) {
+                sevGhost.lastSample = st.t;
+                smp.t.push(Math.round(st.t * 1000) / 1000);
+                smp.s.push(Math.round(st.s * 100) / 100);
+                smp.x.push(Math.round(st.x * 1000) / 1000);
+                smp.b.push(Math.round(st.body * 1000) / 1000);
+              }
+            }
+            if (mode === "run" || mode === "crash" || playing || mode === "done") sevTelSample(st);
+          }
+          const now = performance.now();
+          if (X && now - sevTel.lastUi > 100) {
+            sevTel.lastUi = now;
+            X.paintTelemetry({ kmh: (car.speed || 0) * 3.6, rpm: car.rpm || st?.rpm || 0, gear: car.gear, throttle: car.gas || 0, brake: car.brake || 0, steer: car.steerInput || 0 });
+          }
+          if (X) sevDrawGhost(st, playing);
+        };
+
+        const sevApi = X ? {
+          refresh: () => { dirty = true; },
+          setWeather: (id) => { X.setWeather(id); X.syncWeather(); dirty = true; },
+          setTrack: (id) => { X.setTrack(id); try { location.reload(); } catch (e) {} },
+          ghostAvailable: () => !!sevGhost.data,
+          ghostEnabled: () => X.ghostOn(),
+          setGhost: (on) => { X.setGhost(!!on); dirty = true; },
+          replayAvailable: () => sevReplayAvailable(),
+          replayActive: () => sevRep.playing,
+          playReplay: () => sevReplayStart(),
+          stopReplay: () => sevReplayStop(false),
+          toggleReplayPause: () => { sevRep.paused = !sevRep.paused; },
+          replaySpeed: (v) => { sevRep.speed = (+v === 0.5 || +v === 2) ? +v : 1; },
+          setTelemetryHud: (on) => { X.setTelemetryHud(!!on); dirty = true; },
+          telemetryCsv: () => sevTelemetryCsv()
+        } : {};
+        try { sevLoadGhost(); sevLoadReplay(); } catch (e) {}
+        if (X) { try { X.init(sevApi); } catch (e) { console.warn("SeverExtras", e); } }
+        try {
+          const SM = window.SeverMods;
+          if (SM) SM.platform = {
+            version: "1.0",
+            state: () => window.SeverDrive.state(),
+            telemetry: () => sevTel.rows.slice(),
+            track: () => (X ? X.trackId() : "forest"),
+            setTrack: (id) => { if (X) X.setTrack(id); },
+            weather: () => (X ? X.weatherId() : "winter"),
+            setWeather: (id) => { if (X) { X.setWeather(id); X.syncWeather(); dirty = true; } },
+            ghost: () => !!(sevGhost.data && X && X.ghostOn()),
+            replaying: () => sevRep.playing
+          };
+        } catch (e) {}
+
         window.SeverDrive = {
-          state: () => ({ mode, endless: !!endless, code: rallyCode, car: activeCar, color: paintOf(), s: car.s, x: car.x, body: car.body, speed: car.speed, t: car.t, dist: car.distance || 0, gas: car.gas || 0, brake: car.brake || 0, handbrake: car.hand ? 1 : 0, gear: car.gear, crashing: !!car.crashing, atGrid: !!atGrid }),
+          state: () => ({ mode, endless: !!endless, code: rallyCode, car: activeCar, color: paintOf(), s: car.s, x: car.x, body: car.body, speed: car.speed, t: car.t, dist: car.distance || 0, gas: car.gas || 0, brake: car.brake || 0, handbrake: car.hand ? 1 : 0, gear: car.gear, crashing: !!car.crashing, atGrid: !!atGrid, replay: sevRep.playing, track: X ? X.trackId() : "forest", weather: X ? X.weatherId() : "winter" }),
           profile: () => ({ car: activeCar, color: paintOf() }),
           startGrid: () => { if (mode === "ready") introGo(); },
           restartGrid: () => { try { restartGrid(); } catch (ex) {} },
           setPeers,
-          draw: drawPeers
+          draw: (st) => { drawPeers(); try { sevDrawExtras(st || current); } catch (e) {} },
+          ghost: () => ({ has: !!sevGhost.data, on: !!(X && X.ghostOn()), time: sevGhost.data ? sevGhost.data.time : null }),
+          replay: () => ({ available: sevReplayAvailable(), active: sevRep.playing, ticks: sevRep.ticks, total: sevRep.steps, speed: sevRep.speed, paused: sevRep.paused }),
+          telemetry: () => sevTel.rows.slice(),
+          telemetryCsv: () => sevTelemetryCsv()
         };
       })();
       window.isReady = true;
