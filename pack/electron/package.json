@@ -1,0 +1,56 @@
+{
+  "name": "sever34",
+  "productName": "Sever34",
+  "version": "1.0.0",
+  "description": "Северный лес — −34° (онлайн, рули и педали)",
+  "main": "main.js",
+  "author": "Tetsuya-hub",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "ru.sever34.game",
+    "productName": "Sever34",
+    "copyright": "Severny Les mod build",
+    "compression": "normal",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "game",
+        "to": "game",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "../../dist/exe-build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Sever34.exe",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Sever34.exe",
+      "requestExecutionLevel": "user"
+    }
+  }
+}

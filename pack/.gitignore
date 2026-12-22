@@ -1,0 +1,9 @@
+node_modules/
+**/node_modules/
+**/build/
+**/.gradle/
+electron/game/
+android/www/
+android/android/app/src/main/assets/public/
+*.log
+local.properties

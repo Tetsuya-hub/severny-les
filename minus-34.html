@@ -1758,16 +1758,17 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 
 </style>
 <style id="chooseCarStyle">
-.north #openGarage,.north #openMods{position:absolute;z-index:2;bottom:calc(17vh + 52px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 26px;margin:0;border:1px solid #ffffff3a;border-radius:999px;background:#070c13cc;box-shadow:0 10px 34px #00000077;backdrop-filter:blur(8px);color:#e3e9f0;font:700 clamp(12px,.92vw,15px)/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 8px #000b;cursor:pointer;pointer-events:auto;white-space:nowrap;transition:color .22s,background .22s,border-color .22s}
-.north #openGarage{left:calc(50% - 79px)}
-.north #openMods{left:calc(50% + 74px)}
-.north #openGarage svg,.north #openMods svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.north #openGarage:hover,.north #openMods:hover,.north #openGarage:focus-visible,.north #openMods:focus-visible{color:#fff;background:#16263ad9;border-color:#ffffff66}
-.north #openGarage:focus-visible,.north #openMods:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
-.north.driverPage #openGarage,.north.driverPage #openMods{display:none}
-@media (max-width:680px){.north #openGarage,.north #openMods{bottom:calc(19vh + 48px);height:42px;padding:0 20px;gap:8px;font-size:12.5px;letter-spacing:.13em}.north #openGarage svg,.north #openMods svg{width:18px;height:18px}.north #openGarage{left:calc(50% - 64px)}.north #openMods{left:calc(50% + 60px)}}
-@media (max-height:560px){.north #openGarage,.north #openMods{bottom:calc(13vh + 44px);height:40px}}
-.handheld .north #openGarage,.handheld .north #openMods{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px) + 48px)}
+.north #openGarage,.north #openMods,.north #openOnline{position:absolute;z-index:2;bottom:calc(17vh + 52px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 24px;margin:0;border:1px solid #ffffff3a;border-radius:999px;background:#070c13cc;box-shadow:0 10px 34px #00000077;backdrop-filter:blur(8px);color:#e3e9f0;font:700 clamp(12px,.92vw,15px)/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 8px #000b;cursor:pointer;pointer-events:auto;white-space:nowrap;transition:color .22s,background .22s,border-color .22s}
+.north #openGarage{left:calc(50% - 148px)}
+.north #openMods{left:calc(50%)}
+.north #openOnline{left:calc(50% + 148px)}
+.north #openGarage svg,.north #openMods svg,.north #openOnline svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.north #openGarage:hover,.north #openMods:hover,.north #openOnline:hover,.north #openGarage:focus-visible,.north #openMods:focus-visible,.north #openOnline:focus-visible{color:#fff;background:#16263ad9;border-color:#ffffff66}
+.north #openGarage:focus-visible,.north #openMods:focus-visible,.north #openOnline:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+.north.driverPage #openGarage,.north.driverPage #openMods,.north.driverPage #openOnline{display:none}
+@media (max-width:680px){.north #openGarage,.north #openMods,.north #openOnline{bottom:calc(19vh + 48px);height:42px;padding:0 14px;gap:6px;font-size:11.5px;letter-spacing:.1em}.north #openGarage svg,.north #openMods svg,.north #openOnline svg{width:17px;height:17px}.north #openGarage{left:calc(50% - 112px)}.north #openMods{left:calc(50%)}.north #openOnline{left:calc(50% + 112px)}}
+@media (max-height:560px){.north #openGarage,.north #openMods,.north #openOnline{bottom:calc(13vh + 44px);height:40px}}
+.handheld .north #openGarage,.handheld .north #openMods,.handheld .north #openOnline{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px) + 48px)}
 #garage{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,370px);background:radial-gradient(120% 90% at 38% 28%,#1a2c44 0%,#0c1523 48%,#04070c 100%);color:var(--paper);font-family:var(--ui);direction:ltr;overflow:hidden}
 #garage[hidden]{display:none}
 #garage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side at 48% 52%,transparent 48%,#020408b8 100%);z-index:1}
@@ -1938,6 +1939,126 @@ body.photoGarage #garage{grid-template-columns:1fr}
 .modsMsg.isErr{color:#ff9a8e}
 body.modsOpen #pioneer-player{display:none!important}
 @media (max-width:680px){.modItem{flex-direction:column}.modActions{flex-direction:row;width:100%}.modActions button{flex:1}.modsAdd button{flex:1}}
+#online{position:fixed;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;padding:clamp(14px,3vh,34px);background:radial-gradient(120% 90% at 50% 20%,#16283f 0%,#0b1422 48%,#04070c 100%);color:var(--paper);font-family:var(--ui);direction:ltr;overflow:hidden}
+#online[hidden],#olHud[hidden],#olCount[hidden],#olToasts [hidden]{display:none!important}
+#online:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side at 50% 50%,transparent 52%,#020408b8 100%)}
+.olWrap{position:relative;z-index:1;width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;gap:14px;padding:clamp(18px,3vh,28px) clamp(18px,3vw,32px);border:1px solid #ffffff1f;border-radius:18px;background:linear-gradient(180deg,#0c1626e6,#060b13f2);box-shadow:0 26px 80px #000c;backdrop-filter:blur(10px);overflow-y:auto}
+.olHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.olKicker{font:700 11px/1 var(--ui);letter-spacing:.22em;color:#8fb2d6;text-transform:uppercase}
+#onlineTitle{margin:4px 0 0;font:600 clamp(24px,2.5vw,34px)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:.02em;color:#f4f2ec;text-shadow:0 4px 18px #000c}
+#online #onlineClose{display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border:1px solid #ffffff2a;border-radius:999px;background:#0a121cb8;color:#dfe6ee;cursor:pointer;flex-shrink:0;transition:background .2s,color .2s,border-color .2s}
+#online #onlineClose:hover,#online #onlineClose:focus-visible{background:#fff;color:#12161c;border-color:#fff}
+#online .olWrap #onlineClose svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.olIntro{margin:0;font:400 clamp(12px,1vw,13.5px)/1.5 var(--ui);color:#9dadbf;max-width:70ch}
+.olIntro b{color:#e8d7c8;font-weight:600}
+.olField{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.olField>span{font:600 10.5px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#7d8b9c}
+.olField input,.olChat input{height:40px;padding:0 12px;margin:0;border:1px solid #ffffff26;border-radius:10px;background:#050a12b3;color:#eef2f7;font:500 14px/1 var(--ui);outline:none;min-width:0}
+.olField input:focus,.olChat input:focus{border-color:#ffffff66}
+.olField input::placeholder,.olChat input::placeholder{color:#6f7d8e}
+#olCode{text-transform:uppercase;letter-spacing:.3em;font-weight:700;font-size:18px}
+.olRow2{display:flex;align-items:flex-end;gap:10px}
+.olRow2 .olField input{width:100%}
+#online .olWrap button,#olHud button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;margin:0;border:1px solid #ffffff2a;border-radius:10px;background:#ffffff0d;color:#dfe6ee;font:700 11.5px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .2s,color .2s,border-color .2s}
+#online .olWrap button:hover,#olHud button:hover{background:#ffffff1c;color:#fff}
+#online .olWrap button.olPrimary,#olHud button.olPrimary{border-color:var(--ember,#ff6656);background:var(--ember,#ff6656);color:#190a08}
+#online .olWrap button.olPrimary:hover,#olHud button.olPrimary:hover{background:#ff8174;border-color:#ff8174}
+#online button:focus-visible,#olHud button:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+.olMsg{margin:0;font:600 12.5px/1.4 var(--ui);color:#cfe3d4}
+.olMsg.isErr{color:#ff9a8e}
+.olSection{margin-top:2px;font:600 10.5px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#7d8b9c}
+.olRoomBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff07}
+.olRoomBar .olLbl{font:600 10.5px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#7d8b9c}
+#olRoomCode{font:700 28px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.28em;color:#f6f4ee;text-shadow:0 3px 14px #000b}
+#olRoomAddr{font:500 12px/1.3 var(--ui);color:#9dadbf;word-break:break-all}
+#olCopy{height:32px!important;padding:0 12px!important;font-size:10.5px!important}
+.olPlayers{display:flex;flex-direction:column;gap:6px}
+.olPlayer{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #ffffff1a;border-radius:10px;background:#ffffff06}
+.olPlayer.isMe{border-color:#ff665661;background:#ff665610}
+.olPlayer.isOff{opacity:.5}
+.olDot{width:9px;height:9px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px #0006}
+.olCar{font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;color:#f4f2ec;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.olTags{display:flex;gap:5px;margin-left:auto;flex-shrink:0}
+.olTag{padding:3px 7px;border-radius:999px;font:700 9px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;background:#ffffff14;color:#9aa6b4}
+.olTag.isHost{background:#8fb2d622;color:#a9cdf0}
+.olTag.isMe{background:#72e9a422;color:#8df0b6}
+.olTag.isOff{background:#ff665622;color:#ffb1a6}
+.olChat{display:flex;flex-direction:column;gap:8px}
+#olChatLog{max-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid #ffffff1a;border-radius:10px;background:#050a12a6;font:500 12.5px/1.4 var(--ui);color:#c3cedb}
+.olChatLine b{color:#e8d7c8;font-weight:600}
+#olChatLog:empty{display:none}
+.olChatEmpty{color:#6f7d8e;font-style:italic}
+.olLobbyActions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:2px}
+.olCheck{display:inline-flex;align-items:center;gap:8px;font:500 12.5px/1.3 var(--ui);color:#c3cedb;cursor:pointer;user-select:none}
+.olCheck input{width:16px;height:16px;margin:0;accent-color:#ff6656}
+#olWaitHost{font:500 12.5px/1.3 var(--ui);color:#9dadbf}
+#olCount{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;text-align:center;font-family:var(--ui);text-shadow:0 6px 26px #000e}
+#olCountNum{font:800 clamp(72px,16vw,190px)/0.9 "Helvetica Neue",Arial,sans-serif;color:#f4f2ec;letter-spacing:.02em}
+#olCountSub{font:700 clamp(12px,1.3vw,17px)/1.3 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:#b9c8d8}
+#olCount.isGo #olCountNum{color:#8df0b6;text-shadow:0 0 40px #72e9a488}
+#olHud{position:fixed;top:12px;right:12px;z-index:60;width:min(290px,46vw);display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid #ffffff1f;border-radius:14px;background:#070c13d9;box-shadow:0 12px 40px #000a;backdrop-filter:blur(8px);color:#dfe6ee;font-family:var(--ui);direction:ltr}
+.olHudHead{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#olHudCode{font:700 11px/1.2 var(--ui);letter-spacing:.12em;color:#e8d7c8;margin-right:auto}
+#olHudConn{font:700 9.5px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:999px;background:#e3b11722;color:#f1cf6d}
+#olHudConn.isOn{background:#72e9a422;color:#8df0b6}
+#olHud button{height:28px;padding:0 10px;font-size:9.5px;border-radius:8px}
+#olAgain{height:28px!important;padding:0 10px!important;font-size:9.5px!important}
+#olHudList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow-y:auto}
+#olHudList li{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:8px;background:#ffffff08;font:500 12px/1.2 var(--ui)}
+#olHudList li.isMe{background:#ff66561c}
+#olHudList li.isFin .olVal{color:#8df0b6}
+#olHudList li.isOff{opacity:.45}
+.olRank{width:16px;text-align:center;font-weight:700;color:#9dadbf;flex-shrink:0}
+#olHudList .olName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#f4f2ec}
+#olHudList .olVal{font-variant-numeric:tabular-nums;color:#c3cedb;flex-shrink:0}
+.olDots{display:inline-flex;gap:2px;flex-shrink:0}
+#olHudBanner{padding:8px 10px;border-radius:9px;background:#72e9a41a;color:#8df0b6;font:600 12px/1.35 var(--ui);text-align:center}
+#olToasts{position:fixed;left:14px;bottom:14px;z-index:75;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(340px,70vw);font-family:var(--ui);direction:ltr}
+.olToast{padding:9px 13px;border:1px solid #ffffff22;border-radius:10px;background:#070c13e6;color:#eef2f7;font:500 13px/1.35 var(--ui);box-shadow:0 10px 30px #000a}
+.olToast b{color:#e8d7c8}
+body.onlineOpen #pioneer-player{display:none!important}
+@media (max-width:680px){.olRow2{flex-direction:column;align-items:stretch}.olRow2 button{width:100%}#olHud{width:min(220px,52vw);padding:8px}.olRank{display:none}}
+.north #wheelBox{margin-top:10px;padding:12px 14px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff07;display:flex;flex-direction:column;gap:9px}
+.north #wheelBox[hidden]{display:none}
+.wheelHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wheelHead b{font:700 11px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#c3cedb}
+#wheelStatus{padding:3px 8px;border-radius:999px;font:700 9.5px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;background:#ffffff14;color:#9aa6b4}
+#wheelStatus.connected{background:#72e9a422;color:#8df0b6}
+.wheelHelp{margin:0;font:400 11.5px/1.45 var(--ui);color:#8b99ab}
+.wheelNone{padding:10px 12px;border:1px dashed #ffffff24;border-radius:10px;font:500 12px/1.4 var(--ui);color:#8b99ab;text-align:center}
+.wheelDevice,.wheelProfile{font:500 12px/1.35 var(--ui);color:#c3cedb;overflow-wrap:anywhere}
+.wheelProfile{display:block;margin-top:2px;color:#9dadbf}
+.wheelDevice b,.wheelProfile b{color:#e8d7c8;font-weight:600}
+#wheelBars{display:flex;flex-direction:column;gap:5px}
+.wheelBarRow{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;font:600 10px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#8b99ab}
+.wheelBar{position:relative;height:8px;border-radius:999px;background:#ffffff12;overflow:hidden}
+.wheelBar i{position:absolute;top:0;bottom:0;left:0;width:0;background:#8fb2d6;border-radius:999px}
+.wheelBar.isCenter:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#ffffff5c}
+.wheelBarRow output{font:600 10.5px/1 var(--ui);color:#c3cedb;text-align:right;font-variant-numeric:tabular-nums}
+#wheelRaw{font:500 10.5px/1.4 ui-monospace,Consolas,monospace;color:#7f8ea0;overflow-wrap:anywhere}
+#wheelRows{display:flex;flex-direction:column;gap:9px}
+.wheelRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;font:500 12px/1.3 var(--ui);color:#c3cedb}
+.wheelRow>span{grid-column:1;grid-row:1}
+.wheelRow>output{grid-column:2;grid-row:1;min-width:40px;text-align:right;font:600 11px/1 var(--ui);color:#e8d7c8;font-variant-numeric:tabular-nums}
+.wheelRow>input[type=range]{grid-column:1/-1;grid-row:2;width:100%;height:18px;accent-color:#ff6656;margin:0;padding:0;background:transparent}
+.wheelRow>select{grid-column:2;grid-row:1}
+.wheelRow input[type=range]:focus-visible,.wheelCheck input:focus-visible,#wheelPedals:focus-visible,.wheelBtn:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+#wheelPedals{height:32px;padding:0 8px;border:1px solid #ffffff26;border-radius:8px;background:#050a12b3;color:#eef2f7;font:500 12px/1 var(--ui);outline:none}
+.wheelCheck{display:flex;flex-direction:row;align-items:center;gap:7px;font:500 12px/1.3 var(--ui);color:#c3cedb;cursor:pointer;user-select:none}
+.wheelCheck input{width:15px;height:15px;margin:0;accent-color:#ff6656}
+.wheelRow.isWide{grid-template-columns:1fr 1fr}
+.wheelActions{display:flex;flex-wrap:wrap;gap:8px}
+.wheelBtn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;margin:0;border:1px solid #ffffff26;border-radius:9px;background:#ffffff0d;color:#dfe6ee;font:700 10.5px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.wheelBtn:hover{background:#ffffff1c;color:#fff}
+.wheelBtn.wheelPrimary{border-color:var(--ember,#ff6656);background:var(--ember,#ff6656);color:#190a08}
+.wheelBtn.wheelPrimary:hover{background:#ff8174;border-color:#ff8174}
+#wheelCalBox{padding:10px 12px;border:1px solid #ff665661;border-radius:10px;background:#ff665610;display:flex;flex-direction:column;gap:8px}
+#wheelCalBox[hidden]{display:none}
+#wheelCalStep{font:600 12.5px/1.4 var(--ui);color:#f6f4ee}
+#wheelCalLive{font:500 11px/1.4 ui-monospace,Consolas,monospace;color:#c3cedb}
+.wheelMsg{margin:0;font:600 12px/1.4 var(--ui);color:#cfe3d4}
+.wheelMsg.isErr{color:#ff9a8e}
+.north .padWheelBox{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2153,6 +2274,55 @@ body.modsOpen #pioneer-player{display:none!important}
   </div>
  </div>
 </div>
+<div id="online" hidden role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
+ <div class="olWrap">
+  <div class="olHead">
+   <div><span class="olKicker" dir="ltr">−34° · LAN / WS</span><h2 id="onlineTitle" data-ol="Онлайн-гонка"></h2></div>
+   <button id="onlineClose" type="button" aria-label="Закрыть" title="Закрыть · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+  </div>
+  <p class="olIntro" data-ol="Играйте по сети: создайте комнату и позовите друзей по коду — или войдите в комнату друга. Сервер запускается вместе с exe или командой node server.js рядом с игрой."></p>
+  <div id="olConnect">
+   <div class="olField"><span data-ol="Сервер"></span><input id="olServer" type="text" dir="ltr" spellcheck="false" autocomplete="off" inputmode="url" placeholder="ws://127.0.0.1:34134/ws"></div>
+   <div class="olRow2">
+    <label class="olField"><span data-ol="Ваше имя"></span><input id="olName" type="text" maxlength="14" autocomplete="nickname" spellcheck="false"></label>
+    <button id="olCreate" type="button" class="olPrimary" data-ol="Создать комнату"></button>
+   </div>
+   <div class="olRow2">
+    <label class="olField"><span data-ol="Код комнаты"></span><input id="olCode" type="text" maxlength="5" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ABC12"></label>
+    <button id="olJoin" type="button" data-ol="Войти"></button>
+   </div>
+   <p class="olMsg" id="olMsg" role="status" hidden></p>
+  </div>
+  <div id="olLobby" hidden>
+   <div class="olRoomBar">
+    <span class="olLbl" data-ol="Код комнаты"></span><b id="olRoomCode" dir="ltr">-----</b>
+    <button id="olCopy" type="button" data-ol="Копировать"></button>
+    <span id="olRoomAddr" dir="ltr"></span>
+   </div>
+   <div class="olSection" data-ol="Игроки"></div>
+   <div class="olPlayers" id="olPlayers"></div>
+   <div class="olChat">
+    <div class="olSection" data-ol="Чат"></div>
+    <div id="olChatLog" dir="auto"></div>
+    <input id="olChatInput" type="text" maxlength="160" dir="auto" autocomplete="off" data-olp="Сообщение…">
+   </div>
+   <div class="olLobbyActions">
+    <label class="olCheck" id="olEndlessRow"><input id="olEndless" type="checkbox" checked><span data-ol="Бесконечное ралли (общий сид)"></span></label>
+    <button id="olStart" type="button" class="olPrimary" data-ol="Начать гонку"></button>
+    <button id="olLeave" type="button" data-ol="Выйти"></button>
+    <span id="olWaitHost" hidden data-ol="Ждём, пока хост начнёт гонку…"></span>
+   </div>
+   <p class="olMsg" id="olLobbyMsg" role="status" hidden></p>
+  </div>
+ </div>
+</div>
+<div id="olCount" hidden aria-hidden="true"><div id="olCountNum"></div><div id="olCountSub"></div></div>
+<div id="olHud" hidden>
+ <div class="olHudHead"><b id="olHudCode" dir="ltr"></b><span id="olHudConn" role="status" hidden></span><button id="olAgain" type="button" class="olPrimary" data-ol="Новый заезд" hidden></button><button id="olHudLeave" type="button" data-ol="Выйти"></button></div>
+ <ol id="olHudList"></ol>
+ <div id="olHudBanner" role="status" hidden></div>
+</div>
+<div id="olToasts" aria-live="polite"></div>
 <div id="load">Подготовка трассы…</div>
 <script>// Runs before the 3D bundle, including for the loading and error messages.
 // Only a manual override is persisted. "Auto" is evaluated on every load.
@@ -2749,6 +2919,7 @@ const phoneText={
 </div><h1 dir="ltr">−34°</h1>
 <button id="openGarage" type="button" title="Гараж" aria-haspopup="dialog" aria-controls="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9.5L12 4l9 5.5V20h-6v-6H9v6H3ZM7.5 11.5h9"/></svg><span>Гараж</span></button>
 <button id="openMods" type="button" title="Моды" aria-haspopup="dialog" aria-controls="mods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8ZM12 16v5"/></svg><span>Моды</span></button>
+<button id="openOnline" type="button" title="Онлайн" aria-haspopup="dialog" aria-controls="online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></svg><span>Онлайн</span></button>
 <div class="row"><button id="start" class="primary"><kbd>W</kbd> Дать газ <svg viewBox="0 0 20 20"><path d="M5 4l5 6-5 6M11 4l5 6-5 6"/></svg></button>
 <div class="keyBar"><span><kbd>A</kbd><kbd>D</kbd> Руль</span><span><kbd>S</kbd> Тормоз</span><span><kbd>Пробел</kbd> Ручник</span></div></div>
 <div id="routeInfo"><button id="copyCode" title="Скопировать код трассы"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1"/></svg><span id="seedLabel"></span></button><button id="newRally">Новая трасса</button><span id="miniBest"></span></div></div>
@@ -3342,6 +3513,1148 @@ THE SOFTWARE.
   };
   if (document.readyState === "complete") setTimeout(autoLoad, 0);
   else window.addEventListener("load", autoLoad);
+})();
+</script>
+<script id="severWheels">
+(() => {
+  'use strict';
+  /* Северный лес — поддержка рулей и педалей через Gamepad API.
+     Автоопределение осей (руль, газ, тормоз, сцепление, ручник; раздельные и совмещённые педали),
+     профили устройств, калибровка, мёртвая зона/нелинейность/чувствительность/инверсия,
+     панель в «Управлении». Настройки — в localStorage (sever.wheel.v1). Force feedback браузер не отдаёт. */
+  const LANGS = ['ru', 'en', 'de', 'fr', 'es', 'pt', 'ar', 'ja', 'zh'];
+  const ROWS = {
+    'Руль и педали': ['Wheel & pedals', 'Lenkrad & Pedale', 'Volant et pédales', 'Volante y pedales', 'Volante e pedais', 'عجلة ودواسات', 'ステアリングとペダル', '方向盘与踏板'],
+    'Руль не найден — подключите руль или педали (Gamepad API)': ['No wheel found — connect a wheel or pedals (Gamepad API)', 'Kein Lenkrad gefunden — Lenkrad oder Pedale anschließen (Gamepad API)', 'Aucun volant détecté — connectez un volant ou des pédales (Gamepad API)', 'No se encontró volante — conecta un volante o pedales (Gamepad API)', 'Volante não encontrado — conecte um volante ou pedais (Gamepad API)', 'لم يتم العثور على عجلة — وصّل عجلة أو دواسات (Gamepad API)', 'ステアリングが見つかりません — ステアリングまたはペダルを接続してください（Gamepad API）', '未检测到方向盘——请连接方向盘或踏板（Gamepad API）'],
+    'Подключён': ['Connected', 'Verbunden', 'Connecté', 'Conectado', 'Conectado', 'متصل', '接続済み', '已连接'],
+    'Поддерживаются рули и педали Logitech, Thrustmaster, Fanatec, Moza, Simagic и любые другие устройства Gamepad API. Force feedback браузер не передаёт.': ['Supports Logitech, Thrustmaster, Fanatec, Moza, Simagic wheels and pedals and any other Gamepad API devices. Browsers do not expose force feedback.', 'Unterstützt Lenkräder und Pedale von Logitech, Thrustmaster, Fanatec, Moza, Simagic und alle anderen Gamepad-API-Geräte. Force Feedback ist im Browser nicht verfügbar.', 'Prend en charge les volants et pédales Logitech, Thrustmaster, Fanatec, Moza, Simagic et tout autre appareil Gamepad API. Le retour de force n\'est pas exposé par le navigateur.', 'Compatible con volantes y pedales Logitech, Thrustmaster, Fanatec, Moza, Simagic y cualquier otro dispositivo Gamepad API. El navegador no ofrece force feedback.', 'Suporta volantes e pedais Logitech, Thrustmaster, Fanatec, Moza, Simagic e quaisquer outros dispositivos Gamepad API. O navegador não expõe force feedback.', 'تدعم عجلات ودواسات Logitech وThrustmaster وFanatec وMoza وSimagic وأي أجهزة Gamepad API أخرى. لا يوفر المتصفح قوة الاستجابة.', 'Logitech、Thrustmaster、Fanatec、Moza、Simagic のステアリングとペダル、その他 Gamepad API 対応機器に対応します。フォースフィードバックはブラウザでは利用できません。', '支持 Logitech、Thrustmaster、Fanatec、Moza、Simagic 方向盘和踏板以及任何其他 Gamepad API 设备。浏览器不提供力反馈。'],
+    'Устройство': ['Device', 'Gerät', 'Appareil', 'Dispositivo', 'Dispositivo', 'الجهاز', 'デバイス', '设备'],
+    'Руль': ['Steering', 'Lenkung', 'Direction', 'Dirección', 'Direção', 'التوجيه', 'ステアリング', '转向'],
+    'Газ': ['Throttle', 'Gas', 'Accélérateur', 'Acelerador', 'Acelerador', 'دواسة الوقود', 'アクセル', '油门'],
+    'Тормоз': ['Brake', 'Bremse', 'Frein', 'Freno', 'Freio', 'الفرامل', 'ブレーキ', '刹车'],
+    'Сцепление': ['Clutch', 'Kupplung', 'Embrayage', 'Embrague', 'Embreagem', 'القابض', 'クラッチ', '离合器'],
+    'Ручник': ['Handbrake', 'Handbremse', 'Frein à main', 'Freno de mano', 'Freio de mão', 'فرامل اليد', 'サイドブレーキ', '手刹'],
+    'Педали': ['Pedals', 'Pedale', 'Pédales', 'Pedales', 'Pedais', 'الدواسات', 'ペダル', '踏板'],
+    'Авто': ['Auto', 'Automatisch', 'Auto', 'Auto', 'Auto', 'تلقائي', '自動', '自动'],
+    'Общая ось (старые рули)': ['Combined axis (older wheels)', 'Gemeinsame Achse (ältere Lenkräder)', 'Axe combiné (anciens volants)', 'Eje combinado (volantes antiguos)', 'Eixo combinado (volantes antigos)', 'محور مدمج (العجلات القديمة)', '共用軸（旧式ステアリング）', '组合轴（旧款方向盘）'],
+    'Мёртвая зона руля': ['Steering deadzone', 'Lenkrad-Totzone', 'Zone morte du volant', 'Zona muerta de dirección', 'Zona morta do volante', 'منطقة ميتة للتوجيه', 'ステアリングのデッドゾーン', '方向盘死区'],
+    'Нелинейность руля': ['Steering linearity', 'Lenkrad-Linearität', 'Linéarité du volant', 'Linealidad de dirección', 'Linearidade do volante', 'خطية التوجيه', 'ステアリングのリニアリティ', '方向盘线性度'],
+    'Чувствительность руля': ['Steering sensitivity', 'Lenkrad-Empfindlichkeit', 'Sensibilité du volant', 'Sensibilidad de dirección', 'Sensibilidade do volante', 'حساسية التوجيه', 'ステアリング感度', '方向盘灵敏度'],
+    'Инвертировать руль': ['Invert steering', 'Lenkung umkehren', 'Inverser la direction', 'Invertir dirección', 'Inverter direção', 'عكس التوجيه', 'ステアリングを反転', '反转方向盘'],
+    'Калибровать': ['Calibrate', 'Kalibrieren', 'Calibrer', 'Calibrar', 'Calibrar', 'معايرة', 'キャリブレーション', '校准'],
+    'Сбросить настройки': ['Reset settings', 'Einstellungen zurücksetzen', 'Réinitialiser', 'Restablecer ajustes', 'Redefinir configurações', 'إعادة ضبط الإعدادات', '設定をリセット', '重置设置'],
+    'Далее': ['Next', 'Weiter', 'Suivant', 'Siguiente', 'Próximo', 'التالي', '次へ', '下一步'],
+    'Пропустить': ['Skip', 'Überspringen', 'Passer', 'Omitir', 'Pular', 'تخطي', 'スキップ', '跳过'],
+    'Отмена': ['Cancel', 'Abbrechen', 'Annuler', 'Cancelar', 'Cancelar', 'إلغاء', 'キャンセル', '取消'],
+    'Калибровка: отпустите руль по центру и нажмите «Далее»': ['Calibration: release the wheel to the centre and press "Next"', 'Kalibrierung: Lenkrad in Mittelstellung loslassen und „Weiter“ drücken', 'Calibrage : relâchez le volant au centre et appuyez sur « Suivant »', 'Calibración: suelta el volante en el centro y pulsa «Siguiente»', 'Calibração: solte o volante no centro e clique em "Próximo"', 'المعايرة: اترك العجلة في المنتصف واضغط «التالي»', 'キャリブレーション：ステアリングを中央に戻して「次へ」を押してください', '校准：将方向盘回正到中间，然后按“下一步”'],
+    'Калибровка: поверните руль до упора влево и нажмите «Далее»': ['Calibration: turn the wheel fully left and press "Next"', 'Kalibrierung: Lenkrad ganz nach links drehen und „Weiter“ drücken', 'Calibrage : tournez le volant à fond à gauche et appuyez sur « Suivant »', 'Calibración: gira el volante a tope a la izquierda y pulsa «Siguiente»', 'Calibração: gire o volante todo para a esquerda e clique em "Próximo"', 'المعايرة: أدر العجلة كاملًا إلى اليسار واضغط «التالي»', 'キャリブレーション：ステアリングを左いっぱいまで回して「次へ」を押してください', '校准：将方向盘向左打到底，然后按“下一步”'],
+    'Калибровка: поверните руль до упора вправо и нажмите «Далее»': ['Calibration: turn the wheel fully right and press "Next"', 'Kalibrierung: Lenkrad ganz nach rechts drehen und „Weiter“ drücken', 'Calibrage : tournez le volant à fond à droite et appuyez sur « Suivant »', 'Calibración: gira el volante a tope a la derecha y pulsa «Siguiente»', 'Calibração: gire o volante todo para a direita e clique em "Próximo"', 'المعايرة: أدر العجلة كاملًا إلى اليمين واضغط «التالي»', 'キャリブレーション：ステアリングを右いっぱいまで回して「次へ」を押してください', '校准：将方向盘向右打到底，然后按“下一步”'],
+    'Калибровка: отпустите все педали и нажмите «Далее»': ['Calibration: release all pedals and press "Next"', 'Kalibrierung: alle Pedale loslassen und „Weiter“ drücken', 'Calibrage : relâchez toutes les pédales et appuyez sur « Suivant »', 'Calibración: suelta todos los pedales y pulsa «Siguiente»', 'Calibração: solte todos os pedais e clique em "Próximo"', 'المعايرة: اترك جميع الدواسات واضغط «التالي»', 'キャリブレーション：すべてのペダルを離して「次へ」を押してください', '校准：松开所有踏板，然后按“下一步”'],
+    'Калибровка: нажмите газ до упора и нажмите «Далее»': ['Calibration: press the throttle fully and press "Next"', 'Kalibrierung: Gas voll durchdrücken und „Weiter“ drücken', 'Calibrage : enfoncez l\'accélérateur à fond et appuyez sur « Suivant »', 'Calibración: pisa el acelerador a fondo y pulsa «Siguiente»', 'Calibração: pressione o acelerador até o fim e clique em "Próximo"', 'المعايرة: اضغط دواسة الوقود كاملة واضغط «التالي»', 'キャリブレーション：アクセルをいっぱいまで踏んで「次へ」を押してください', '校准：将油门踩到底，然后按“下一步”'],
+    'Калибровка: нажмите тормоз до упора и нажмите «Далее»': ['Calibration: press the brake fully and press "Next"', 'Kalibrierung: Bremse voll durchdrücken und „Weiter“ drücken', 'Calibrage : enfoncez le frein à fond et appuyez sur « Suivant »', 'Calibración: pisa el freno a fondo y pulsa «Siguiente»', 'Calibração: pressione o freio até o fim e clique em "Próximo"', 'المعايرة: اضغط دواسة الفرامل كاملة واضغط «التالي»', 'キャリブレーション：ブレーキをいっぱいまで踏んで「次へ」を押してください', '校准：将刹车踩到底，然后按“下一步”'],
+    'Калибровка: нажмите сцепление до упора (или «Пропустить»)': ['Calibration: press the clutch fully (or "Skip")', 'Kalibrierung: Kupplung voll durchdrücken (oder „Überspringen“)', 'Calibrage : enfoncez l\'embrayage à fond (ou « Passer »)', 'Calibración: pisa el embrague a fondo (u «Omitir»)', 'Calibração: pressione a embreagem até o fim (ou "Pular")', 'المعايرة: اضغط دواسة القابض كاملة (أو «تخطي»)', 'キャリブレーション：クラッチをいっぱいまで踏んでください（または「スキップ」）', '校准：将离合器踩到底（或按“跳过”）'],
+    'Калибровка: зажмите ручник до упора (или «Пропустить»)': ['Calibration: pull the handbrake fully (or "Skip")', 'Kalibrierung: Handbremse ganz ziehen (oder „Überspringen“)', 'Calibrage : tirez le frein à main à fond (ou « Passer »)', 'Calibración: tira del freno de mano a fondo (u «Omitir»)', 'Calibração: puxe o freio de mão até o fim (ou "Pular")', 'المعايرة: اسحب فرامل اليد كاملة (أو «تخطي»)', 'キャリブレーション：サイドブレーキをいっぱいまで引いてください（または「スキップ」）', '校准：将手刹拉到底（或按“跳过”）'],
+    'Нажатие не обнаружено — нажмите сильнее или «Пропустить»': ['No press detected — press harder or "Skip"', 'Kein Druck erkannt — fester drücken oder „Überspringen“', 'Aucune pression détectée — appuyez plus fort ou « Passer »', 'No se detectó pulsación — presiona más fuerte u «Omitir»', 'Nenhuma pressão detectada — pressione mais forte ou "Pular"', 'لم يتم اكتشاف ضغط — اضغط أقوى أو «تخطي»', '入力が検出されません — 強く押すか「スキップ」を押してください', '未检测到按压——请用力踩下或按“跳过”'],
+    'Калибровка сохранена': ['Calibration saved', 'Kalibrierung gespeichert', 'Calibrage enregistré', 'Calibración guardada', 'Calibração salva', 'تم حفظ المعايرة', 'キャリブレーションを保存しました', '校准已保存'],
+    'Профиль': ['Profile', 'Profil', 'Profil', 'Perfil', 'Perfil', 'الملف', 'プロファイル', '配置'],
+    'Универсальный руль': ['Generic wheel', 'Universelles Lenkrad', 'Volant générique', 'Volante genérico', 'Volante genérico', 'عجلة عامة', '汎用ステアリング', '通用方向盘'],
+    'Logitech G25/G27/G29/G920/G923': ['Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923', 'Logitech G25/G27/G29/G920/G923'],
+    'Thrustmaster T-series': ['Thrustmaster T-series', 'Thrustmaster T-Serie', 'Thrustmaster série T', 'Thrustmaster serie T', 'Thrustmaster série T', 'Thrustmaster سلسلة T', 'Thrustmaster Tシリーズ', 'Thrustmaster T 系列'],
+    'Fanatec CSL/ClubSport/DD': ['Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD', 'Fanatec CSL/ClubSport/DD'],
+    'Оси': ['Axes', 'Achsen', 'Axes', 'Ejes', 'Eixos', 'المحاور', '軸', '轴']
+  };
+  function lang() {
+    const raw = String(document.documentElement.lang || 'ru').toLowerCase().split('-')[0];
+    return LANGS.includes(raw) ? raw : 'ru';
+  }
+  function T(key, ...args) {
+    const row = ROWS[key];
+    let s;
+    if (!row) s = key;
+    else { const i = LANGS.indexOf(lang()); s = i <= 0 ? key : (row[i - 1] || row[0] || key); }
+    if (args.length) s = s.replace(/\{(\d+)\}/g, (_, i) => String(args[i]));
+    return s;
+  }
+
+  const KEY = 'sever.wheel.v1';
+  const DEFAULTS = { dead: 2, lin: 100, sens: 100 };
+  function loadStore() {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (c && typeof c === 'object') { if (!c.devices || typeof c.devices !== 'object') c.devices = {}; return c; }
+    } catch {}
+    return { dead: DEFAULTS.dead, lin: DEFAULTS.lin, sens: DEFAULTS.sens, devices: {} };
+  }
+  let store = loadStore();
+  function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} }
+  function num(v, lo, hi, d) { const n = +v; return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; }
+  function devKey(pad) { return String((pad && pad.id) || 'wheel').replace(/\s+/g, ' ').trim().slice(0, 90); }
+  function devCfg(pad) {
+    const k = devKey(pad);
+    let d = store.devices[k];
+    if (!d || typeof d !== 'object') d = store.devices[k] = {};
+    return d;
+  }
+
+  // ───────────── определение устройств ─────────────
+  const RE_WHEEL = /wheel|steer|driving|force|ffb|racing|sim|fanatec|logitech|thrustmaster|t300|t500|t248|t150|tmx|ts-pc|ts-xw|moza|simagic|simucube|vrs|heusinkveld|asetek|podium|clubsport|club ?sport|csl|g25|g27|g29|g920|g923|dfgt|dfpro|gt dd|dd pro|pedal/i;
+  function looksLikeWheel(pad) {
+    if (!pad || !Array.isArray(pad.axes) || !pad.axes.length) return false;
+    if (RE_WHEEL.test(String(pad.id || ''))) return true;
+    return pad.mapping !== 'standard' && pad.axes.length >= 2 && Array.isArray(pad.buttons) && pad.buttons.length >= 2;
+  }
+  function profileOf(pad) {
+    const id = String((pad && pad.id) || '');
+    if (/logitech|g25|g27|g29|g920|g923|driving force/i.test(id)) return T('Logitech G25/G27/G29/G920/G923');
+    if (/thrustmaster|t300|t500|t248|t150|tmx|ts-pc|ts-xw|tx racing/i.test(id)) return T('Thrustmaster T-series');
+    if (/fanatec|csl|clubsport|club ?sport|podium|gt dd|dd pro/i.test(id)) return T('Fanatec CSL/ClubSport/DD');
+    if (/moza/i.test(id)) return 'Moza';
+    if (/simagic/i.test(id)) return 'Simagic';
+    if (/simucube|simu ?cube/i.test(id)) return 'Simucube';
+    return T('Универсальный руль');
+  }
+
+  // ───────────── автоопределение осей ─────────────
+  const maps = new WeakMap();
+  function getMap(pad) {
+    const key = devKey(pad), sig = key + '|' + pad.axes.length + '|' + (pad.buttons ? pad.buttons.length : 0);
+    let m = maps.get(pad);
+    if (!m || m.sig !== sig) {
+      m = { sig, rest: null, stats: [] };
+      for (let i = 0; i < pad.axes.length; i++) { const v = +pad.axes[i] || 0; m.stats.push({ lo: v, hi: v }); }
+      maps.set(pad, m);
+    }
+    return m;
+  }
+  function statPolarity(m, axis) {
+    const s = m.stats[axis];
+    if (!s) return 1;
+    return (s.hi + s.lo >= 0) ? 1 : -1;
+  }
+  function autoAxes(pad, m, forceCombined) {
+    const n = pad.axes.length, rest = m.rest || [];
+    const out = { steer: { axis: 0, min: -1, max: 1, center: 0 }, gas: null, brake: null, clutch: null, hand: null };
+    if (forceCombined) {
+      if (n > 1) {
+        out.gas = { axis: 1, kind: 'combined' };
+        const center = [];
+        for (let i = 2; i < n; i++) { const r = +rest[i] || 0; if (Math.abs(r) < 0.5) center.push(i); }
+        if (center.length) out.hand = { axis: center[0], kind: 'center', rest: +rest[center[0]] || 0 };
+      }
+      return out;
+    }
+    const extreme = [], center = [];
+    for (let i = 1; i < n; i++) {
+      const r = +rest[i] || 0;
+      if (Math.abs(r) >= 0.5) extreme.push({ axis: i, rest: r });
+      else center.push({ axis: i, rest: r });
+    }
+    let ei = 0;
+    for (const e of extreme) {
+      if (ei >= 3) break;
+      const full = e.rest > 0 ? -1 : 1;
+      out[['gas', 'brake', 'clutch'][ei++]] = { axis: e.axis, kind: 'extreme', rest: e.rest, full };
+    }
+    if (!out.gas && !out.brake) {
+      if (center.length === 1) {
+        out.gas = { axis: center[0].axis, kind: 'combined' };
+      } else if (center.length >= 2) {
+        out.gas = { axis: center[0].axis, kind: 'center', rest: center[0].rest };
+        out.brake = { axis: center[1].axis, kind: 'center', rest: center[1].rest };
+        if (center[2]) out.clutch = { axis: center[2].axis, kind: 'center', rest: center[2].rest };
+        if (center[3]) out.hand = { axis: center[3].axis, kind: 'center', rest: center[3].rest };
+      }
+    } else if (!out.hand && center.length) {
+      out.hand = { axis: center[0].axis, kind: 'center', rest: center[0].rest };
+    }
+    return out;
+  }
+
+  const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const clamp1 = (x) => (x < -1 ? -1 : x > 1 ? 1 : x);
+  function pedalLevel(pad, m, a) {
+    if (!a || !(a.axis >= 0) || a.axis >= pad.axes.length) return 0;
+    const v = +pad.axes[a.axis] || 0;
+    if (a.kind === 'extreme') {
+      return clamp01((a.rest - v) / Math.max(0.05, a.rest - a.full));
+    }
+    const dir = statPolarity(m, a.axis);
+    const rest = (a.rest || 0) * dir;
+    const d = clamp01((dir * v - rest) / Math.max(0.05, 1 - Math.max(0, rest)));
+    return d;
+  }
+  function readAxes(pad, m, axes) {
+    const sCfg = axes.steer || { axis: 0, min: -1, max: 1, center: 0 };
+    const si = sCfg.axis >= 0 && sCfg.axis < pad.axes.length ? sCfg.axis : 0;
+    const v = +pad.axes[si] || 0;
+    const center = +sCfg.center || 0, lo = Math.min(+sCfg.min, +sCfg.max), hi = Math.max(+sCfg.min, +sCfg.max);
+    let steer = 0;
+    if (v >= center) steer = (v - center) / Math.max(0.05, hi - center);
+    else steer = (v - center) / Math.max(0.05, center - lo);
+    steer = clamp1(steer);
+    return { steer, gas: axes.gas, brake: axes.brake, clutch: axes.clutch, hand: axes.hand };
+  }
+  function read(pad) {
+    if (!looksLikeWheel(pad)) return null;
+    const m = getMap(pad);
+    if (!m.rest) m.rest = Array.from(pad.axes, (x) => +x || 0);
+    for (let i = 0; i < pad.axes.length; i++) {
+      const v = +pad.axes[i] || 0, s = m.stats[i];
+      if (s) { if (v < s.lo) s.lo = v; if (v > s.hi) s.hi = v; }
+    }
+    const d = devCfg(pad);
+    let axes = null;
+    if (d.axes && typeof d.axes === 'object') {
+      const okSteer = d.axes.steer && d.axes.steer.axis < pad.axes.length;
+      axes = okSteer ? d.axes : null;
+    }
+    if (!axes) axes = autoAxes(pad, m, d.pedals === 'combined');
+    const r = readAxes(pad, m, axes);
+    const dead = num(store.dead, 0, 25, DEFAULTS.dead) / 100;
+    const lin = num(store.lin, 50, 150, DEFAULTS.lin) / 100;
+    const sens = num(store.sens, 50, 150, DEFAULTS.sens) / 100;
+    let steer = clamp1(r.steer * sens);
+    const mag = Math.abs(steer);
+    steer = mag <= dead ? 0 : Math.sign(steer) * Math.pow((mag - dead) / (1 - dead), lin);
+    if (d.invSteer) steer = -steer;
+    let throttle = 0, brake = 0, clutch = 0, handbrake = 0;
+    if (r.gas && r.gas.kind === 'combined') {
+      if (r.gas.axis < pad.axes.length) {
+        const v = (+pad.axes[r.gas.axis] || 0) * statPolarity(m, r.gas.axis);
+        throttle = clamp01(v);
+        brake = clamp01(-v);
+      }
+    } else {
+      throttle = pedalLevel(pad, m, r.gas);
+      brake = pedalLevel(pad, m, r.brake);
+    }
+    clutch = pedalLevel(pad, m, r.clutch);
+    handbrake = pedalLevel(pad, m, r.hand);
+    return { steer, throttle, brake, clutch, handbrake };
+  }
+  function resetRest(pad) {
+    const m = getMap(pad);
+    m.rest = Array.from(pad.axes, (x) => +x || 0);
+    for (let i = 0; i < pad.axes.length; i++) { const v = +pad.axes[i] || 0; m.stats[i] = { lo: v, hi: v }; }
+  }
+  function findWheelPad() {
+    let pads = [];
+    try { pads = Array.from(navigator.getGamepads?.() || []).filter((p) => p && p.connected); } catch {}
+    return pads.find((p) => looksLikeWheel(p) && RE_WHEEL.test(String(p.id || ''))) || pads.find(looksLikeWheel) || null;
+  }
+
+  window.SeverWheel = {
+    isWheel: looksLikeWheel,
+    read,
+    profileOf,
+    findPad: findWheelPad,
+    rawState(pad) {
+      if (!pad) return null;
+      const m = getMap(pad);
+      const d = devCfg(pad);
+      const r = read(pad);
+      return { r, rest: m.rest ? m.rest.slice() : [], stats: m.stats.map((s) => ({ lo: s.lo, hi: s.hi })), axes: (pad.axes || []).map((x) => +x || 0), cfg: d, store };
+    },
+    resetDevice(pad) {
+      if (!pad) return;
+      delete store.devices[devKey(pad)];
+      store.dead = DEFAULTS.dead; store.lin = DEFAULTS.lin; store.sens = DEFAULTS.sens;
+      saveStore();
+      resetRest(pad);
+    },
+    _save: saveStore,
+    _resetRest: resetRest
+  };
+
+  // ───────────── панель «Руль и педали» в «Управлении» ─────────────
+  const UI = { mounted: false, controls: null, timer: null, cal: null, msg: '', msgErr: false, msgAt: 0 };
+  function el(id) { return document.getElementById(id); }
+  function setText(node, text) { if (node && node.textContent !== text) node.textContent = text; }
+  function buildPanel(controls) {
+    const sec = document.createElement('section');
+    sec.id = 'wheelBox';
+    sec.innerHTML = `
+  <div class="padHeading"><span data-wl="Руль и педали"></span><span id="wheelStatus" role="status"></span></div>
+  <p id="wheelHelp" class="wheelHelp" data-wl="Поддерживаются рули и педали Logitech, Thrustmaster, Fanatec, Moza, Simagic и любые другие устройства Gamepad API. Force feedback браузер не передаёт."></p>
+  <div id="wheelInfo" hidden>
+   <div class="wheelDevice"><span data-wl="Устройство"></span>: <bdi id="wheelName" dir="ltr"></bdi><span id="wheelProfile" class="wheelProfile"></span></div>
+   <div id="wheelBars">
+    <div class="wheelBarRow"><span data-wl="Руль"></span><div class="wheelBar wheelBarCenter"><i id="wheelBarSteer"></i></div></div>
+    <div class="wheelBarRow"><span data-wl="Газ"></span><div class="wheelBar"><i id="wheelBarGas"></i></div></div>
+    <div class="wheelBarRow"><span data-wl="Тормоз"></span><div class="wheelBar"><i id="wheelBarBrake"></i></div></div>
+    <div class="wheelBarRow"><span data-wl="Сцепление"></span><div class="wheelBar"><i id="wheelBarClutch"></i></div></div>
+    <div class="wheelBarRow"><span data-wl="Ручник"></span><div class="wheelBar"><i id="wheelBarHand"></i></div></div>
+   </div>
+   <div id="wheelRaw" dir="ltr"></div>
+   <div id="wheelRows">
+    <label class="wheelRow"><span data-wl="Педали"></span><select id="wheelPedals"><option value="auto" data-wl="Авто"></option><option value="combined" data-wl="Общая ось (старые рули)"></option></select></label>
+    <label class="wheelRow"><span data-wl="Мёртвая зона руля"></span><input type="range" dir="ltr" id="wheelDead" min="0" max="20" step="1"><output id="wheelDeadOut"></output></label>
+    <label class="wheelRow"><span data-wl="Нелинейность руля"></span><input type="range" dir="ltr" id="wheelLin" min="50" max="150" step="5"><output id="wheelLinOut"></output></label>
+    <label class="wheelRow"><span data-wl="Чувствительность руля"></span><input type="range" dir="ltr" id="wheelSens" min="50" max="150" step="5"><output id="wheelSensOut"></output></label>
+    <label class="wheelRow wheelCheck"><input type="checkbox" id="wheelInv"><span data-wl="Инвертировать руль"></span></label>
+   </div>
+   <div class="wheelActions">
+    <button type="button" id="wheelCal" class="wheelBtn" data-wl="Калибровать"></button>
+    <button type="button" id="wheelReset" class="wheelBtn" data-wl="Сбросить настройки"></button>
+   </div>
+   <div id="wheelCalBox" hidden>
+    <p id="wheelCalStep"></p>
+    <div id="wheelCalLive" dir="ltr"></div>
+    <div class="wheelActions"><button type="button" id="wheelCalNext" class="wheelBtn wheelPrimary" data-wl="Далее"></button><button type="button" id="wheelCalSkip" class="wheelBtn" data-wl="Пропустить"></button><button type="button" id="wheelCalCancel" class="wheelBtn" data-wl="Отмена"></button></div>
+   </div>
+   <p id="wheelMsg" class="wheelMsg" role="status" hidden></p>
+  </div>`;
+    controls.appendChild(sec);
+    UI.mounted = true;
+    const setRange = (id, outId, val, suffix) => {
+      const inp = el(id); if (!inp) return;
+      inp.value = val;
+      inp.style.setProperty('--level', ((val - inp.min) / (inp.max - inp.min)) * 100 + '%');
+      setText(el(outId), val + (suffix || '%'));
+    };
+    setRange('wheelDead', 'wheelDeadOut', store.dead);
+    setRange('wheelLin', 'wheelLinOut', store.lin);
+    setRange('wheelSens', 'wheelSensOut', store.sens);
+    const pad0 = findWheelPad();
+    if (pad0) el('wheelInv').checked = !!devCfg(pad0).invSteer;
+    el('wheelDead').oninput = (e) => { store.dead = num(e.target.value, 0, 20, DEFAULTS.dead); saveStore(); setRange('wheelDead', 'wheelDeadOut', store.dead); };
+    el('wheelLin').oninput = (e) => { store.lin = num(e.target.value, 50, 150, DEFAULTS.lin); saveStore(); setRange('wheelLin', 'wheelLinOut', store.lin); };
+    el('wheelSens').oninput = (e) => { store.sens = num(e.target.value, 50, 150, DEFAULTS.sens); saveStore(); setRange('wheelSens', 'wheelSensOut', store.sens); };
+    el('wheelInv').onchange = (e) => { const p = findWheelPad(); if (p) { devCfg(p).invSteer = !!e.target.checked; saveStore(); } };
+    el('wheelPedals').onchange = (e) => {
+      const p = findWheelPad(); if (!p) return;
+      const d = devCfg(p); d.pedals = e.target.value === 'combined' ? 'combined' : 'auto'; delete d.axes; saveStore();
+      UI.cal = null; paintCal();
+    };
+    el('wheelReset').onclick = () => {
+      const p = findWheelPad();
+      window.SeverWheel.resetDevice(p);
+      setRange('wheelDead', 'wheelDeadOut', store.dead); setRange('wheelLin', 'wheelLinOut', store.lin); setRange('wheelSens', 'wheelSensOut', store.sens);
+      if (p) el('wheelInv').checked = false;
+      UI.cal = null; paintCal(); UI.msg = T('Сбросить настройки'); UI.msgErr = false; UI.msgAt = performance.now();
+    };
+    el('wheelCal').onclick = () => {
+      const p = findWheelPad();
+      if (!p) return;
+      UI.cal = { step: 0, data: { rest: null, steerAxis: 0 }, padKey: devKey(p), miss: false };
+      paintCal();
+    };
+    el('wheelCalCancel').onclick = () => { UI.cal = null; paintCal(); };
+    el('wheelCalNext').onclick = () => calNext(false);
+    el('wheelCalSkip').onclick = () => calNext(true);
+    applyWheelLabels();
+  }
+  function calStepText(step, miss) {
+    if (miss) return step === 1 || step === 2 ? T(step === 1 ? 'Калибровка: поверните руль до упора влево и нажмите «Далее»' : 'Калибровка: поверните руль до упора вправо и нажмите «Далее»') : T('Нажатие не обнаружено — нажмите сильнее или «Пропустить»');
+    switch (step) {
+      case 0: return T('Калибровка: отпустите руль по центру и нажмите «Далее»');
+      case 1: return T('Калибровка: поверните руль до упора влево и нажмите «Далее»');
+      case 2: return T('Калибровка: поверните руль до упора вправо и нажмите «Далее»');
+      case 3: return T('Калибровка: отпустите все педали и нажмите «Далее»');
+      case 4: return T('Калибровка: нажмите газ до упора и нажмите «Далее»');
+      case 5: return T('Калибровка: нажмите тормоз до упора и нажмите «Далее»');
+      case 6: return T('Калибровка: нажмите сцепление до упора (или «Пропустить»)');
+      case 7: return T('Калибровка: зажмите ручник до упора (или «Пропустить»)');
+    }
+    return '';
+  }
+  function paintCal() {
+    const box = el('wheelCalBox');
+    if (!box) return;
+    const c = UI.cal;
+    box.hidden = !c;
+    const btn = el('wheelCal');
+    if (btn) btn.setAttribute('aria-pressed', String(!!c));
+    if (!c) return;
+    setText(el('wheelCalStep'), calStepText(c.step, c.miss));
+    const skip = el('wheelCalSkip');
+    if (skip) skip.hidden = !(c.step >= 6);
+  }
+  function detectAxis(pad, rest, exclude) {
+    let best = -1, bestD = 0, bestV = 0;
+    for (let i = 0; i < pad.axes.length; i++) {
+      if (i === exclude) continue;
+      const v = +pad.axes[i] || 0;
+      const d = Math.abs(v - (rest[i] || 0));
+      if (d > bestD) { bestD = d; best = i; bestV = v; }
+    }
+    return { axis: best, delta: bestD, value: bestV };
+  }
+  function calNext(skip) {
+    const c = UI.cal;
+    if (!c) return;
+    const pad = findWheelPad();
+    if (!pad) { UI.cal = null; paintCal(); return; }
+    const v = Array.from(pad.axes, (x) => +x || 0);
+    const rest = c.data.rest || Array.from(pad.axes, (x) => +x || 0);
+    const steerAxis = 0;
+    const finish = () => {
+      const d = devCfg(pad);
+      const L = c.data.left, R = c.data.right, C = c.data.center;
+      const min = Math.min(L, R), max = Math.max(L, R);
+      const axes = {
+        steer: { axis: steerAxis, min, max: Math.max(max, min + 0.2), center: C },
+        gas: c.data.gas || null, brake: c.data.brake || null, clutch: c.data.clutch || null, hand: c.data.hand || null
+      };
+      d.axes = axes;
+      if (c.data.left > c.data.right) d.invSteer = true; else if (c.data.left < c.data.right) d.invSteer = false;
+      saveStore();
+      UI.cal = null;
+      UI.msg = T('Калибровка сохранена'); UI.msgErr = false; UI.msgAt = performance.now();
+      paintCal();
+    };
+    if (c.step === 0) { c.data.center = v[steerAxis]; c.step = 1; c.miss = false; paintCal(); return; }
+    if (c.step === 1) {
+      if (Math.abs(v[steerAxis] - c.data.center) < 0.15) { c.miss = true; c.step = 1; paintCal(); return; }
+      c.data.left = v[steerAxis]; c.step = 2; c.miss = false; paintCal(); return;
+    }
+    if (c.step === 2) {
+      if (Math.abs(v[steerAxis] - c.data.left) < 0.15) { c.miss = true; c.step = 2; paintCal(); return; }
+      c.data.right = v[steerAxis]; c.step = 3; c.miss = false; paintCal(); return;
+    }
+    if (c.step === 3) { c.data.rest = v.slice(); c.step = 4; c.miss = false; paintCal(); return; }
+    if (c.step >= 4 && c.step <= 7) {
+      const key = ['', '', '', '', 'gas', 'brake', 'clutch', 'hand'][c.step];
+      if (skip) {
+        if (c.step >= 6) { c.data[key] = null; c.step++; c.miss = false; if (c.step > 7) finish(); else paintCal(); return; }
+        return;
+      }
+      const hit = detectAxis(pad, rest, steerAxis);
+      if (hit.axis < 0 || hit.delta < 0.3) { c.miss = true; paintCal(); return; }
+      c.data[key] = { axis: hit.axis, kind: 'extreme', rest: rest[hit.axis] || 0, full: hit.value };
+      c.miss = false;
+      c.step++;
+      if (c.step > 7) finish(); else paintCal();
+    }
+  }
+  function paintWheelUI() {
+    if (!UI.mounted) return;
+    const sheet = el('keySheet');
+    const sec = el('wheelBox');
+    if (!sec || !sec.isConnected) return;
+    if (sec.offsetParent === null) return; // панель скрыта
+    const pad = findWheelPad();
+    const st = el('wheelStatus'), info = el('wheelInfo');
+    if (!pad) {
+      setText(st, T('Руль не найден — подключите руль или педали (Gamepad API)'));
+      st.classList.remove('connected');
+      if (info) info.hidden = true;
+      if (UI.cal) { UI.cal = null; paintCal(); }
+      return;
+    }
+    setText(st, T('Подключён'));
+    st.classList.add('connected');
+    if (info) info.hidden = false;
+    setText(el('wheelName'), String(pad.id || '').replace(/\s*\((?:STANDARD GAMEPAD|Vendor:).*$/i, ''));
+    setText(el('wheelProfile'), T('Профиль') + ': ' + profileOf(pad));
+    const r = read(pad) || { steer: 0, throttle: 0, brake: 0, clutch: 0, handbrake: 0 };
+    const barS = el('wheelBarSteer');
+    if (barS) { const x = Math.round(50 * r.steer); barS.style.left = 50 + Math.min(x, 0) + '%'; barS.style.width = Math.abs(x) + '%'; }
+    for (const [id, val] of [['wheelBarGas', r.throttle], ['wheelBarBrake', r.brake], ['wheelBarClutch', r.clutch], ['wheelBarHand', r.handbrake]]) {
+      const b = el(id); if (b) b.style.width = Math.round(val * 100) + '%';
+    }
+    const raw = pad.axes.map((x) => (+x || 0).toFixed(2)).join('  ');
+    setText(el('wheelRaw'), T('Оси') + ': ' + raw);
+    const d = devCfg(pad);
+    const ped = el('wheelPedals');
+    if (ped && document.activeElement !== ped) ped.value = d.pedals === 'combined' ? 'combined' : 'auto';
+    const inv = el('wheelInv');
+    if (inv && document.activeElement !== inv) inv.checked = !!d.invSteer;
+    if (UI.cal) {
+      const c = UI.cal;
+      setText(el('wheelCalStep'), calStepText(c.step, c.miss));
+      let extra = '';
+      if (c.step <= 3) extra = '  [' + (+pad.axes[0] || 0).toFixed(2) + ']';
+      else if (c.step <= 7) { const key = ['', '', '', '', 'gas', 'brake', 'clutch', 'hand'][c.step]; extra = '  ' + key.toUpperCase() + ': ' + pad.axes.map((x) => (+x || 0).toFixed(2)).join(' '); }
+      setText(el('wheelCalLive'), extra);
+    }
+    const msg = el('wheelMsg');
+    if (msg) {
+      const alive = UI.msg && performance.now() - UI.msgAt < 3500;
+      msg.hidden = !alive;
+      setText(msg, alive ? UI.msg : '');
+      msg.classList.toggle('isErr', !!UI.msgErr);
+    }
+  }
+  function applyWheelLabels() {
+    const sec = el('wheelBox');
+    if (!sec) return;
+    for (const n of sec.querySelectorAll('[data-wl]')) setText(n, T(n.dataset.wl));
+    paintCal();
+    paintWheelUI();
+  }
+  window.SeverWheelUI = {
+    mount(controls) {
+      if (UI.mounted && document.getElementById('wheelBox')) return;
+      if (!controls || !controls.appendChild) return;
+      buildPanel(controls);
+      if (!UI.timer) UI.timer = setInterval(paintWheelUI, 70);
+    },
+    labels() { applyWheelLabels(); }
+  };
+})();
+</script>
+<script id="severOnline">
+(() => {
+  'use strict';
+  /* Северный лес — онлайн-гонка по сети (клиент).
+     Общается с sever-сервером (server.js) по WebSocket: комнаты по коду, до 8 игроков,
+     общий сид трассы, синхронизация машин, чат, финиш. Основной скрипт игры даёт мост window.SeverDrive. */
+  const LANGS = ['ru', 'en', 'de', 'fr', 'es', 'pt', 'ar', 'ja', 'zh'];
+  const ROWS = {
+    'Онлайн-гонка': ['Online race', 'Online-Rennen', 'Course en ligne', 'Carrera en línea', 'Corrida online', 'سباق عبر الإنترنت', 'オンラインレース', '在线比赛'],
+    'Играйте по сети: создайте комнату и позовите друзей по коду — или войдите в комнату друга. Сервер запускается вместе с exe или командой node server.js рядом с игрой.': ['Play over the network: create a room and invite friends by code — or join a friend\'s room. The server starts together with the exe or with node server.js next to the game.', 'Spielt im Netzwerk: erstellt einen Raum und ladet Freunde per Code ein — oder tretet einem Raum bei. Der Server startet zusammen mit der exe oder mit node server.js neben dem Spiel.', 'Jouez en réseau : créez une salle et invitez vos amis avec un code — ou rejoignez la salle d\'un ami. Le serveur se lance avec le bouton « Créer une course » dans l\'exe ou avec node server.js à côté du jeu.', 'Juega en red: crea una sala e invita a tus amigos con un código — o únete a la sala de un amigo. El servidor se inicia junto con el exe o con node server.js junto al juego.', 'Jogue em rede: crie uma sala e chame os amigos por código — ou entre na sala de um amigo. O servidor inicia junto com o exe ou com node server.js ao lado do jogo.', 'العب عبر الشبكة: أنشئ غرفة وادعُ أصدقاءك بالرمز — أو انضم إلى غرفة صديق. يبدأ الخادم مع exe أو بالأمر node server.js بجوار اللعبة.', 'ネットワーク対戦：ルームを作ってコードで友達を招待するか、友達のルームに参加します。サーバーは exe と一緒に起動するか、ゲームの隣で node server.js を実行して起動します。', '联机游玩：创建房间并用代码邀请好友，或加入好友的房间。服务器随 exe 一起启动，或在游戏旁运行 node server.js 启动。'],
+    'Сервер': ['Server', 'Server', 'Serveur', 'Servidor', 'Servidor', 'الخادم', 'サーバー', '服务器'],
+    'Ваше имя': ['Your name', 'Dein Name', 'Votre nom', 'Tu nombre', 'Seu nome', 'اسمك', 'あなたの名前', '你的名字'],
+    'Создать комнату': ['Create room', 'Raum erstellen', 'Créer une salle', 'Crear sala', 'Criar sala', 'إنشاء غرفة', 'ルームを作成', '创建房间'],
+    'Код комнаты': ['Room code', 'Raumcode', 'Code de la salle', 'Código de sala', 'Código da sala', 'رمز الغرفة', 'ルームコード', '房间代码'],
+    'Войти': ['Join', 'Beitreten', 'Rejoindre', 'Entrar', 'Entrar', 'انضمام', '参加', '加入'],
+    'Копировать': ['Copy', 'Kopieren', 'Copier', 'Copiar', 'Copiar', 'نسخ', 'コピー', '复制'],
+    'Скопировано': ['Copied', 'Kopiert', 'Copié', 'Copiado', 'Copiado', 'تم النسخ', 'コピーしました', '已复制'],
+    'Игроки': ['Players', 'Spieler', 'Joueurs', 'Jugadores', 'Jogadores', 'اللاعبون', 'プレイヤー', '玩家'],
+    'хост': ['host', 'Host', 'hôte', 'anfitrión', 'anfitrião', 'المضيف', 'ホスト', '房主'],
+    'вы': ['you', 'du', 'vous', 'tú', 'você', 'أنت', 'あなた', '你'],
+    'не в сети': ['offline', 'offline', 'hors ligne', 'desconectado', 'offline', 'غير متصل', 'オフライン', '离线'],
+    'Чат': ['Chat', 'Chat', 'Chat', 'Chat', 'Chat', 'الدردشة', 'チャット', '聊天'],
+    'Сообщение…': ['Message…', 'Nachricht…', 'Message…', 'Mensaje…', 'Mensagem…', 'رسالة…', 'メッセージ…', '消息…'],
+    'Бесконечное ралли (общий сид)': ['Endless rally (shared seed)', 'Endlose Rallye (gemeinsamer Seed)', 'Rallye infinie (graine partagée)', 'Rally infinito (semilla compartida)', 'Rali infinito (semente compartilhada)', 'رالي لا نهائي (بذرة مشتركة)', '無限ラリー（共通シード）', '无限拉力（共享种子）'],
+    'Спринт': ['Sprint', 'Sprint', 'Sprint', 'Sprint', 'Sprint', 'سبرينت', 'スプリント', '冲刺赛'],
+    'Ралли': ['Rally', 'Rallye', 'Rallye', 'Rally', 'Rali', 'رالي', 'ラリー', '拉力赛'],
+    'Начать гонку': ['Start race', 'Rennen starten', 'Lancer la course', 'Iniciar carrera', 'Iniciar corrida', 'بدء السباق', 'レース開始', '开始比赛'],
+    'Новый заезд': ['New race', 'Neues Rennen', 'Nouvelle course', 'Nueva carrera', 'Nova corrida', 'سباق جديد', '新しいレース', '新一场比赛'],
+    'Выйти': ['Leave', 'Verlassen', 'Quitter', 'Salir', 'Sair', 'مغادرة', '退出', '离开'],
+    'Ждём, пока хост начнёт гонку…': ['Waiting for the host to start the race…', 'Warten auf den Host…', 'En attente du lancement par l\'hôte…', 'Esperando a que el anfitrión inicie la carrera…', 'Aguardando o anfitrião iniciar a corrida…', 'بانتظار بدء المضيف للسباق…', 'ホストがレースを開始するのを待っています…', '等待房主开始比赛…'],
+    'Ждём хоста…': ['Waiting for the host…', 'Warten auf den Host…', 'En attente de l\'hôte…', 'Esperando al anfitrión…', 'Aguardando o anfitrião…', 'بانتظار المضيف…', 'ホストを待っています…', '等待房主…'],
+    'Подключение…': ['Connecting…', 'Verbinden…', 'Connexion…', 'Conectando…', 'Conectando…', 'جارٍ الاتصال…', '接続中…', '连接中…'],
+    'Не удалось подключиться к серверу': ['Could not connect to the server', 'Verbindung zum Server fehlgeschlagen', 'Impossible de se connecter au serveur', 'No se pudo conectar al servidor', 'Não foi possível conectar ao servidor', 'تعذر الاتصال بالخادم', 'サーバーに接続できませんでした', '无法连接到服务器'],
+    'Комната не найдена': ['Room not found', 'Raum nicht gefunden', 'Salle introuvable', 'Sala no encontrada', 'Sala não encontrada', 'الغرفة غير موجودة', 'ルームが見つかりません', '未找到房间'],
+    'Комната заполнена (до 8 игроков)': ['Room is full (up to 8 players)', 'Raum ist voll (bis zu 8 Spieler)', 'Salle complète (8 joueurs max)', 'Sala llena (hasta 8 jugadores)', 'Sala cheia (até 8 jogadores)', 'الغرفة ممتلئة (حتى 8 لاعبين)', 'ルームが満員です（最大8人）', '房间已满（最多8名玩家）'],
+    'Переподключение…': ['Reconnecting…', 'Verbinde neu…', 'Reconnexion…', 'Reconectando…', 'Reconectando…', 'جارٍ إعادة الاتصال…', '再接続中…', '正在重新连接…'],
+    'Соединение потеряно': ['Connection lost', 'Verbindung verloren', 'Connexion perdue', 'Conexión perdida', 'Conexão perdida', 'انقطع الاتصال', '接続が切れました', '连接已断开'],
+    'Приготовьтесь…': ['Get ready…', 'Bereit machen…', 'Préparez-vous…', 'Prepárense…', 'Prepare-se…', 'استعد…', '準備してください…', '准备…'],
+    'СТАРТ!': ['GO!', 'LOS!', 'PARTEZ !', '¡YA!', 'VAI!', 'انطلق!', 'スタート！', '开始！'],
+    'Вы финишировали: {0}': ['You finished: {0}', 'Du bist gefinished: {0}', 'Vous avez terminé : {0}', 'Has terminado: {0}', 'Você terminou: {0}', 'لقد أنهيت السباق: {0}', 'ゴール：{0}', '你已完成：{0}'],
+    'Ожидание остальных…': ['Waiting for the others…', 'Warten auf die anderen…', 'En attente des autres…', 'Esperando a los demás…', 'Aguardando os outros…', 'بانتظار الآخرين…', '他のプレイヤーを待っています…', '等待其他玩家…'],
+    'Гонка уже идёт — вы стартуете с начала трассы': ['The race is already running — you start from the beginning of the track', 'Das Rennen läuft bereits — du startest am Streckenanfang', 'La course est déjà en cours — vous partez du début du parcours', 'La carrera ya está en marcha — empiezas desde el inicio del trazado', 'A corrida já está em andamento — você começa do início da pista', 'السباق جارٍ بالفعل — ستبدأ من بداية المسار', 'レースは進行中です — コースの最初からスタートします', '比赛已在进行——你将从赛道起点出发'],
+    'Загрузка трассы…': ['Loading the track…', 'Strecke wird geladen…', 'Chargement du circuit…', 'Cargando el trazado…', 'Carregando a pista…', 'جارٍ تحميل المسار…', 'コースを読み込み中…', '正在加载赛道…'],
+    'Ошибка сервера': ['Server error', 'Serverfehler', 'Erreur du serveur', 'Error del servidor', 'Erro do servidor', 'خطأ في الخادم', 'サーバーエラー', '服务器错误'],
+    'Хост запустил новый заезд': ['The host started a new race', 'Der Host hat ein neues Rennen gestartet', 'L\'hôte a lancé une nouvelle course', 'El anfitrión inició una nueva carrera', 'O anfitrião iniciou uma nova corrida', 'بدأ المضيف سباقًا جديدًا', 'ホストが新しいレースを開始しました', '房主开始了新一场比赛'],
+    'Сервер': ['Server', 'Server', 'Serveur', 'Servidor', 'Servidor', 'الخادم', 'サーバー', '服务器'],
+    'Игрок': ['Player', 'Spieler', 'Joueur', 'Jugador', 'Jogador', 'لاعب', 'プレイヤー', '玩家'],
+    'Онлайн': ['Online', 'Online', 'En ligne', 'En línea', 'Online', 'عبر الإنترنت', 'オンライン', '在线']
+  };
+  const MODE_NAMES = { bmw: 'BMW E34', evo: 'Lancer Evolution IX', subaru: 'Subaru Impreza WRC', audi: 'Audi Quattro', lancia: 'Lancia Delta HF' };
+  function lang() {
+    const raw = String(document.documentElement.lang || 'ru').toLowerCase().split('-')[0];
+    return LANGS.includes(raw) ? raw : 'ru';
+  }
+  function T(key, ...args) {
+    const row = ROWS[key];
+    let s;
+    if (!row) s = key;
+    else {
+      const i = LANGS.indexOf(lang());
+      s = i <= 0 ? key : (row[i - 1] || row[0] || key);
+    }
+    if (args.length) s = s.replace(/\{(\d+)\}/g, (_, i) => String(args[i]));
+    return s;
+  }
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtTime = (t) => {
+    t = Math.max(0, +t || 0);
+    const m = Math.floor(t / 60), sec = t - m * 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec.toFixed(2);
+  };
+
+  const SESSION_KEY = 'sever.online.session';
+  const NAME_KEY = 'sever.online.name';
+  const SERVER_KEY = 'sever.online.server';
+  const CLIENT_KEY = 'sever.online.client';
+  let clientId = '';
+  try { clientId = sessionStorage.getItem(CLIENT_KEY) || ''; } catch {}
+  if (!/^[a-zA-Z0-9_-]{6,40}$/.test(clientId)) {
+    clientId = (window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 24);
+    try { sessionStorage.setItem(CLIENT_KEY, clientId); } catch {}
+  }
+
+  let ws = null, wsUrlUsed = '', room = null, myId = '', session = null;
+  let connecting = false, reconnectTimer = null, reconnectTries = 0, navigating = false;
+  let states = {}, finishes = {}, chatLog = [], lastStateList = [];
+  let localSt = null, gridStarted = false, finishedSent = false, finishInfo = null;
+  let raceTimer = null, hudAt = 0, toastSeq = 0;
+
+  function loadSession() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+      return s && typeof s === 'object' && s.code && s.server && s.raceId ? s : null;
+    } catch { return null; }
+  }
+  function saveSession(s) {
+    try { if (s) sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); else sessionStorage.removeItem(SESSION_KEY); } catch {}
+  }
+  session = loadSession();
+
+  function raceHash(s) { return s.endless ? '#rally=' + s.seed : '#sprint'; }
+  function hardNavigate(target) {
+    const base = location.pathname + location.search;
+    const i = target.indexOf('#');
+    const tBase = i >= 0 ? target.slice(0, i) : target;
+    const tHash = i >= 0 ? target.slice(i) : '';
+    if (tBase !== base) { location.replace(target); return; }
+    try { history.replaceState(null, '', base + tHash); } catch {}
+    location.reload();
+  }
+  function normalizeServer(input) {
+    let v = String(input || '').trim();
+    if (!v) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'ws://' + v;
+    let u;
+    try { u = new URL(v); } catch { return ''; }
+    if (u.protocol === 'http:') u.protocol = 'ws:';
+    else if (u.protocol === 'https:') u.protocol = 'wss:';
+    else if (u.protocol !== 'ws:' && u.protocol !== 'wss:') return '';
+    if (!u.pathname || u.pathname === '/') u.pathname = '/ws';
+    return u.toString();
+  }
+  function defaultServer() {
+    try { const saved = localStorage.getItem(SERVER_KEY); if (saved) return saved; } catch {}
+    const h = location.hostname, p = location.port, proto = location.protocol;
+    if ((proto === 'http:' || proto === 'https:') && h && p && p !== '8765' && p !== '8766') return (proto === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+    return 'ws://127.0.0.1:34134/ws';
+  }
+  function shareAddr(wsUrl) {
+    try { const u = new URL(wsUrl); return u.host; } catch { return wsUrl; }
+  }
+  function profile() {
+    let car = 'bmw', color = '#8a8f98';
+    try {
+      const d = window.SeverDrive;
+      if (d && typeof d.profile === 'function') {
+        const p = d.profile();
+        if (p) { if (p.car) car = p.car; if (p.color) color = p.color; }
+      } else {
+        const c = localStorage.getItem('sever.car');
+        if (c) car = c;
+      }
+    } catch {}
+    let name = 'Игрок';
+    try { name = localStorage.getItem(NAME_KEY) || name; } catch {}
+    const el = $('olName');
+    if (el && el.value.trim() && !$('online')?.hidden) name = el.value.trim();
+    return { name: String(name).slice(0, 14), car, color };
+  }
+
+  function send(obj) {
+    if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(obj)); return true; } catch {} }
+    return false;
+  }
+  function openSocket(url) {
+    return new Promise((resolve, reject) => {
+      let sock;
+      try { sock = new WebSocket(url); } catch (e) { reject(e); return; }
+      let settled = false;
+      const timer = setTimeout(() => { if (!settled) { settled = true; try { sock.close(); } catch {} reject(new Error('timeout')); } }, 7000);
+      sock.onopen = () => { if (settled) { try { sock.close(); } catch {} return; } settled = true; clearTimeout(timer); resolve(sock); };
+      sock.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error('connect')); } };
+      sock.onclose = () => { if (!settled) { settled = true; clearTimeout(timer); reject(new Error('connect')); } };
+    });
+  }
+  function bindSocket(sock) {
+    sock.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch { return; } handleMessage(m); };
+    sock.onclose = () => { if (ws === sock) { ws = null; onSocketDown(); } };
+    sock.onerror = () => {};
+  }
+  function wsOpen() { return !!(ws && ws.readyState === 1); }
+
+  // ───────────── входящие сообщения ─────────────
+  function handleMessage(m) {
+    if (!m || typeof m !== 'object') return;
+    switch (m.t) {
+      case 'ping': send({ t: 'pong' }); break;
+      case 'pong': break;
+      case 'err': onServerErr(m); break;
+      case 'room': handleRoom(m); break;
+      case 'race': handleRaceMsg(m); break;
+      case 'states': onStates(m); break;
+      case 'fin':
+        if (m.id && m.finish) { finishes[m.id] = m.finish; const p = room && room.players && room.players.find((x) => x.id === m.id); if (p) p.finish = m.finish; }
+        break;
+      case 'chat': onChat(m); break;
+      case 'left': break;
+    }
+  }
+  function onServerErr(m) {
+    const map = { noRoom: 'Комната не найдена', full: 'Комната заполнена (до 8 игроков)', notHost: 'Ошибка сервера' };
+    const text = T(map[m.msg] || 'Ошибка сервера');
+    if (session) {
+      toast(text, 3500);
+      if (m.msg === 'noRoom') setTimeout(() => exitToMenu(), 1800);
+    } else {
+      setLobbyMsg(text, true);
+      connecting = false;
+      updateButtons();
+    }
+  }
+  function handleRoom(m) {
+    const prevPhase = room && room.phase;
+    room = m; myId = m.you || myId;
+    if (Array.isArray(m.players)) {
+      for (const p of m.players) { if (p.finish) finishes[p.id] = p.finish; else if (!p.finish) delete finishes[p.id]; }
+    }
+    if (session) {
+      if (m.phase === 'racing' && m.race) {
+        if (m.race.raceId !== session.raceId) { adoptRace(m.race, m.code); return; }
+        if (prevPhase && prevPhase !== 'racing') toast(T('Хост запустил новый заезд'), 2500);
+      } else if (m.phase === 'lobby') {
+        // хост вернул комнату в лобби — выходим из заезда в меню
+        if (!navigating) { navigating = true; saveSession(null); setTimeout(() => hardNavigate(location.pathname + location.search), 300); }
+        return;
+      }
+      applyPeers();
+      return;
+    }
+    if (m.phase === 'racing' && m.race) { adoptRace(m.race, m.code); return; }
+    showLobby();
+  }
+  function handleRaceMsg(m) {
+    if (!m.race) return;
+    if (session) { if (m.race.raceId !== session.raceId) adoptRace(m.race, m.code); return; }
+    if (room) adoptRace(m.race, m.code);
+  }
+  function adoptRace(race, code) {
+    if (navigating) return;
+    navigating = true;
+    const prof = profile();
+    const next = {
+      server: wsUrlUsed || (session && session.server) || normalizeServer($('olServer')?.value || defaultServer()),
+      code: code || (session && session.code) || (room && room.code),
+      raceId: race.raceId, endless: !!race.endless, seed: race.seed, startAt: race.startAt, name: prof.name
+    };
+    saveSession(next);
+    session = next;
+    try { localStorage.setItem(SERVER_KEY, next.server); } catch {}
+    setTimeout(() => hardNavigate(location.pathname + location.search + raceHash(next)), 60);
+  }
+  function onStates(m) {
+    if (!session || m.raceId !== session.raceId) return;
+    const list = Array.isArray(m.list) ? m.list : [];
+    lastStateList = list;
+    const map = {};
+    for (const s of list) if (s && s.id) map[s.id] = s;
+    states = map;
+    applyPeers();
+  }
+  function applyPeers() {
+    try {
+      const d = window.SeverDrive;
+      if (!d || typeof d.setPeers !== 'function') return;
+      const online = new Set(((room && room.players) || []).filter((p) => p.online).map((p) => p.id));
+      const list = [];
+      for (const s of lastStateList) {
+        if (!s || !s.id || s.id === myId) continue;
+        if (room && !online.has(s.id)) continue;
+        const p = room && room.players.find((x) => x.id === s.id);
+        if (!p) continue;
+        list.push({ id: s.id, name: p.name, car: p.car, color: p.color, s: s.s, x: s.x, body: s.body, speed: s.speed, t: s.t, dist: s.dist, mode: s.mode, brake: s.brk, hand: s.hb });
+      }
+      d.setPeers(list);
+    } catch {}
+  }
+  function onChat(m) {
+    if (!m || !m.text) return;
+    chatLog.push({ id: m.id, name: m.name, text: m.text });
+    if (chatLog.length > 60) chatLog.shift();
+    const panelOpen = $('online') && !$('online').hidden;
+    if (panelOpen) renderChat();
+    else toast(String(m.name || '') + ': ' + String(m.text), 4500);
+  }
+
+  // ───────────── переподключение ─────────────
+  function onSocketDown() {
+    if (session) {
+      setHudConn(T('Переподключение…'));
+      scheduleReconnect();
+    } else if (room) {
+      room = null;
+      showConnect();
+      setLobbyMsg(T('Соединение потеряно'), true);
+      updateButtons();
+    }
+  }
+  function scheduleReconnect() {
+    if (reconnectTimer || !session) return;
+    const delay = Math.min(4000, 700 + (reconnectTries++) * 350);
+    reconnectTimer = setTimeout(() => { reconnectTimer = null; if (session) connectRace(); }, delay);
+  }
+  async function connectRace() {
+    if (connecting || !session) return;
+    connecting = true;
+    const url = session.server;
+    try {
+      const sock = await openSocket(url);
+      if (!session) { try { sock.close(); } catch {} connecting = false; return; }
+      if (ws) { try { ws.onclose = null; ws.close(); } catch {} }
+      ws = sock; wsUrlUsed = url; bindSocket(sock);
+      reconnectTries = 0;
+      const p = profile();
+      send({ t: 'join', code: session.code, clientId, name: session.name || p.name, car: p.car, color: p.color });
+      setHudConn('');
+    } catch (e) {
+      setHudConn(T('Переподключение…'));
+      scheduleReconnect();
+    } finally {
+      connecting = false;
+    }
+  }
+
+  // ───────────── интерфейс: общее ─────────────
+  function applyLabels(rootEl) {
+    const scope = rootEl || document;
+    for (const n of scope.querySelectorAll('[data-ol]')) n.textContent = T(n.dataset.ol);
+    for (const n of scope.querySelectorAll('[data-olp]')) n.placeholder = T(n.dataset.olp);
+  }
+  function setLobbyMsg(text, err) {
+    for (const id of ['olMsg', 'olLobbyMsg']) {
+      const el = $(id);
+      if (!el) continue;
+      el.textContent = text || '';
+      el.hidden = !text;
+      el.classList.toggle('isErr', !!err);
+    }
+  }
+  function updateButtons() {
+    const busy = connecting;
+    const c = $('olCreate'), j = $('olJoin');
+    if (c) c.disabled = busy;
+    if (j) j.disabled = busy;
+  }
+  function showView(which) {
+    const el = $('online');
+    if (!el) return;
+    el.hidden = false;
+    document.body.classList.add('onlineOpen');
+    $('olConnect').hidden = which !== 'connect';
+    $('olLobby').hidden = which !== 'lobby';
+    const ar = lang() === 'ar';
+    el.dir = ar ? 'rtl' : 'ltr';
+  }
+  function showConnect() {
+    applyLabels($('online'));
+    const srv = $('olServer');
+    if (srv && !srv.value) srv.value = defaultServer();
+    const nm = $('olName');
+    if (nm && !nm.value) { try { nm.value = localStorage.getItem(NAME_KEY) || ''; } catch {} }
+    showView('connect');
+    updateButtons();
+    const code = $('olCode'); if (code) code.value = '';
+    setLobbyMsg('');
+  }
+  function renderLobby() {
+    if (!room) return;
+    const isHost = room.host === myId;
+    const codeEl = $('olRoomCode'); if (codeEl) codeEl.textContent = room.code;
+    const addrEl = $('olRoomAddr'); if (addrEl) addrEl.textContent = shareAddr(wsUrlUsed || session?.server || '');
+    const list = $('olPlayers');
+    if (list) {
+      list.textContent = '';
+      for (const p of room.players) {
+        const row = document.createElement('div');
+        row.className = 'olPlayer' + (p.id === myId ? ' isMe' : '') + (p.online ? '' : ' isOff');
+        row.dataset.id = p.id;
+        const tags = [];
+        if (p.id === room.host) tags.push(T('хост'));
+        if (p.id === myId) tags.push(T('вы'));
+        if (!p.online) tags.push(T('не в сети'));
+        row.innerHTML = '<span class="olDot"></span><b>' + esc(p.name) + '</b><span class="olCar">' + esc(MODE_NAMES[p.car] || p.car) + '</span><span class="olTags">' + esc(tags.join(' · ')) + '</span>';
+        list.appendChild(row);
+      }
+    }
+    const start = $('olStart'), again = $('olAgain2'), wait = $('olWaitHost'), endlessRow = $('olEndlessRow');
+    if (start) start.hidden = !isHost;
+    if (again) again.hidden = !isHost;
+    if (endlessRow) endlessRow.hidden = !isHost;
+    if (wait) wait.hidden = isHost;
+    renderChat();
+  }
+  function renderChat() {
+    const log = $('olChatLog');
+    if (!log) return;
+    log.textContent = '';
+    for (const c of chatLog.slice(-30)) {
+      const line = document.createElement('div');
+      line.className = 'olChatLine';
+      line.innerHTML = '<b>' + esc(c.name) + ':</b> ' + esc(c.text);
+      log.appendChild(line);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  function showLobby() {
+    showView('lobby');
+    setLobbyMsg('');
+    renderLobby();
+  }
+  function toast(text, ms) {
+    const box = $('olToasts');
+    if (!box) return;
+    const item = document.createElement('div');
+    item.className = 'olToast';
+    item.dataset.seq = String(++toastSeq);
+    item.textContent = text;
+    box.appendChild(item);
+    while (box.children.length > 4) box.firstChild.remove();
+    setTimeout(() => { try { item.remove(); } catch {} }, ms || 4000);
+  }
+
+  async function doConnect(msg) {
+    if (connecting) return;
+    const raw = $('olServer')?.value || '';
+    const url = normalizeServer(raw);
+    if (!url) { setLobbyMsg(T('Не удалось подключиться к серверу'), true); return; }
+    const nameEl = $('olName');
+    const name = (nameEl && nameEl.value.trim() ? nameEl.value.trim() : T('Игрок')).slice(0, 14);
+    if (nameEl) nameEl.value = name;
+    try { localStorage.setItem(NAME_KEY, name); } catch {}
+    try { localStorage.setItem(SERVER_KEY, url); } catch {}
+    connecting = true; updateButtons(); setLobbyMsg(T('Подключение…'));
+    try {
+      const sock = await openSocket(url);
+      if (ws) { try { ws.onclose = null; ws.close(); } catch {} }
+      ws = sock; wsUrlUsed = url; bindSocket(sock);
+      room = null; states = {}; finishes = {}; chatLog = []; lastStateList = [];
+      const prof = profile();
+      send(Object.assign({ t: msg.t, clientId, name, car: prof.car, color: prof.color }, msg.code ? { code: msg.code } : {}));
+    } catch (e) {
+      setLobbyMsg(T('Не удалось подключиться к серверу'), true);
+    } finally {
+      connecting = false; updateButtons();
+    }
+  }
+  function leaveAndClose(reloadToMenu) {
+    const hadSession = !!session;
+    try { if (wsOpen()) send({ t: 'leave' }); } catch {}
+    try { if (ws) { ws.onclose = null; ws.close(); } } catch {}
+    ws = null; room = null; myId = ''; states = {}; finishes = {}; lastStateList = []; localSt = null; chatLog = [];
+    finishInfo = null; finishedSent = false; gridStarted = false;
+    window.__severOnlineLock = false;
+    const el = $('online'); if (el) el.hidden = true;
+    document.body.classList.remove('onlineOpen');
+    const hud = $('olHud'); if (hud) hud.hidden = true;
+    const cnt = $('olCount'); if (cnt) cnt.hidden = true;
+    if (session) { saveSession(null); session = null; }
+    try { const d = window.SeverDrive; if (d && d.setPeers) d.setPeers([]); } catch {}
+    if (hadSession && reloadToMenu) exitToMenu();
+  }
+  function exitToMenu() {
+    saveSession(null);
+    session = null;
+    try { hardNavigate(location.pathname + location.search); } catch { location.hash = ''; }
+  }
+  function openPanel() {
+    const el = $('online');
+    if (!el || !el.hidden) return;
+    if (session) return;
+    showConnect();
+    const c = $('olCreate'); if (c) c.focus({ preventScroll: true });
+  }
+
+  // ───────────── интерфейс: заезд ─────────────
+  function setHudConn(text) {
+    const el = $('olHudConn');
+    if (el) { el.textContent = text || ''; el.hidden = !text; }
+  }
+  function startRaceUI() {
+    const el = $('olHud');
+    if (el) { applyLabels(el); el.hidden = false; }
+    setHudConn(T('Подключение…'));
+    if (!raceTimer) raceTimer = setInterval(raceTick, 80);
+  }
+  function localDriveState() {
+    try {
+      const d = window.SeverDrive;
+      if (!d || typeof d.state !== 'function') return null;
+      const st = d.state();
+      if (!st || typeof st !== 'object') return null;
+      return st;
+    } catch { return null; }
+  }
+  function raceTick() {
+    if (!session) return;
+    const now = Date.now();
+    const drive = window.SeverDrive;
+    if (drive) {
+      if (!gridStarted) {
+        gridStarted = true;
+        try { drive.startGrid(); } catch {}
+      }
+      localSt = localDriveState();
+      const locked = now < session.startAt;
+      window.__severOnlineLock = locked;
+      if (wsOpen() && room && room.race && room.race.raceId === session.raceId && !locked && localSt) {
+        send({ t: 'state', d: { s: localSt.s, x: localSt.x, body: localSt.body, speed: localSt.speed, t: localSt.t, dist: localSt.dist, mode: localSt.mode, brk: localSt.brake, hb: localSt.handbrake ? 1 : 0 } });
+        if (!session.endless && localSt.mode === 'done' && !finishedSent) {
+          finishedSent = true;
+          finishInfo = { time: localSt.t, dist: localSt.dist };
+          send({ t: 'finish', time: localSt.t, dist: localSt.dist });
+        }
+      }
+    } else {
+      window.__severOnlineLock = now < session.startAt;
+    }
+    paintCountdown(now);
+    renderHUD();
+  }
+  function paintCountdown(now) {
+    const el = $('olCount');
+    if (!el) return;
+    const num = $('olCountNum'), sub = $('olCountSub');
+    const left = session.startAt - now;
+    if (!room || !room.race) {
+      el.hidden = false;
+      num.textContent = '…';
+      sub.textContent = T('Загрузка трассы…');
+      return;
+    }
+    if (left > 0) {
+      el.hidden = false;
+      const secs = Math.ceil(left / 1000);
+      num.textContent = secs <= 10 ? String(secs) : '…';
+      sub.textContent = T('Приготовьтесь…');
+    } else if (now - session.startAt < 1300) {
+      el.hidden = false;
+      num.textContent = T('СТАРТ!');
+      sub.textContent = '';
+      el.classList.add('isGo');
+    } else if (!el.hidden) {
+      el.hidden = true;
+      el.classList.remove('isGo');
+    }
+  }
+  function renderHUD() {
+    const hud = $('olHud');
+    if (!hud || hud.hidden || !session) return;
+    const now = performance.now();
+    if (now - hudAt < 160) return;
+    hudAt = now;
+    const isHost = !!(room && room.host === myId);
+    const codeEl = $('olHudCode');
+    if (codeEl) codeEl.textContent = session.code + ' · ' + T(session.endless ? 'Ралли' : 'Спринт') + (session.endless ? ' · ' + session.seed : '');
+    const listEl = $('olHudList');
+    if (listEl) {
+      const rows = [];
+      const players = (room && room.players) || [];
+      for (const p of players) {
+        const st = p.id === myId ? localSt : states[p.id];
+        const fin = finishes[p.id] || p.finish || null;
+        rows.push({ id: p.id, name: p.name, me: p.id === myId, online: p.online || p.id === myId, dist: st && Number.isFinite(st.dist) ? st.dist : 0, time: fin && Number.isFinite(fin.time) ? fin.time : null });
+      }
+      rows.sort((a, b) => {
+        if (!session.endless) {
+          if (a.time != null && b.time != null) return a.time - b.time;
+          if (a.time != null) return -1;
+          if (b.time != null) return 1;
+        }
+        return b.dist - a.dist;
+      });
+      let html = '';
+      rows.forEach((r, i) => {
+        let val;
+        if (r.time != null) val = fmtTime(r.time);
+        else val = Math.max(0, Math.floor(r.dist)) + ' m';
+        if (r.time == null && session.endless) val = Math.max(0, Math.floor(r.dist)) + ' m';
+        html += '<li class="' + (r.me ? 'isMe ' : '') + (r.online ? '' : 'isOff ') + (r.time != null ? 'isFin' : '') + '"><span class="olRank">' + (i + 1) + '</span><span class="olName">' + esc(r.name) + '</span><span class="olVal" dir="ltr">' + esc(val) + '</span></li>';
+      });
+      if (!rows.length) html = '<li class="olEmpty">' + esc(T('Подключение…')) + '</li>';
+      if (listEl.dataset.html !== html) { listEl.innerHTML = html; listEl.dataset.html = html; }
+    }
+    const banner = $('olHudBanner'), again = $('olAgain');
+    if (banner) {
+      let text = '';
+      if (finishInfo) text = T('Вы финишировали: {0}', fmtTime(finishInfo.time)) + (isHost ? '' : ' · ' + T('Ждём хоста…'));
+      else if (!session.endless && isHost && Object.keys(finishes).length) text = T('Ожидание остальных…');
+      banner.textContent = text;
+      banner.hidden = !text;
+    }
+    if (again) again.hidden = !isHost;
+  }
+
+  // ───────────── привязка событий ─────────────
+  function bindUI() {
+    const el = $('online');
+    if (!el) return;
+    applyLabels(el);
+    $('openOnline')?.addEventListener('click', openPanel);
+    $('onlineClose')?.addEventListener('click', () => leaveAndClose(false));
+    el.addEventListener('pointerdown', (e) => { if (e.target === el) leaveAndClose(false); });
+    $('olCreate')?.addEventListener('click', () => doConnect({ t: 'create' }));
+    $('olJoin')?.addEventListener('click', () => {
+      const code = ($('olCode')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+      if (code.length < 4) { setLobbyMsg(T('Комната не найдена'), true); return; }
+      doConnect({ t: 'join', code });
+    });
+    $('olCode')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('olJoin')?.click(); } });
+    $('olName')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('olCreate')?.click(); } });
+    $('olName')?.addEventListener('change', () => { if (wsOpen() && room) { const p = profile(); send({ t: 'profile', name: p.name, car: p.car, color: p.color }); } });
+    $('olCopy')?.addEventListener('click', async () => {
+      const text = $('olRoomCode')?.textContent || '';
+      try { await navigator.clipboard.writeText(text); toast(T('Скопировано'), 1500); } catch { toast(text, 2000); }
+    });
+    $('olStart')?.addEventListener('click', () => {
+      if (!room || room.host !== myId) return;
+      const endless = $('olEndless') ? $('olEndless').checked : true;
+      send({ t: 'start', endless });
+    });
+    $('olAgain2')?.addEventListener('click', () => {
+      if (!room || room.host !== myId) return;
+      send({ t: 'start', endless: room.race ? !!room.race.endless : true });
+    });
+    $('olLeave')?.addEventListener('click', () => leaveAndClose(false));
+    const chat = $('olChatInput');
+    chat?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); const text = chat.value.trim(); if (text) { send({ t: 'chat', text }); chat.value = ''; } }
+    });
+    $('olHudLeave')?.addEventListener('click', () => leaveAndClose(true));
+    $('olAgain')?.addEventListener('click', () => {
+      if (!room || room.host !== myId) return;
+      send({ t: 'start', endless: session ? !!session.endless : true });
+    });
+    // пока открыт оверлей — клавиши игры не ловим
+    window.addEventListener('keydown', (e) => {
+      const panel = $('online');
+      if (panel && !panel.hidden) {
+        if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopImmediatePropagation(); leaveAndClose(false); return; }
+        const tag = e.target && e.target.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.stopImmediatePropagation();
+        return;
+      }
+      if (session && e.code === 'Escape' && !e.repeat && !e.isComposing) {
+        // в заезде Esc по-прежнему ставит игру на паузу — ничего не перехватываем
+      }
+    }, true);
+  }
+
+  function boot() {
+    bindUI();
+    if (session) {
+      results: {
+        if (!['#sprint', '#rally=' + session.seed].includes(location.hash || '') && !(session.endless && location.hash === '#rally=' + session.seed)) {
+          // адрес не совпадает с сохранённым заездом — переходим на нужную трассу
+          const target = location.pathname + location.search + raceHash(session);
+          if (location.pathname + location.search + location.hash !== target) { hardNavigate(target); return; }
+        }
+        if (!session.endless && location.hash !== '#sprint') { hardNavigate(location.pathname + location.search + '#sprint'); return; }
+        if (session.endless && location.hash !== '#rally=' + session.seed) { hardNavigate(location.pathname + location.search + '#rally=' + session.seed); return; }
+      }
+      gridStarted = false; finishedSent = false; finishInfo = null;
+      states = {}; finishes = {}; chatLog = []; lastStateList = [];
+      startRaceUI();
+      connectRace();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+  window.SeverOnlineClient = { open: openPanel, session: () => session, room: () => room, leave: () => leaveAndClose(true) };
 })();
 </script>
 <script>(() => {
@@ -48441,7 +49754,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         const at = original.indexOf(plain);
         bindings.push(() => target[field] = original.slice(0, at) + tr(plain) + original.slice(at + plain.length));
       }
-      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#stage,#touch,#screenHelp,#garage,#mods")) {
+      for (const root of document.querySelectorAll("#intro,#pause,#hud,#finish,#crash,#moviePanel,#actions,#audioPanel,#seatPanel,#stage,#touch,#screenHelp,#garage,#mods,#online")) {
         const nodes = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
         let el = root;
         while (el) {
@@ -61933,6 +63246,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
       updateShadows(st);
       handShutter.begin(st, prior);
       updateCar(st, rear);
+      try { window.SeverDrive && window.SeverDrive.draw(st); } catch (e) {}
       u.tick.value = t;
       u.view.value = st.look + userYaw;
       u.peek.value = +peek;
@@ -65195,7 +66509,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             } catch {
             }
           }
-          const pad = (cfg.device && cfg.mode === "gamepad" ? pads.find((p) => deviceToken(p) === cfg.device) || pads.find((p) => p.id === deviceId) : pads.find((p) => p.mapping === "standard") || pads[0]) || null;
+          const pad = (cfg.device && cfg.mode === "gamepad" ? pads.find((p) => deviceToken(p) === cfg.device) || pads.find((p) => p.id === deviceId) : pads.find((p) => window.SeverWheel && window.SeverWheel.isWheel(p)) || pads.find((p) => p.mapping === "standard") || pads[0]) || null;
           const active = !!pad && cfg.mode !== "keyboard";
           const changed = active ? !same(pad) : !!current2;
           if (changed) {
@@ -65231,11 +66545,19 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               else if (edge[cfg.restart] && (mode !== "pause" || get("keySheet").hidden)) restartGrid();
               else if (mode === "crash" && edge[0] && !actions.some((a) => cfg[a] === 0)) restartGrid();
               else if (edge[cfg.wipe] && mode === "run") driverWipe();
-              const x = pad.axes[0] || 0;
-              steer = Math.sign(x) * Math.pow(range(Math.abs(x), cfg.stick), 100 / Math.max(1, cfg.sensitivity));
-              gas = range(value(7), cfg.trigger);
-              brake = range(value(6), cfg.trigger);
-              hand = blocked[cfg.hand] ? 0 : value(cfg.hand);
+              const wheel = window.SeverWheel ? window.SeverWheel.read(pad) : null;
+              if (wheel) {
+                steer = wheel.steer;
+                gas = wheel.throttle;
+                brake = wheel.brake;
+                hand = Math.max(wheel.handbrake, blocked[cfg.hand] ? 0 : value(cfg.hand));
+              } else {
+                const x = pad.axes[0] || 0;
+                steer = Math.sign(x) * Math.pow(range(Math.abs(x), cfg.stick), 100 / Math.max(1, cfg.sensitivity));
+                gas = range(value(7), cfg.trigger);
+                brake = range(value(6), cfg.trigger);
+                hand = blocked[cfg.hand] ? 0 : value(cfg.hand);
+              }
               if (waitForTriggers) waiting = true;
               if (waiting) {
                 if (!gas && !brake) waiting = waitForTriggers = false;
@@ -65291,6 +66613,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
    <p id="padAction" role="status" hidden></p>
   </div>`;
         list.before(controls);
+        window.SeverWheelUI?.mount(controls);
         const methodsUI = [...get("padMethods").children], bindUI = [...get("padButtons").children];
         const link = get("padConnection"), hint = get("padHelp"), note = get("padAction"), device = get("padDevice");
         const test = ["steer", "gas", "brake"].map((k) => get("pad-" + k));
@@ -65380,6 +66703,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           for (const n of controls.querySelectorAll("[data-pad-label]")) set(n, tr(n.dataset.padLabel));
           for (const k in ranges) rangePaint(k);
           if (state) refresh2(state, true);
+          window.SeverWheelUI?.labels();
         }
         for (const b of methodsUI) b.onclick = () => {
           cfg.mode = b.value;
@@ -65408,6 +66732,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           return input.capturing;
         } };
       }, inputState = function() {
+        if (window.__severOnlineLock) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
         if (window.pioneer.open || driverDesk?.open) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, assist: assisted };
         let a = 0, gas = 0, brake = 0, hand = 0;
         let gp;
@@ -66013,7 +67338,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         dressInstruments();
         for (const b of choice.children) b.removeAttribute("aria-pressed");
         old.append(...get("intro").childNodes);
-        get("intro").append(title, choice, get("openGarage"), get("openMods"));
+        get("intro").append(title, choice, get("openGarage"), get("openMods"), get("openOnline"));
         get("intro").after(get("actions"));
         menu.innerHTML = `<div id="pauseMain">
   <header class="menuHead"><div id="menuHeading"></div><button id="leavePanel" class="dismiss" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" title="\u0417\u0430\u043A\u0440\u044B\u0442\u044C \xB7 Esc"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></header>
@@ -68905,6 +70230,124 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       );
       if (!launch) driverDesk?.offer();
       if (!driverDesk?.open) offerQualityTip();
+      (function () {
+        const peerTrack = new Map(), peerMeshes = new Map();
+        let peerGroup = null;
+        const PEER_LEN = { bmw: 4.29, evo: 4.45, subaru: 4.44, audi: 4.72, lancia: 3.93 };
+        const PEER_W = { bmw: 1.41, evo: 1.43, subaru: 1.49, audi: 1.40, lancia: 1.43 };
+        const CAR_DEFAULT = { bmw: "#2b3d57", evo: "#c9ced6", subaru: "#1f4fa3", audi: "#dcdcd4", lancia: "#b81c24" };
+        const paintOf = () => {
+          try { const p = readPaint(activeCar); if (p && PAINT_COLORS[p.color] && !(p.color === "black" && !paintBook()[activeCar])) return PAINT_COLORS[p.color]; } catch (e) {}
+          return CAR_DEFAULT[activeCar] || "#8a8f98";
+        };
+        function ensureGroup() {
+          if (!peerGroup) { peerGroup = new T.Group(); peerGroup.name = "severPeers"; world.add(peerGroup); }
+          return peerGroup;
+        }
+        function buildPeer(p) {
+          const g = new T.Group();
+          const len = PEER_LEN[p.car] || 4.4, w = PEER_W[p.car] || 1.45;
+          const paint = new T.MeshBasicMaterial({ color: p.color || "#8a8f98", fog: false });
+          const dark = new T.MeshBasicMaterial({ color: 0x0b0d10, fog: false });
+          const glass = new T.MeshBasicMaterial({ color: 0x1b2836, fog: false });
+          const lamp = new T.MeshBasicMaterial({ color: 0xfff3d6, fog: false });
+          const tail = new T.MeshBasicMaterial({ color: 0x7c1414, fog: false });
+          const brake = new T.MeshBasicMaterial({ color: 0xff3524, fog: false });
+          const box = (mat, bw, bh, bl, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(bw, bh, bl), mat); m.position.set(x, y, z); g.add(m); return m; };
+          box(paint, w, 0.5, len, 0, 0.55, 0);
+          box(paint, w * 0.84, 0.42, len * 0.44, 0, 1.0, len * 0.04);
+          box(glass, w * 0.85, 0.25, len * 0.34, 0, 1.02, len * 0.02);
+          box(dark, w * 0.9, 0.12, 0.08, 0, 0.42, -len / 2 - 0.01);
+          box(dark, w * 0.9, 0.12, 0.08, 0, 0.42, len / 2 + 0.01);
+          let wg = null;
+          try { wg = new T.CylinderGeometry(0.33, 0.33, 0.24, 10); wg.rotateZ(Math.PI / 2); } catch (e) { wg = null; }
+          for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+            const m = wg ? new T.Mesh(wg, dark) : new T.Mesh(new T.BoxGeometry(0.24, 0.62, 0.62), dark);
+            m.position.set(sx * (w / 2 - 0.1), 0.33, sz * len * 0.3); g.add(m);
+          }
+          box(lamp, 0.34, 0.11, 0.05, -w * 0.31, 0.64, -len / 2 - 0.02);
+          box(lamp, 0.34, 0.11, 0.05, w * 0.31, 0.64, -len / 2 - 0.02);
+          const tails = [box(tail, 0.36, 0.1, 0.05, -w * 0.31, 0.66, len / 2 + 0.02), box(tail, 0.36, 0.1, 0.05, w * 0.31, 0.66, len / 2 + 0.02)];
+          try {
+            if (T.Sprite && T.SpriteMaterial && T.CanvasTexture) {
+              const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64;
+              const c2 = cv.getContext("2d");
+              c2.fillStyle = "rgba(4,8,14,0.55)";
+              c2.beginPath();
+              if (c2.roundRect) { c2.roundRect(10, 10, 236, 44, 12); c2.fill(); } else c2.fillRect(10, 10, 236, 44);
+              c2.font = "bold 30px Arial, sans-serif"; c2.textAlign = "center"; c2.textBaseline = "middle";
+              c2.fillStyle = "#eef3f8"; c2.fillText(String(p.name || "").slice(0, 14), 128, 33, 220);
+              const tex = new T.CanvasTexture(cv);
+              if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+              const spr = new T.Sprite(new T.SpriteMaterial({ map: tex, fog: false, depthTest: false, transparent: true }));
+              spr.scale.set(2.6, 0.65, 1); spr.position.set(0, 2.0, 0); spr.renderOrder = 5;
+              g.add(spr); g.userData.tex = tex;
+            }
+          } catch (e) {}
+          g.userData.tails = tails; g.userData.tailMat = tail; g.userData.brakeMat = brake;
+          return g;
+        }
+        function setPeers(list) {
+          const t = performance.now();
+          const alive = new Set();
+          for (const p of Array.isArray(list) ? list : []) {
+            if (!p || !p.id) continue;
+            alive.add(p.id);
+            let e = peerTrack.get(p.id);
+            if (!e) {
+              e = { from: { x: +p.x || 0, s: +p.s || 0, b: +p.body || 0 }, to: { x: +p.x || 0, s: +p.s || 0, b: +p.body || 0 }, t0: t, t1: t + 130, data: p, hidden: false };
+              peerTrack.set(p.id, e);
+              continue;
+            }
+            if (p.x !== e.data.x || p.s !== e.data.s || p.body !== e.data.body) {
+              const a = Math.max(0, Math.min(1, (t - e.t0) / Math.max(1, e.t1 - e.t0)));
+              e.from = { x: e.from.x + (e.to.x - e.from.x) * a, s: e.from.s + (e.to.s - e.from.s) * a, b: e.from.b + (e.to.b - e.from.b) * a };
+              e.to = { x: +p.x || 0, s: +p.s || 0, b: +p.body || 0 };
+              e.t0 = t; e.t1 = t + 130;
+            }
+            e.data = p; e.hidden = false;
+          }
+          for (const e of peerTrack.values()) e.hidden = !alive.has(e.data.id);
+        }
+        function drawPeers() {
+          if (!peerTrack.size) return;
+          ensureGroup();
+          const now = performance.now();
+          for (const [id, e] of peerTrack) {
+            const p = e.data;
+            const key = [id, p.car, p.color, p.name].join("|");
+            let m = peerMeshes.get(id);
+            if (!m || m.userData.key !== key) {
+              if (m) { peerGroup.remove(m); try { m.userData.tex && m.userData.tex.dispose && m.userData.tex.dispose(); } catch (ex) {} }
+              m = buildPeer(p); m.userData.key = key; peerMeshes.set(id, m); peerGroup.add(m);
+            }
+            m.visible = !e.hidden;
+            if (e.hidden) continue;
+            const a = Math.max(0, Math.min(1, (now - e.t0) / Math.max(1, e.t1 - e.t0)));
+            const x = e.from.x + (e.to.x - e.from.x) * a;
+            const s = e.from.s + (e.to.s - e.from.s) * a;
+            const b = e.from.b + (e.to.b - e.from.b) * a;
+            let y = 0, pitch = 0, roll = 0;
+            try {
+              y = roadAt(s, x);
+              pitch = Math.atan2(roadAt(s + 1.35, x) - roadAt(s - 1.35, x), 2.7);
+              roll = Math.atan2(roadAt(s, x + 0.7) - roadAt(s, x - 0.7), 1.4);
+            } catch (ex) {}
+            m.position.set(x, y + 0.015, -s);
+            m.rotation.set(pitch, -b, roll, "YXZ");
+            const braking = (p.brake || 0) > 0.08 || !!p.hand;
+            for (const tl of m.userData.tails) tl.material = braking ? m.userData.brakeMat : m.userData.tailMat;
+          }
+        }
+        window.SeverDrive = {
+          state: () => ({ mode, endless: !!endless, code: rallyCode, car: activeCar, color: paintOf(), s: car.s, x: car.x, body: car.body, speed: car.speed, t: car.t, dist: car.distance || 0, gas: car.gas || 0, brake: car.brake || 0, handbrake: car.hand ? 1 : 0, gear: car.gear, crashing: !!car.crashing, atGrid: !!atGrid }),
+          profile: () => ({ car: activeCar, color: paintOf() }),
+          startGrid: () => { if (mode === "ready") introGo(); },
+          restartGrid: () => { try { restartGrid(); } catch (ex) {} },
+          setPeers,
+          draw: drawPeers
+        };
+      })();
       window.isReady = true;
       requestAnimationFrame(animate);
     }

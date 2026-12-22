@@ -1,0 +1,13 @@
+{
+  "appId": "ru.sever34.game",
+  "appName": "Северный лес",
+  "webDir": "www",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#04070c"
+  }
+}
