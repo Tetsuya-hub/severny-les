@@ -2174,6 +2174,7 @@ const menuText={
   "Не удалось сохранить кадр": ["Could not save the frame","Bild konnte nicht gespeichert werden","Impossible d’enregistrer l’image","No se pudo guardar la imagen","Não foi possível salvar a imagem","تعذّر حفظ اللقطة","フレームを保存できませんでした","无法保存画面"],
   "Фоторежим · T — выход, G — кадр": ["Photo mode · T — exit, G — capture","Fotomodus · T — beenden, G — Aufnahme","Mode photo · T — quitter, G — capturer","Modo foto · T — salir, G — capturar","Modo foto · T — sair, G — capturar","وضع الصور · T — خروج، G — التقاط","フォトモード · T — 終了、G — 撮影","拍照模式 · T — 退出，G — 拍摄"],
   "Потяните — обзор · колесо — зум · T — выход, G — кадр": ["Drag — orbit · wheel — zoom · T — exit, G — capture","Ziehen — drehen · Rad — Zoom · T — beenden, G — Aufnahme","Glissez — orbite · molette — zoom · T — quitter, G — capturer","Arrastra — orbitar · rueda — zoom · T — salir, G — capturar","Arraste — orbitar · roda — zoom · T — sair, G — capturar","اسحب — تدوير · العجلة — تكبير · T — خروج، G — التقاط","ドラッグ — 回転 · ホイール — ズーム · T — 終了、G — 撮影","拖动 — 环绕 · 滚轮 — 缩放 · T — 退出，G — 拍摄"],
+  "Выход": ["Exit","Beenden","Quitter","Salir","Sair","خروج","終了","退出"],
   "Подготовка трассы…": ["Preparing the course…","Strecke wird vorbereitet…","Préparation du parcours…","Preparando el recorrido…","Preparando a pista…","جارٍ تجهيز المسار…","コースを準備中…","正在准备赛道…"],
   "Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.": ["Couldn’t start the 3D view. Open the file in Chrome with hardware acceleration enabled for WebGL 2.","Die 3D-Ansicht konnte nicht gestartet werden. Öffne die Datei in Chrome mit aktivierter Hardwarebeschleunigung für WebGL 2.","Impossible de lancer la 3D. Ouvrez le fichier dans Chrome avec l’accélération matérielle activée pour WebGL 2.","No se pudo iniciar la vista 3D. Abre el archivo en Chrome con la aceleración de hardware activada para WebGL 2.","Não foi possível iniciar a visualização 3D. Abra o arquivo no Chrome com a aceleração de hardware ativada para WebGL 2.","تعذّر تشغيل العرض ثلاثي الأبعاد. افتح الملف في Chrome بعد تفعيل تسريع الأجهزة لدعم WebGL 2.","3D表示を開始できませんでした。Chrome で WebGL 2 のハードウェア アクセラレーションを有効にしてファイルを開いてください。","无法启动 3D 画面。请在 Chrome 中启用 WebGL 2 硬件加速后打开文件。"],
   "На весь экран": ["Full screen","Vollbild","Plein écran","Pantalla completa","Tela cheia","ملء الشاشة","全画面","全屏"],
@@ -54223,6 +54224,49 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       U.numMap.value = drawPaintNumber("hood", p.num);
     }
     const garageAudio = { running: false, rpm: 0, gas: 0, engine: "bmw" };
+    const PHOTO = { where: "", prev: "run", az: 0, el: 0.16, dist: 5.4, msgT: 0, drag: null, save: null, exit: null };
+    function photoBar(show) {
+      const bar = document.getElementById("photoBar");
+      if (!bar) return;
+      bar.hidden = !show;
+      if (show) { photoLabels(); return; }
+      const m = document.getElementById("photoMsg");
+      if (m) { m.textContent = ""; m.classList.remove("isErr"); }
+      if (PHOTO.msgT) { clearTimeout(PHOTO.msgT); PHOTO.msgT = 0; }
+    }
+    function photoLabels() {
+      try {
+        const h = document.getElementById("photoHint"), sv = document.getElementById("photoSave"), ex = document.getElementById("photoExit"), bar = document.getElementById("photoBar");
+        if (h) h.textContent = tr("Потяните — обзор · колесо — зум · T — выход, G — кадр");
+        if (sv) sv.textContent = tr("Сохранить кадр");
+        if (ex) ex.textContent = tr("Выход");
+        if (bar) bar.setAttribute("aria-label", tr("Фоторежим"));
+      } catch (err) {}
+    }
+    function photoFlash(ok) {
+      const m = document.getElementById("photoMsg");
+      if (!m) return;
+      m.textContent = tr(ok ? "Кадр сохранён" : "Не удалось сохранить кадр");
+      m.classList.toggle("isErr", !ok);
+      if (PHOTO.msgT) clearTimeout(PHOTO.msgT);
+      PHOTO.msgT = setTimeout(() => { PHOTO.msgT = 0; m.textContent = ""; m.classList.remove("isErr"); }, 2400);
+    }
+    function photoDownload(canvas, name) {
+      try {
+        if (!canvas || !canvas.toBlob) { photoFlash(false); return; }
+        canvas.toBlob((blob) => {
+          if (!blob) { photoFlash(false); return; }
+          try {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = name; a.style.display = "none";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            photoFlash(true);
+          } catch (err) { photoFlash(false); }
+        }, "image/png");
+      } catch (err) { photoFlash(false); }
+    }
     const driveClamp = (v, a, b) => max(a, min(v, b));
     const respond = (x, y, k, h2) => x + (y - x) * (1 - exp(-h2 * k));
     const smoothEdge = (a, b, x) => {
@@ -64944,7 +64988,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             }
             dirty = true;
           }
-          if (dirty) {
+          if (mode === "photo") {
+            renderPhotoDrive();
+            dirty = false;
+          } else if (dirty) {
             draw(1);
             dirty = false;
           }
@@ -65329,7 +65376,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span>${name}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
           get("preferences").append(b);
         }
-        for (const [name, keys2] of [["\u0413\u0430\u0437 \u0438 \u0442\u043E\u0440\u043C\u043E\u0437", "W   S   /   \u2191   \u2193"], ["\u0420\u0443\u043B\u044C", "A   D   /   \u2190   \u2192"], ["\u0420\u0443\u0447\u043D\u0438\u043A", "\u041F\u0440\u043E\u0431\u0435\u043B"], ["\u041E\u0431\u0437\u043E\u0440", "\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C \u043C\u044B\u0448\u044C\u044E"], ["\u0414\u0432\u043E\u0440\u043D\u0438\u043A\u0438", "E"], ["\u0414\u0430\u043B\u044C\u043D\u0438\u0439 \u0441\u0432\u0435\u0442", "X"], ["\u041F\u0440\u043E\u0442\u0438\u0432\u043E\u0442\u0443\u043C\u0430\u043D\u043A\u0438", "Q"], ["\u041C\u043E\u0440\u0433\u043D\u0443\u0442\u044C \u0434\u0430\u043B\u044C\u043D\u0438\u043C", "C"], ["\u0417\u0430\u043F\u0438\u0441\u044C \u0437\u0430\u0435\u0437\u0434\u0430", "V"], ["\u0417\u0432\u0443\u043A", "M"], ["\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "H"], ["\u041D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D", "F"], ["\u041F\u0430\u0443\u0437\u0430", "Esc   /   P"], ["\u041D\u0430 \u0441\u0442\u0430\u0440\u0442", "R"]]) {
+        for (const [name, keys2] of [["\u0413\u0430\u0437 \u0438 \u0442\u043E\u0440\u043C\u043E\u0437", "W   S   /   \u2191   \u2193"], ["\u0420\u0443\u043B\u044C", "A   D   /   \u2190   \u2192"], ["\u0420\u0443\u0447\u043D\u0438\u043A", "\u041F\u0440\u043E\u0431\u0435\u043B"], ["\u041E\u0431\u0437\u043E\u0440", "\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C \u043C\u044B\u0448\u044C\u044E"], ["\u0414\u0432\u043E\u0440\u043D\u0438\u043A\u0438", "E"], ["\u0414\u0430\u043B\u044C\u043D\u0438\u0439 \u0441\u0432\u0435\u0442", "X"], ["\u041F\u0440\u043E\u0442\u0438\u0432\u043E\u0442\u0443\u043C\u0430\u043D\u043A\u0438", "Q"], ["\u041C\u043E\u0440\u0433\u043D\u0443\u0442\u044C \u0434\u0430\u043B\u044C\u043D\u0438\u043C", "C"], ["\u0424\u043E\u0442\u043E\u0440\u0435\u0436\u0438\u043C", "T"], ["\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043A\u0430\u0434\u0440", "G"], ["\u0417\u0430\u043F\u0438\u0441\u044C \u0437\u0430\u0435\u0437\u0434\u0430", "V"], ["\u0417\u0432\u0443\u043A", "M"], ["\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "H"], ["\u041D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D", "F"], ["\u041F\u0430\u0443\u0437\u0430", "Esc   /   P"], ["\u041D\u0430 \u0441\u0442\u0430\u0440\u0442", "R"]]) {
           const label = document.createElement("dt"), value = document.createElement("dd");
           label.textContent = name;
           value.textContent = keys2;
@@ -65501,6 +65548,337 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       const mirrorPanel = get("mirrorPanel");
       const tuning = (m) => m === "audio" || m === "lens" || m === "seat" || m === "mirrors";
       let mode = "ready", returnMode = "ready", car, clockLast = 0, carry = 0, practice = false, assisted = true, showHUD = launch?.hud ?? true;
+
+      const photoCars = {}, photoEuler = new T.Euler(), photoQuat = new T.Quaternion(), photoFlip = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
+      const photoRig = new T.Group();
+      photoRig.name = "Photo lights";
+      const photoHemi = new T.HemisphereLight(0xb9cdeb, 0x6d7684, 1.15);
+      const photoKeyL = new T.DirectionalLight(0xfff0dc, 3.0);
+      const photoRimL = new T.DirectionalLight(0x9cb9ff, 2.2);
+      photoRig.add(photoHemi, photoKeyL, photoKeyL.target, photoRimL, photoRimL.target);
+      photoRig.visible = false;
+      world.add(photoRig);
+      function canDrivePhoto() {
+        return mode === "run" || mode === "crash" || mode === "done" || mode === "pause" && (returnMode === "run" || returnMode === "crash" || returnMode === "done");
+      }
+      function photoKey(e) {
+        if (e.altKey || e.ctrlKey || e.metaKey) return false;
+        const tgt = e.target;
+        if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName || ""))) return false;
+        const key = e.code;
+        if (!PHOTO.where && tgt && tgt.tagName === "BUTTON" && (key === "Enter" || key === "Space")) return false;
+        if (PHOTO.where === "garage") {
+          if (key === "KeyT" || e.key === "Escape") {
+            e.preventDefault();
+            if (!e.repeat && garage && garage.exitPhoto) garage.exitPhoto();
+            return true;
+          }
+          if (key === "KeyG") {
+            e.preventDefault();
+            if (!e.repeat && garage && garage.photoSave) garage.photoSave();
+            return true;
+          }
+          let dx = 0, dy = 0;
+          if (key === "ArrowLeft" || key === "KeyA") dx = -1;
+          else if (key === "ArrowRight" || key === "KeyD") dx = 1;
+          else if (key === "ArrowUp" || key === "KeyW") dy = 1;
+          else if (key === "ArrowDown" || key === "KeyS") dy = -1;
+          if (dx || dy) {
+            e.preventDefault();
+            if (!e.repeat && garage && garage.orbit) garage.orbit(dx * 4, dy * 4);
+          }
+          return true;
+        }
+        if (PHOTO.where === "drive") {
+          if (key === "KeyT" || e.key === "Escape") {
+            e.preventDefault();
+            if (!e.repeat) exitDrivePhoto();
+            return true;
+          }
+          if (key === "KeyG") {
+            e.preventDefault();
+            if (!e.repeat) photoSaveDrive();
+            return true;
+          }
+          let dx = 0, dy = 0;
+          if (key === "ArrowLeft" || key === "KeyA") dx = -1;
+          else if (key === "ArrowRight" || key === "KeyD") dx = 1;
+          else if (key === "ArrowUp" || key === "KeyW") dy = 1;
+          else if (key === "ArrowDown" || key === "KeyS") dy = -1;
+          if (dx || dy) {
+            e.preventDefault();
+            if (!e.repeat) photoOrbitKey(dx, dy);
+          }
+          return true;
+        }
+        if (key === "KeyT" && !e.repeat) {
+          if (garage && garage.open) {
+            if (garage.ready && !garage.photo) { e.preventDefault(); garage.enterPhoto(); return true; }
+            return false;
+          }
+          if (canDrivePhoto()) {
+            if (movie.blocked) return false;
+            e.preventDefault();
+            enterDrivePhoto();
+            return true;
+          }
+        }
+        return false;
+      }
+      function enterDrivePhoto() {
+        if (PHOTO.where || !car || movie.blocked) return;
+        PHOTO.prev = mode;
+        PHOTO.where = "drive"; PHOTO.drag = null;
+        PHOTO.az = Math.PI - 0.62 - (car.body || 0);
+        PHOTO.el = 0.16; PHOTO.dist = 5.4;
+        PHOTO.save = photoSaveDrive; PHOTO.exit = exitDrivePhoto;
+        setMode("photo");
+        document.body.classList.add("photoDrive");
+        photoBar(true); photoLabels();
+        photoLoadCar(activeCar);
+        const b = get("photoSave"); if (b) b.focus({ preventScroll: true });
+        dirty = true;
+      }
+      function exitDrivePhoto() {
+        if (PHOTO.where !== "drive") return;
+        const back = PHOTO.prev === "crash" || PHOTO.prev === "done" || PHOTO.prev === "pause" ? PHOTO.prev : "run";
+        PHOTO.where = ""; PHOTO.drag = null; PHOTO.save = null; PHOTO.exit = null;
+        photoRig.visible = false;
+        for (const k in photoCars) if (photoCars[k].group) photoCars[k].group.visible = false;
+        const ae = document.activeElement; if (ae && ae.id === "photoSave") ae.blur();
+        document.body.classList.remove("photoDrive");
+        photoBar(false);
+        applyDriveProjection(activeFocal);
+        if (car) put(current, car);
+        setMode(back);
+        dirty = true;
+      }
+      function photoOrbitKey(dx, dy) {
+        if (PHOTO.where !== "drive") return;
+        PHOTO.az -= dx * 0.14;
+        PHOTO.el = Math.max(0.02, Math.min(1.25, PHOTO.el + dy * 0.05));
+        dirty = true;
+      }
+      function photoSaveDrive() {
+        if (PHOTO.where !== "drive") return;
+        try { renderPhotoDrive(); } catch (err) {}
+        photoDownload(renderer.domElement, "sever-" + activeCar + "-photo.png");
+      }
+      let photoEnv = null, photoEnvRT = null;
+      function photoEnvMap() {
+        if (photoEnv) return photoEnv;
+        try {
+          const cv = document.createElement("canvas");
+          cv.width = 256; cv.height = 128;
+          const g = cv.getContext("2d");
+          const grad = g.createLinearGradient(0, 0, 0, 128);
+          grad.addColorStop(0, "#0c1524"); grad.addColorStop(0.42, "#22395a"); grad.addColorStop(0.52, "#5b7696"); grad.addColorStop(0.6, "#2a3342"); grad.addColorStop(1, "#101216");
+          g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
+          const blob = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
+          blob(190, 46, 46, "rgba(255,236,205,0.95)");
+          blob(60, 52, 38, "rgba(140,180,255,0.6)");
+          blob(128, 120, 60, "rgba(120,140,170,0.35)");
+          const eq = new T.CanvasTexture(cv);
+          eq.mapping = T.EquirectangularReflectionMapping;
+          eq.colorSpace = T.SRGBColorSpace;
+          const pm = new T.PMREMGenerator(renderer);
+          photoEnvRT = pm.fromEquirectangular(eq);
+          photoEnv = photoEnvRT.texture;
+          eq.dispose();
+          pm.dispose();
+        } catch (err) { photoEnv = null; }
+        return photoEnv;
+      }
+      async function photoDecode(key, b64) {
+        const raw = atob(b64), n = raw.length, gz = new Uint8Array(n);
+        for (let i = 0; i < n; i++) gz[i] = raw.charCodeAt(i);
+        const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
+        const bin = new Uint8Array(await new Response(stream).arrayBuffer());
+        const dv = new DataView(bin.buffer);
+        const jl = dv.getUint32(4, true);
+        const meta = JSON.parse(new TextDecoder().decode(bin.subarray(8, 8 + jl)));
+        const base = 8 + jl;
+        const aniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
+        const textures = new Array(meta.imgs.length).fill(null);
+        function tex(i, srgb) {
+          if (i == null || i < 0) return null;
+          const t = textures[i];
+          if (t) return t;
+          const im = meta.imgs[i];
+          const url = URL.createObjectURL(new Blob([bin.subarray(base + im.off, base + im.off + im.len)], { type: im.mime }));
+          const tx = new T.Texture();
+          tx.flipY = false;
+          tx.wrapS = tx.wrapT = T.RepeatWrapping;
+          tx.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+          tx.anisotropy = Math.min(8, aniso);
+          textures[i] = tx;
+          const img = new Image();
+          img.onload = () => { tx.image = img; tx.needsUpdate = true; URL.revokeObjectURL(url); };
+          img.onerror = () => URL.revokeObjectURL(url);
+          img.src = url;
+          return tx;
+        }
+        const env = photoEnvMap();
+        const paintSet = PAINT_MATS[key] || [];
+        const paintU = paintSet.length ? (carPaintUni[key] || (carPaintUni[key] = createCarPaintUni())) : null;
+        const mats = meta.mats.map((m) => {
+          const o = {
+            color: new T.Color().setRGB(m.color[0], m.color[1], m.color[2]),
+            metalness: m.metal, roughness: m.rough,
+            envMapIntensity: 1.0, transparent: !!m.blend, opacity: m.opacity,
+            side: m.side ? T.DoubleSide : T.FrontSide,
+          };
+          if (env) o.envMap = env;
+          const map = tex(m.map, true);
+          if (map) o.map = map;
+          const nm = tex(m.normalMap, false);
+          if (nm) { o.normalMap = nm; o.normalScale = new T.Vector2(0.7, 0.7); }
+          if (m.emis && (m.emis[0] || m.emis[1] || m.emis[2])) {
+            o.emissive = new T.Color().setRGB(m.emis[0], m.emis[1], m.emis[2]);
+            o.emissiveIntensity = m.emisI || 0.9;
+          }
+          const em = tex(m.emisMap, true);
+          if (em) o.emissiveMap = em;
+          if (o.transparent) o.depthWrite = o.opacity >= 0.98;
+          const mat = m.clear > 0 ? (o.clearcoat = m.clear, o.clearcoatRoughness = m.clearRough, new T.MeshPhysicalMaterial(o)) : new T.MeshStandardMaterial(o);
+          if (paintU && paintSet.indexOf(m.name) >= 0) patchModelPaint(mat, paintU);
+          return mat;
+        });
+        const group = new T.Group();
+        for (const ms of meta.meshes) {
+          const g = new T.BufferGeometry();
+          const pv = ms.vc * 3, pq = new Uint16Array(bin.buffer, base + ms.po, pv), pos = new Float32Array(pv);
+          const bmn = ms.bmin, bsc = ms.bsc;
+          for (let i = 0; i < pv; i++) pos[i] = bmn[i % 3] + pq[i] * bsc;
+          const norQ = new Int8Array(bin.buffer, base + ms.no, pv);
+          g.setAttribute("position", new T.BufferAttribute(pos, 3));
+          g.setAttribute("normal", new T.BufferAttribute(norQ, 3, true));
+          if (ms.uo >= 0) {
+            const un = ms.vc * 2, uq = new Uint16Array(bin.buffer, base + ms.uo, un), uv = new Float32Array(un);
+            const umn = ms.umin, usc = ms.usc;
+            for (let i = 0; i < un; i++) uv[i] = umn[i & 1] + uq[i] * usc;
+            g.setAttribute("uv", new T.BufferAttribute(uv, 2));
+          }
+          const ind = ms.it === 2 ? new Uint16Array(bin.buffer, base + ms.io, ms.ic) : new Uint32Array(bin.buffer, base + ms.io, ms.ic);
+          g.setIndex(new T.BufferAttribute(ind, 1));
+          const mat = mats[ms.m];
+          if (paintU && mat.userData.severPaint) {
+            const pb = paintU.bounds || (paintU.bounds = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, z0: 1e9, z1: -1e9 });
+            for (let i = 0; i < pv; i += 3) {
+              const px = pos[i], py = pos[i + 1], pz = pos[i + 2];
+              if (px < pb.x0) pb.x0 = px; if (px > pb.x1) pb.x1 = px;
+              if (py < pb.y0) pb.y0 = py; if (py > pb.y1) pb.y1 = py;
+              if (pz < pb.z0) pb.z0 = pz; if (pz > pb.z1) pb.z1 = pz;
+            }
+          }
+          const mesh = new T.Mesh(g, mat);
+          mesh.frustumCulled = false;
+          group.add(mesh);
+        }
+        group.visible = false;
+        world.add(group);
+        applyCarPaint(key);
+        return group;
+      }
+      function photoLoadCar(key) {
+        const ent = photoCars[key] || (photoCars[key] = { group: null, asked: false, failed: false });
+        if (ent.group || ent.asked) return ent;
+        ent.asked = true;
+        const start = (b64) => {
+          photoDecode(key, b64).then((g) => { ent.group = g; }, () => { ent.failed = true; });
+        };
+        const have = window.__SEVER_MODELS && window.__SEVER_MODELS[key];
+        if (have) { start(have); return ent; }
+        const s = document.createElement("script");
+        s.src = "models/" + key + ".js";
+        s.async = true;
+        s.onload = () => {
+          const b64 = window.__SEVER_MODELS && window.__SEVER_MODELS[key];
+          if (b64) start(b64); else ent.failed = true;
+        };
+        s.onerror = () => { ent.failed = true; };
+        document.head.appendChild(s);
+        return ent;
+      }
+      function photoUpdateRig(x, y, z) {
+        const az = PHOTO.az, kx = x + Math.sin(az + 0.55) * 6.5, kz = z + Math.cos(az + 0.55) * 6.5;
+        const rx = x + Math.sin(az + Math.PI + 0.55) * 5.5, rz = z + Math.cos(az + Math.PI + 0.55) * 5.5;
+        photoKeyL.position.set(kx, y + 7.6, kz);
+        photoKeyL.target.position.set(x, y, z);
+        photoKeyL.target.updateMatrixWorld();
+        photoRimL.position.set(rx, y + 3.8, rz);
+        photoRimL.target.position.set(x, y, z);
+        photoRimL.target.updateMatrixWorld();
+        photoRig.visible = true;
+      }
+      function renderPhotoDrive() {
+        if (!car || PHOTO.where !== "drive") return;
+        put(current, car);
+        const st = current;
+        const ent = photoLoadCar(activeCar);
+        const g = ent.group;
+        photoEuler.set((st.roadPitch || 0) + (st.bodyPitch || 0), -(st.body || 0), (st.roadRoll || 0) + (st.bodyRoll || 0), "YXZ");
+        photoQuat.setFromEuler(photoEuler);
+        bodyOrientation.copy(photoQuat);
+        if (g) {
+          g.visible = true;
+          g.quaternion.copy(photoQuat).multiply(photoFlip);
+          g.position.set(st.x, (st.roadY || 0) - 0.025, -st.s);
+          g.updateMatrixWorld(true);
+        }
+        updateScene(st);
+        const ty = (st.roadY || 0) + 0.74;
+        photoUpdateRig(st.x, ty, -st.s);
+        const ce = Math.cos(PHOTO.el), se = Math.sin(PHOTO.el);
+        wc.position.set(st.x + Math.sin(PHOTO.az) * ce * PHOTO.dist, ty + se * PHOTO.dist, -st.s + Math.cos(PHOTO.az) * ce * PHOTO.dist);
+        wc.up.set(0, 1, 0);
+        wc.lookAt(st.x, ty, -st.s);
+        wc.fov = 44;
+        wc.updateProjectionMatrix();
+        wc.updateMatrixWorld(true);
+        updRoad.ensure?.(st.s);
+        updRoad.wind(renderer, st.s, st.t);
+        updRoad(st.t, st.s, wc);
+        cacheFog(wc);
+        renderer.setRenderTarget(null);
+        if (detail.trees) updForest.renderFront(renderer, wc);
+        else renderer.render(world, wc);
+      }
+      function photoDragStart(e) {
+        if (PHOTO.where !== "drive") return false;
+        if (e.pointerType === "touch" && !e.isPrimary) return true;
+        PHOTO.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, az: PHOTO.az, el: PHOTO.el };
+        try { renderer.domElement.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+        return true;
+      }
+      function photoDragMove(e) {
+        if (PHOTO.where !== "drive") return false;
+        const d = PHOTO.drag;
+        if (!d || d.id !== e.pointerId) return true;
+        PHOTO.az = d.az - (e.clientX - d.x) * 0.0075;
+        PHOTO.el = Math.max(0.02, Math.min(1.25, d.el + (e.clientY - d.y) * 0.0055));
+        e.preventDefault();
+        dirty = true;
+        return true;
+      }
+      function photoDragEnd(e) {
+        if (PHOTO.where !== "drive") return false;
+        if (PHOTO.drag && PHOTO.drag.id === e.pointerId) PHOTO.drag = null;
+        return true;
+      }
+      (function photoInit() {
+        const sv = get("photoSave"), ex = get("photoExit");
+        if (sv) sv.addEventListener("click", () => { if (PHOTO.save) PHOTO.save(); });
+        if (ex) ex.addEventListener("click", () => { if (PHOTO.exit) PHOTO.exit(); });
+        renderer.domElement.addEventListener("wheel", (e) => {
+          if (PHOTO.where !== "drive") return;
+          e.preventDefault();
+          PHOTO.dist = Math.max(2.6, Math.min(14, PHOTO.dist * Math.exp(e.deltaY * 0.0012)));
+          dirty = true;
+        }, { passive: false });
+      })();
+
       const lifetime = new AbortController();
       const watchWindow = (type, fn) => window.addEventListener(type, fn, { signal: lifetime.signal });
       const watchDocument = (type, fn) => document.addEventListener(type, fn, { signal: lifetime.signal });
@@ -65648,7 +66026,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       };
       garage = (() => {
         const el = get("garage"), view = get("garageView");
-        let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std", pane = "look";
+        let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std", pane = "look", photoOn = false, pEl = 0.12, pDist = 6.4;
         const eng = { on: false, phase: "off", t: 0, rpm: 0, gas: 0, boost: 0 };
         const CARS = {
           bmw: { name: "BMW E34", cls: "Седан · задний привод", sub: "Классика с атмосферным R6", engine: "2.5 л · R6", drive: "Задний", mass: "1445 кг", top: "150 км/ч", gears: "5-ступенчатая МКПП", title: "BMW E34 · задний привод" },
@@ -66726,6 +67104,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             b.setAttribute("aria-pressed", String(v === pe.num));
             b.title = nm; b.setAttribute("aria-label", nm);
           }
+          const gpb = get("garagePhoto");
+          if (gpb) { const sp = gpb.querySelector("span"); if (sp) sp.textContent = tr("Фото"); gpb.title = tr("Фоторежим") + " · T"; gpb.setAttribute("aria-label", tr("Фоторежим")); }
+          if (photoOn) photoLabels();
           for (const b of el.querySelectorAll(".garagePaneTabs button")) {
             b.setAttribute("aria-selected", String(b.getAttribute("data-pane") === pane));
             b.textContent = tr(b.getAttribute("data-label"));
@@ -66847,6 +67228,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const dt = Math.min(0.05, raw), edt = Math.min(0.5, raw);
           lastT = now;
           gl.group.rotation.y = yaw;
+          if (photoOn) photoCam();
           const cxl = gl.camera.position.x * Math.cos(yaw) - gl.camera.position.z * Math.sin(yaw);
           gl.peg.visible = cxl < gl.wx - 0.02;
           gl.lwall.visible = cxl > -gl.wx + 0.02;
@@ -67037,6 +67419,39 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           dirty = true;
           labels();
         }
+        function photoCam() {
+          const eff = Math.min(pEl, Math.asin(Math.max(0.02, Math.min(0.98, 1.75 / pDist))));
+          const ce2 = Math.cos(eff), se2 = Math.sin(eff);
+          gl.camera.position.set(Math.sin(0.10) * ce2 * pDist, 0.80 + se2 * pDist, Math.cos(0.10) * ce2 * pDist);
+          gl.camera.lookAt(0, 0.80, 0.05);
+          gl.camera.updateMatrixWorld();
+        }
+        function enterPhoto() {
+          if (!open || !ready || photoOn) return;
+          photoOn = true; yaw = 0.24; pEl = 0.12; pDist = 8.2;
+          PHOTO.where = "garage"; PHOTO.save = photoSaveShot; PHOTO.exit = exitPhoto;
+          document.body.classList.add("photoGarage");
+          photoBar(true); photoLabels();
+          const b = get("photoSave"); if (b) b.focus({ preventScroll: true });
+        }
+        function exitPhoto() {
+          if (!photoOn) return;
+          photoOn = false;
+          if (PHOTO.where === "garage") { PHOTO.where = ""; PHOTO.save = null; PHOTO.exit = null; }
+          document.body.classList.remove("photoGarage");
+          photoBar(false); fit();
+          const b = get("garagePhoto"); if (b) b.focus({ preventScroll: true });
+        }
+        function photoSaveShot() {
+          if (!photoOn || !gl) return;
+          try { gl.renderer.render(gl.scene, gl.camera); } catch (err) {}
+          photoDownload(gl.renderer.domElement, "sever-garage-" + viewing + ".png");
+        }
+        function photoOrbit(dx, dy) {
+          if (!photoOn) return;
+          yaw -= dx * 0.16;
+          pEl = Math.max(0.12, Math.min(0.9, pEl + dy * 0.06));
+        }
         function openGarage() {
           if (open || mode !== "ready" || movie.blocked) return;
           open = true;
@@ -67074,6 +67489,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         function closeGarage(focusBack) {
           if (!open) return;
+          if (photoOn) {
+            photoOn = false;
+            if (PHOTO.where === "garage") { PHOTO.where = ""; PHOTO.save = null; PHOTO.exit = null; }
+            document.body.classList.remove("photoGarage");
+            photoBar(false);
+          }
           open = false;
           engQuiet();
           dragging = null;
@@ -67100,13 +67521,15 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         view.addEventListener("pointerdown", (e) => {
           if (!open || !ready || e.target.id !== "garageCanvas") return;
-          dragging = { id: e.pointerId, x: e.clientX };
+          dragging = { id: e.pointerId, x: e.clientX, y: e.clientY };
           try { e.target.setPointerCapture(e.pointerId); } catch {}
         });
         view.addEventListener("pointermove", (e) => {
           if (!dragging || e.pointerId !== dragging.id) return;
           yaw -= (e.clientX - dragging.x) * 0.0085;
+          if (photoOn) pEl = Math.max(0.12, Math.min(0.9, pEl + (e.clientY - dragging.y) * 0.0035));
           dragging.x = e.clientX;
+          dragging.y = e.clientY;
           e.preventDefault();
         });
         const endDrag = (e) => {
@@ -67117,11 +67540,17 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         };
         view.addEventListener("pointerup", endDrag);
         view.addEventListener("pointercancel", endDrag);
+        view.addEventListener("wheel", (e) => {
+          if (!photoOn) return;
+          e.preventDefault();
+          pDist = Math.max(4.8, Math.min(11, pDist * Math.exp(e.deltaY * 0.0012)));
+        }, { passive: false });
         watchWindow("resize", () => {
-          if (open) fit();
+          if (open) { if (photoOn) photoCam(); else fit(); }
         });
         click("openGarage", openGarage);
         click("garageClose", () => closeGarage());
+        click("garagePhoto", enterPhoto);
         click("garageBmw", () => show("bmw", false));
         click("garageEvo", () => show("evo", false));
         click("garageSubaru", () => show("subaru", false));
@@ -67144,7 +67573,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         click("garageEngine", () => { if (eng.on) engStop(); else engStart(); });
         click("garageRev", () => engRev());
         click("garageChoose", choose);
-        return { get open() { return open; }, labels, step, close: closeGarage };
+        return { get open() { return open; }, get photo() { return photoOn; }, get ready() { return ready; }, labels, step, close: closeGarage, enterPhoto, exitPhoto, photoSave: photoSaveShot, orbit: photoOrbit };
       })();
       modsPanel = (() => {
         const el = get("mods"), listEl = get("modsList"), emptyEl = get("modsEmpty"), msgEl = get("modsMsg"), urlEl = get("modsUrl"), filesEl = get("modsFiles");
@@ -67427,6 +67856,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
           return;
         }
+        if (photoKey(e)) return;
         if (modsPanel?.open) {
           if (e.key === "Escape" && !e.isComposing) {
             e.preventDefault();
@@ -67476,6 +67906,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (e.target.tagName === "BUTTON" && (key === "Enter" || key === "Space")) return;
         if (drivingCodes.includes(key) || key === "Escape" || key === "Enter") e.preventDefault();
         if (e.repeat || desktopPad?.active && drivingCodes.includes(key)) return;
+        if (photoKey(e)) return;
         if (modHost && modHost.key(e)) return;
         if (key === "KeyV" && !tuning(mode)) {
           e.preventDefault();
@@ -67569,6 +68000,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         clockLast = performance.now();
       });
       canvas.onpointerdown = (e) => {
+        if (photoDragStart(e)) return;
         if (car.crashing || car.wakeAge < 0.62 || drag || e.pointerType === "touch" && !e.isPrimary) return;
         if (tuning(mode)) {
           pause();
@@ -67578,12 +68010,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         canvas.setPointerCapture(e.pointerId);
       };
       canvas.onpointermove = (e) => {
+        if (photoDragMove(e)) return;
         if (!drag || drag.id !== e.pointerId) return;
         userYaw = driveClamp(drag.yaw + (e.clientX - drag.x) * 1.78 / canvas.clientWidth, -0.8, 0.68);
         lookUp = driveClamp(drag.pitch - (e.clientY - drag.y) * 1.16 / (outputRect ? canvas.clientWidth * 9 / 16 : canvas.clientHeight), -0.36, 0.235);
         dirty = true;
       };
       canvas.onlostpointercapture = canvas.onpointercancel = canvas.onpointerup = (e) => {
+        photoDragEnd(e);
         if (drag?.id === e.pointerId) drag = null;
       };
       document.querySelectorAll("#touch button").forEach((b) => {
