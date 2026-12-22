@@ -54071,6 +54071,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         lean: 0,
         headX: 0,
         headZ: 0,
+        headXR: 0,
+        headZR: 0,
         polePower: 0,
         poleSide: 0,
         poleAge: 0,
@@ -54432,7 +54434,9 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const unwind = driveClamp(abs(c.beta) - (0.21 + 0.06 * slideSpeed) * slideSide * c.yawRate, 0.085, 0.555);
       const driverLock = mix(mix(maxLock, 0.555, recovery), unwind, c.catchHold * smoothEdge(0, 0.6, catchInput));
       const blendedAssist = c.correct * (1 - max(c.catchHold, recovery) * smoothEdge(0, 0.82, abs(steer)));
-      const manual = driverLock * steer * (0.64 + 0.36 * steer * steer) + blendedAssist;
+      const gripManual = driverLock * steer * (0.64 + 0.36 * steer * steer);
+      const holdAssist = blendedAssist * steer < 0 ? Math.sign(blendedAssist) * Math.min(Math.abs(blendedAssist), 0.55 * Math.abs(gripManual)) : blendedAssist;
+      const manual = gripManual + holdAssist;
       const aligned = catchInput > 0 ? max(severe, handRecovery) * smoothEdge(0, 0.15, slideSide * c.correct) : 0;
       const progressive = mix(c.correct, slideSide * mix(0.555, unwind, c.catchHold), abs(steer) ** 4.5);
       const adjusting = smoothEdge(0.02, 0.52, catchInput) * drift;
@@ -54499,7 +54503,12 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       const ratio = reverse ? spec.reverseRatio : gearRatios[c.gear], cut = c.shift < 0 ? 1 : 1 - 0.73 * bell(c.shift, 0.49, 0.195);
       const frontSpin = 0.5 * (c.wheels[0].rolling + c.wheels[1].rolling), rearSpin = 0.5 * (c.wheels[2].rolling + c.wheels[3].rolling);
       const spin = spec.awd ? 0.5 * (frontSpin + rearSpin) : rearSpin;
-      c.rpm = respond(c.rpm, max(spec.idleRpm + sin(c.t * 11) * spec.idleWobble, min(spec.maxRpm, abs(spin) * 30.15 * ratio + max(0, 1 - spd / 6) * c.gas * spec.launchRpm)), 14, h2);
+      const rearSlip = smoothEdge(0.06, 0.8, max(0, 0.5 * (c.wheels[2].slip + c.wheels[3].slip)));
+      const handBlend = smoothEdge(0.02, 0.35, c.hand);
+      const gripSpin = mix(abs(spin), abs(c.u), handBlend);
+      const freeRev = c.gas * (max(0, 1 - spd / 8) * spec.launchRpm * (1 + 0.5 * rearSlip) + rearSlip * spec.maxRpm * 0.22 + handBlend * spec.maxRpm * 0.24 * (1 - smoothEdge(7, 18, abs(c.u))));
+      const rpmTarget = max(spec.idleRpm + sin(c.t * 11) * spec.idleWobble, min(spec.maxRpm, max(gripSpin * 30.15 * ratio, spec.idleRpm + freeRev)));
+      c.rpm = respond(c.rpm, rpmTarget, rpmTarget > c.rpm ? 21 : 12, h2);
       const torque = spec.tqBase + spec.tqPeak * bell(c.rpm, spec.tqCenter, spec.tqWidth) - spec.tqDrop * smoothEdge(spec.tqDropFrom, spec.tqDropTo, c.rpm);
       const limiter = reverse ? 1 - smoothEdge(4.1, 7, spd) : 1 - smoothEdge(topSpeedKmh - 3, topSpeedKmh + 3, spd * 3.6);
       const drive = (reverse ? -1 : 1) * min(spec.maxDrive, torque * ratio * 0.89 / 0.318) * c.gas * cut * limiter * (1 - 0.98 * c.hand) * (1 - 0.9 * c.brake) * (1 + max(0.5 * c.exitDrive, 0.38 * pull));
@@ -54558,7 +54567,8 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         const balance = sqrt(max(0.01, 1 - (driveForce / longitudinal) ** 2));
         const flex = Math.tanh(angle * (front ? 14 * (1 + 0.066 * set + 0.048 * offGas) : 15.5 * (1 + 0.05 * offGas))) * (1 - 0.15 * smoothEdge(0.135, 0.51, abs(angle)));
         const resisting = front ? smoothEdge(0, 0.15, angle * slideSide) : 0;
-        const lateral = -cap * balance * flex * (front ? 1 - 0.56 * recoveryLoad * resisting : 1 - 0.085 * pickup);
+        const spinGrip = front ? 0 : 0.5 * smoothEdge(0.1, 0.85, w2.slip) * (0.4 + 0.6 * c.gas);
+        const lateral = -cap * balance * flex * (front ? 1 - 0.56 * recoveryLoad * resisting : (1 - 0.085 * pickup) * (1 - spinGrip));
         const lock = -0.78 * cap / max(1.7, Math.hypot(lat, long));
         const fx2 = mix(driveForce, lock * long, hand), fy = mix(lateral, lock * lat, hand);
         const surfaceDrag = (0.014 + 0.047 * loose + (0.025 + 0.075 * smoothEdge(4, 17, spd)) * deep) * fz;
@@ -54567,8 +54577,14 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
         F += fl;
         L += fr;
         M += fr * z - fl * b;
-        const slipTarget = driveClamp(ask / longitudinal, -1, 1) * 0.091 + driveClamp((ask - driveForce) / longitudinal, -0.26, 0.59) * 0.98;
-        w2.rolling = respond(w2.rolling, (long + slipTarget * max(3, abs(long))) * (1 - hand), 21, h2);
+        const excess = driveClamp((ask - driveForce) / longitudinal, -0.28, 3.2);
+        const awdK = spec.awd ? 0.4 : 1;
+        const accelExcess = max(0, excess) * awdK;
+        const slipTarget = driveClamp(ask / longitudinal, -1, 1) * 0.091 + accelExcess * 3 + min(0, excess) * 0.98;
+        const spinFloor = 3 + 14 * awdK * smoothEdge(0.05, 0.3, accelExcess);
+        const maxWheelSpin = spec.maxRpm / (30.15 * ratio) * 0.99;
+        const spinTerm = min(slipTarget * max(spinFloor, abs(long)), max(0, maxWheelSpin - abs(long)));
+        w2.rolling = respond(w2.rolling, (long + spinTerm) * (1 - hand), 21, h2);
         w2.fz = fz;
         w2.fx = fx2;
         w2.fy = fy;
@@ -54692,12 +54708,15 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       c.bodyRoll += h2 * c.rollRate;
       c.bodyPitch += h2 * c.pitchRate;
       c.rough = respond(c.rough, driveClamp(rough + 0.93 * rise - bob, -0.025, 0.025), 30, h2);
-      c.headX = respond(c.headX, driveClamp(-43e-4 * c.ax, -0.04, 0.04), 8.4, h2);
+      c.headXR += h2 * ((driveClamp(-106e-4 * c.ax, -0.094, 0.094) - c.headX) * 136 - 16.5 * c.headXR);
+      c.headX = driveClamp(c.headX + h2 * c.headXR, -0.095, 0.095);
       const forwardAccel = (c.speed - spd) / h2;
       const push = smoothEdge(0.2, 2.52, forwardAccel) * max(c.exitDrive, pull);
-      c.seatRate += h2 * (178 * (0.022 * push - c.seatBack) - 23 * c.seatRate);
-      c.seatBack = driveClamp(c.seatBack + c.seatRate * h2, 0, 0.022);
-      c.headZ = respond(c.headZ, driveClamp(37e-4 * c.az, -0.036, 0.036), 9, h2);
+      c.seatRate += h2 * (178 * (0.045 * push - c.seatBack) - 23 * c.seatRate);
+      c.seatBack = driveClamp(c.seatBack + c.seatRate * h2, 0, 0.045);
+      const brakeKick = smoothEdge(1.2, 7.5, -c.az) * smoothEdge(3, 10, c.u);
+      c.headZR += h2 * ((driveClamp(88e-4 * c.az, -0.08, 0.08) - brakeKick * 0.02 - c.headZ) * 150 - 17 * c.headZR);
+      c.headZ = driveClamp(c.headZ + h2 * c.headZR, -0.086, 0.086);
       headDynamics(c, impulse, hitDirection, hitArm, closing, h2);
       c.look = respond(c.look, (-0.37 * driveClamp(c.beta, -0.39, 0.39) - 0.11 * c.yawRate) * smoothEdge(2, 10, c.u), 7.8, h2);
       c.roll = c.bodyRoll * 0.74;
@@ -54779,7 +54798,7 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     function headDynamics(c, impact, side, arm, closing, h2) {
       const intensity = smoothEdge(1.7, 9, c.speed) * smoothEdge(0.12, 1, abs(c.v));
       const direction = Math.atan2(c.v, max(abs(c.u), 3.7));
-      const want = 0.085 * Math.tanh(direction * 3.1) * intensity;
+      const want = 0.1 * Math.tanh(direction * 3.1) * intensity;
       c.leanSpeed += h2 * (183 * (want - c.headLean) - 21 * c.leanSpeed);
       c.headLean += h2 * c.leanSpeed;
       const rise = max(0, impact - c.contactLoad);
@@ -60838,17 +60857,19 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
     }
     function cameraPose(st) {
       const motion = smoothEdge(0.2, 14, st.speed), distance = st.s;
-      const lean = driverCamera.lean * st.headLean, hit = driverCamera.shake;
-      const rough = motion * (85e-5 * sin(1.74 * distance) + 145e-5 * sin(distance * 0.81) + 32e-4 * sin(distance * 0.46) + 0.085 * st.rough);
+      const neck = driverCamera.lean * (reducedMotion.matches ? 0.35 : 1), hit = driverCamera.shake;
+      const lean = neck * st.headLean;
+      const rough = motion * (105e-5 * sin(1.74 * distance) + 175e-5 * sin(distance * 0.81) + 45e-4 * sin(distance * 0.46) + 0.11 * st.rough + 45e-5 * sin(distance * 2.37) * smoothEdge(12, 32, st.speed));
+      const sway = neck * st.headX, surge = neck * st.headZ;
       cam.position.set(
-        driverAxisX + driverCamera.x * 0.01 + st.headX + 2e-3 * motion * sin(distance * 0.243) + 0.205 * lean + hit * st.strikeSide,
-        1.083 + driverCamera.y * 0.01 + rough - 0.102 * lean * lean + hit * st.strikeUp,
-        0.14 - driverCamera.forward * 0.01 + st.headZ + st.seatBack - 0.016 * abs(st.look) + hit * 0.26 * st.strikePitch
+        driverAxisX + driverCamera.x * 0.01 + sway + 2e-3 * motion * sin(distance * 0.243) + 0.205 * lean + hit * st.strikeSide,
+        1.083 + driverCamera.y * 0.01 + rough - 0.102 * lean * lean - 0.16 * Math.abs(sway) + hit * st.strikeUp,
+        0.14 - driverCamera.forward * 0.01 + surge + st.seatBack - 0.016 * abs(st.look) + hit * 0.26 * st.strikePitch
       );
       cam.rotation.set(
-        -0.139 + driverCamera.pitch * PI / 180 + lookUp + rough * 0.94 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + hit * st.strikePitch,
-        st.look + userYaw + hit * st.hitHeading,
-        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.61 + userRoll - lean + hit * st.strikeRoll,
+        -0.139 + driverCamera.pitch * PI / 180 + lookUp + rough * 1.08 + 0.22 * st.bodyPitch - 0.24 * st.roadPitch + 0.58 * surge + hit * st.strikePitch,
+        st.look + userYaw + 0.55 * sway + hit * st.hitHeading,
+        -0.24 * st.bodyRoll - 0.32 * st.roadRoll + rough * 0.72 + userRoll - lean - 0.85 * sway + hit * st.strikeRoll,
         "YXZ"
       );
       if (st.titleShot) {
@@ -65065,7 +65086,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><span>${name}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
           get("preferences").append(b);
         }
-        for (const [name, keys2] of [["\u0413\u0430\u0437 \u0438 \u0442\u043E\u0440\u043C\u043E\u0437", "W   S   /   \u2191   \u2193"], ["\u0420\u0443\u043B\u044C", "A   D   /   \u2190   \u2192"], ["\u0420\u0443\u0447\u043D\u0438\u043A", "\u041F\u0440\u043E\u0431\u0435\u043B"], ["\u041E\u0431\u0437\u043E\u0440", "\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C \u043C\u044B\u0448\u044C\u044E"], ["\u0414\u0432\u043E\u0440\u043D\u0438\u043A\u0438", "E"], ["\u0414\u0430\u043B\u044C\u043D\u0438\u0439 \u0441\u0432\u0435\u0442", "B"], ["\u041F\u0440\u043E\u0442\u0438\u0432\u043E\u0442\u0443\u043C\u0430\u043D\u043A\u0438", "Q"], ["\u041C\u043E\u0440\u0433\u043D\u0443\u0442\u044C \u0434\u0430\u043B\u044C\u043D\u0438\u043C", "C"], ["\u0417\u0430\u043F\u0438\u0441\u044C \u0437\u0430\u0435\u0437\u0434\u0430", "V"], ["\u0417\u0432\u0443\u043A", "M"], ["\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "H"], ["\u041D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D", "F"], ["\u041F\u0430\u0443\u0437\u0430", "Esc   /   P"], ["\u041D\u0430 \u0441\u0442\u0430\u0440\u0442", "R"]]) {
+        for (const [name, keys2] of [["\u0413\u0430\u0437 \u0438 \u0442\u043E\u0440\u043C\u043E\u0437", "W   S   /   \u2191   \u2193"], ["\u0420\u0443\u043B\u044C", "A   D   /   \u2190   \u2192"], ["\u0420\u0443\u0447\u043D\u0438\u043A", "\u041F\u0440\u043E\u0431\u0435\u043B"], ["\u041E\u0431\u0437\u043E\u0440", "\u041F\u043E\u0442\u044F\u043D\u0443\u0442\u044C \u043C\u044B\u0448\u044C\u044E"], ["\u0414\u0432\u043E\u0440\u043D\u0438\u043A\u0438", "E"], ["\u0414\u0430\u043B\u044C\u043D\u0438\u0439 \u0441\u0432\u0435\u0442", "X"], ["\u041F\u0440\u043E\u0442\u0438\u0432\u043E\u0442\u0443\u043C\u0430\u043D\u043A\u0438", "Q"], ["\u041C\u043E\u0440\u0433\u043D\u0443\u0442\u044C \u0434\u0430\u043B\u044C\u043D\u0438\u043C", "C"], ["\u0417\u0430\u043F\u0438\u0441\u044C \u0437\u0430\u0435\u0437\u0434\u0430", "V"], ["\u0417\u0432\u0443\u043A", "M"], ["\u0418\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "H"], ["\u041D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D", "F"], ["\u041F\u0430\u0443\u0437\u0430", "Esc   /   P"], ["\u041D\u0430 \u0441\u0442\u0430\u0440\u0442", "R"]]) {
           const label = document.createElement("dt"), value = document.createElement("dd");
           label.textContent = name;
           value.textContent = keys2;
@@ -67180,7 +67201,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           driverWipe();
           return;
         }
-        if (key === "KeyB" && !phoneLayout) {
+        if (key === "KeyX") {
           highBeamOn = !highBeamOn;
           flash(tr(highBeamOn ? "\u0414\u0430\u043B\u044C\u043D\u0438\u0439 \u0441\u0432\u0435\u0442" : "\u0411\u043B\u0438\u0436\u043D\u0438\u0439 \u0441\u0432\u0435\u0442"));
           return;
