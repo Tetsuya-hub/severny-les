@@ -455,6 +455,10 @@ body.north {--paper:#f9f8f2;--line:#e4ebf325;--ember:#ff6656;--text:#e9eaed;--qu
 .north :is(#audioPanel,#seatPanel,#mirrorPanel,#pause) input[type=range]::-moz-range-track{height:3px;background:#ffffff30}
 .north :is(#audioPanel,#seatPanel,#mirrorPanel,#pause) input[type=range]::-moz-range-thumb{width:13px;height:13px;background:#fbfaf7;border:0}
 .north #quality .limitRow{justify-content:space-between;margin-top:8px}
+.north #quality .limitRow.resRow{gap:10px}
+.north #quality .limitRow.resRow label{white-space:nowrap;color:#eef0f4}
+.north #quality .limitRow select{flex:0 1 auto;min-width:0;max-width:72%;height:30px;padding:0 8px;border:1px solid #ffffff26;border-radius:8px;background:#05060977;color:#eef0f4;font:500 13px var(--ui);cursor:pointer}
+.north #quality .limitRow select option{background:#15171c;color:#eef0f4}
 .north .limitRow div{display:flex;gap:2px;padding:3px;background:#05060977;border-radius:8px}
 .north .limitRow button{height:28px;padding:0 11px;font-size:13px;min-width:44px;background:transparent;border:0;color:#aab1bb}
 .north .limitRow button:hover{color:white}
@@ -64130,7 +64134,7 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       }
     };
     const phonePixels = (percent) => Math.round(percent * 1.2) * 16;
-    let desktopPercent = handheld ? Math.round(displayModes[displayMode].width / 19.2) : 80;
+    let desktopPercent = handheld ? Math.round(displayModes[displayMode].width / 19.2) : displayMode === "uhd" ? 100 : 80;
     {
       const saved = Number(readPref("percent", desktopPercent));
       if (saved >= 50 && saved <= 100) desktopPercent = Math.round(saved);
@@ -64140,7 +64144,8 @@ ${phoneLayout ? `   vec3 through=outside+cameraScatter(uv,drops.xy+slope*.58,str
       const scale = Math.min(100, Math.max(50, Number(percent) || 50)) / 100;
       const longest = Math.max(cssWidth, cssHeight);
       const uhd = displayMode === "uhd";
-      const pixels = Math.max(1, Math.floor(Math.min(uhd ? 3840 : 1920, (uhd ? 3840 : longest * (window.devicePixelRatio || 1))) * scale));
+      const base = uhd ? Math.min(3840, renderer.capabilities?.maxTextureSize || 3840) : Math.min(displayModes[displayMode]?.width || 1920, longest * (window.devicePixelRatio || 1));
+      const pixels = Math.max(1, Math.floor(base * scale));
       return {
         width: Math.max(1, Math.round(pixels * cssWidth / longest)),
         height: Math.max(1, Math.round(pixels * cssHeight / longest))
@@ -67248,6 +67253,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         const label = h2 + "p \xB7 1216 \xD7 " + h2;
         if (item.textContent !== label) item.textContent = label;
         graphicsSelect.value = displayMode;
+        const homeGraphics = document.getElementById("sevResHome");
+        if (homeGraphics) homeGraphics.value = displayMode;
+        const pauseGraphics = document.getElementById("pauseResolution");
+        if (pauseGraphics) {
+          const pauseCompact = pauseGraphics.querySelector('[value="compact"]');
+          if (pauseCompact && pauseCompact.textContent !== label) pauseCompact.textContent = label;
+          pauseGraphics.value = displayMode;
+        }
         get("scaleLabel").textContent = displayModes[displayMode].label;
       }, newCourse = function() {
         goCourse("#rally=" + crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0").toUpperCase());
@@ -68680,6 +68693,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         menu.innerHTML = `<div id="pauseMain">
   <header class="menuHead"><div id="menuHeading"></div><button id="leavePanel" class="dismiss" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" title="\u0417\u0430\u043A\u0440\u044B\u0442\u044C \xB7 Esc"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></header>
   <div id="quality">
+   <div class="limitRow resRow"><label for="pauseResolution">\u0413\u0440\u0430\u0444\u0438\u043a\u0430</label><select id="pauseResolution" aria-label="\u0413\u0440\u0430\u0444\u0438\u043a\u0430"></select></div>
    <div class="scaleHead"><label for="renderScale">\u041C\u0430\u0441\u0448\u0442\u0430\u0431 \u0440\u0435\u043D\u0434\u0435\u0440\u0430</label><span id="renderPx"></span><output id="renderPercent" for="renderScale"></output></div>
    <input id="renderScale" type="range" min="50" max="100" step="1" value="${desktopPercent}" aria-describedby="renderPx">
    <div class="limitRow"><span id="fpsLabel">\u041B\u0438\u043C\u0438\u0442 FPS</span><div role="group" id="fpsLimits" aria-labelledby="fpsLabel">
@@ -68781,6 +68795,13 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         scale.onchange = () => {
           writePref("percent", desktopPercent);
           desktopSize(true);
+        };
+        const pauseResolution = get("pauseResolution");
+        for (const option of graphicsSelect.options) pauseResolution.append(new Option(option.textContent, option.value));
+        pauseResolution.value = displayMode;
+        pauseResolution.onchange = () => {
+          graphicsSelect.value = pauseResolution.value;
+          graphicsSelect.dispatchEvent(new Event("change", { bubbles: true }));
         };
         if (phoneLayout) {
           const wipe = get("wipe");
@@ -69355,18 +69376,24 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       syncGraphics();
       graphicsSelect.onchange = () => {
         const chosen = graphicsSelect.value;
-        if (mode !== "ready" || movie.blocked || !Object.hasOwn(displayModes, chosen)) {
+        if ((mode !== "ready" && mode !== "pause") || movie.blocked || !Object.hasOwn(displayModes, chosen)) {
           syncGraphics();
           return;
         }
+        const changed = displayMode !== chosen;
         displayMode = chosen;
         try {
           localStorage.setItem(graphicsKey, chosen);
         } catch {
         }
+        if (!handheld && changed) {
+          desktopPercent = 100;
+          writePref("percent", desktopPercent);
+        }
         syncGraphics();
         nextRear = null;
-        sizeDrive(displayModes[displayMode].width);
+        if (handheld) sizeDrive(displayModes[displayMode].width);
+        else desktopSize(true);
         dirty = true;
       };
       click("resume", pause);
