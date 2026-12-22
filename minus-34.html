@@ -67638,7 +67638,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         const back = PHOTO.prev === "crash" || PHOTO.prev === "done" || PHOTO.prev === "pause" ? PHOTO.prev : "run";
         PHOTO.where = ""; PHOTO.drag = null; PHOTO.save = null; PHOTO.exit = null;
         photoRig.visible = false;
-        for (const k in photoCars) if (photoCars[k].group) photoCars[k].group.visible = false;
+        for (const k in photoCars) if (photoCars[k].group) { photoCars[k].group.visible = false; if (photoCars[k].group.userData.freeTex) photoCars[k].group.userData.freeTex(); }
         const ae = document.activeElement; if (ae && ae.id === "photoSave") ae.blur();
         document.body.classList.remove("photoDrive");
         photoBar(false);
@@ -67694,23 +67694,46 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         const base = 8 + jl;
         const aniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
         const textures = new Array(meta.imgs.length).fill(null);
+        const texRecs = [];
+        const mkPh = (css) => { const c = document.createElement("canvas"); c.width = c.height = 1; const g = c.getContext("2d"); g.fillStyle = css; g.fillRect(0, 0, 1, 1); return c; };
+        const phColor = mkPh("#fff"), phNormal = mkPh("rgb(128,128,255)");
         function tex(i, srgb) {
           if (i == null || i < 0) return null;
           const t = textures[i];
           if (t) return t;
           const im = meta.imgs[i];
-          const url = URL.createObjectURL(new Blob([bin.subarray(base + im.off, base + im.off + im.len)], { type: im.mime }));
-          const tx = new T.Texture();
+          const tx = new T.Texture(srgb ? phColor : phNormal);
           tx.flipY = false;
           tx.wrapS = tx.wrapT = T.RepeatWrapping;
           tx.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
-          tx.anisotropy = Math.min(8, aniso);
+          tx.anisotropy = Math.min(16, aniso);
           textures[i] = tx;
-          const img = new Image();
-          img.onload = () => { tx.image = img; tx.needsUpdate = true; URL.revokeObjectURL(url); };
-          img.onerror = () => URL.revokeObjectURL(url);
-          img.src = url;
+          texRecs.push({ tx, im, state: 0, url: "" });
           return tx;
+        }
+        function loadTex() {
+          for (const r of texRecs) {
+            if (r.state) continue;
+            r.state = 1;
+            const url = r.url = URL.createObjectURL(new Blob([bin.subarray(base + r.im.off, base + r.im.off + r.im.len)], { type: r.im.mime }));
+            const img = new Image();
+            img.decoding = "async";
+            img.onload = () => {
+              if (r.url !== url) { URL.revokeObjectURL(url); return; }
+              r.url = ""; r.state = 2;
+              r.tx.dispose(); r.tx.image = img; r.tx.needsUpdate = true;
+              URL.revokeObjectURL(url);
+            };
+            img.onerror = () => { if (r.url === url) { r.url = ""; r.state = 0; } URL.revokeObjectURL(url); };
+            img.src = url;
+          }
+        }
+        function freeTex() {
+          for (const r of texRecs) {
+            if (r.url) { URL.revokeObjectURL(r.url); r.url = ""; }
+            if (r.state === 2) { r.tx.image = r.tx.colorSpace === T.SRGBColorSpace ? phColor : phNormal; r.tx.dispose(); }
+            r.state = 0;
+          }
         }
         const env = photoEnvMap();
         const paintSet = PAINT_MATS[key] || [];
@@ -67769,6 +67792,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           mesh.frustumCulled = false;
           group.add(mesh);
         }
+        group.userData.loadTex = loadTex;
+        group.userData.freeTex = freeTex;
         group.visible = false;
         world.add(group);
         applyCarPaint(key);
@@ -67816,6 +67841,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         bodyOrientation.copy(photoQuat);
         if (g) {
           g.visible = true;
+          if (g.userData.loadTex) g.userData.loadTex();
           g.quaternion.copy(photoQuat).multiply(photoFlip);
           g.position.set(st.x, (st.roadY || 0) - 0.025, -st.s);
           g.updateMatrixWorld(true);
@@ -68716,24 +68742,49 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
               const base = 8 + jl;
               const aniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
               const textures = new Array(meta.imgs.length).fill(null);
+              const texRecs = [];
+              const mkPh = (css) => { const c = document.createElement("canvas"); c.width = c.height = 1; const g = c.getContext("2d"); g.fillStyle = css; g.fillRect(0, 0, 1, 1); return c; };
+              const phColor = mkPh("#fff"), phNormal = mkPh("rgb(128,128,255)");
               function tex(i, srgb) {
                 if (i == null || i < 0) return null;
                 const t = textures[i];
                 if (t) return t;
                 const im = meta.imgs[i];
-                const url = URL.createObjectURL(new Blob([bin.subarray(base + im.off, base + im.off + im.len)], { type: im.mime }));
-                const tx = new T.Texture();
+                const tx = new T.Texture(srgb ? phColor : phNormal);
                 tx.flipY = false;
                 tx.wrapS = tx.wrapT = T.RepeatWrapping;
                 tx.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
-                tx.anisotropy = Math.min(8, aniso);
+                tx.anisotropy = Math.min(16, aniso);
                 textures[i] = tx;
-                const img = new Image();
-                img.onload = () => { tx.image = img; tx.needsUpdate = true; URL.revokeObjectURL(url); };
-                img.onerror = () => URL.revokeObjectURL(url);
-                img.src = url;
+                texRecs.push({ tx, im, state: 0, url: "" });
                 return tx;
               }
+              function loadTex() {
+                for (const r of texRecs) {
+                  if (r.state) continue;
+                  r.state = 1;
+                  const url = r.url = URL.createObjectURL(new Blob([bin.subarray(base + r.im.off, base + r.im.off + r.im.len)], { type: r.im.mime }));
+                  const img = new Image();
+                  img.decoding = "async";
+                  img.onload = () => {
+                    if (r.url !== url) { URL.revokeObjectURL(url); return; }
+                    r.url = ""; r.state = 2;
+                    r.tx.dispose(); r.tx.image = img; r.tx.needsUpdate = true;
+                    URL.revokeObjectURL(url);
+                  };
+                  img.onerror = () => { if (r.url === url) { r.url = ""; r.state = 0; } URL.revokeObjectURL(url); };
+                  img.src = url;
+                }
+              }
+              function freeTex() {
+                for (const r of texRecs) {
+                  if (r.url) { URL.revokeObjectURL(r.url); r.url = ""; }
+                  if (r.state === 2) { r.tx.image = r.tx.colorSpace === T.SRGBColorSpace ? phColor : phNormal; r.tx.dispose(); }
+                  r.state = 0;
+                }
+              }
+              group.userData.loadTex = loadTex;
+              group.userData.freeTex = freeTex;
               const paintSet = PAINT_MATS[carKey] || [];
               const paintU = paintSet.length ? (carPaintUni[carKey] || (carPaintUni[carKey] = createCarPaintUni())) : null;
               const mats = meta.mats.map((m, mi) => {
@@ -68860,6 +68911,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
                 group.add(sm);
               }
               group.userData.keep = bin;
+              if (group.visible && group.userData.loadTex) group.userData.loadTex();
               applyCarPaint(carKey);
             })();
             return group;
@@ -69240,7 +69292,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const gotSeen = markCarSeen(viewing);
           if (gotSeen) try { flash(tr("Открыто в салоне: ") + tr(TRINKET_NAMES[gotSeen])); window.achvToast?.(); } catch (err) {}
           if (resetYaw) yaw = 0.52;
-          if (gl) for (const k of order) gl.cars[k].visible = k === viewing;
+          if (gl) for (const k of order) { const gm = gl.cars[k], on = k === viewing, ud = gm.userData; gm.visible = on; if (on) { if (ud.loadTex) ud.loadTex(); } else if (ud.freeTex) ud.freeTex(); }
           labels();
         }
         function frame(now) {
@@ -69540,6 +69592,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             photoBar(false);
           }
           open = false;
+          if (gl) for (const k of order) { const ud = gl.cars[k].userData; if (ud.freeTex) ud.freeTex(); }
           engQuiet();
           dragging = null;
           if (raf) {
