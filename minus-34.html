@@ -1841,6 +1841,39 @@ body.garageOpen #pioneer-player{display:none!important}
 .garageSpecs div{padding:7px 0}
 #garageChoose{min-height:40px}
 }
+.garageTopBtns{display:flex;align-items:center;gap:8px;pointer-events:auto}
+#garagePhoto{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 13px;margin:0;border:1px solid #ffffff2a;border-radius:999px;background:#0a121cb8;color:#dfe6ee;font:700 11px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+#garagePhoto:hover,#garagePhoto:focus-visible{background:#fff;color:#12161c;border-color:#fff}
+#garagePhoto:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+#garagePhoto svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.garagePaneTabs{display:flex;gap:2px;margin:12px 0 4px;padding:3px;align-self:flex-start;border:1px solid #ffffff1f;border-radius:999px;background:#05080dc6}
+.garagePaneTabs button{height:30px;padding:0 14px;margin:0;border:0;border-radius:999px;background:transparent;color:#9aa3ae;font:600 10.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:color .2s,background .2s}
+.garagePaneTabs button:hover{color:#fff;background:#ffffff14}
+.garagePaneTabs button[aria-selected=true]{color:#12161c;background:var(--paper)}
+.garagePaneTabs button[hidden]{display:none}
+.garagePaneTabs button:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+.garagePane{display:flex;flex-direction:column;min-height:0}
+.garagePane[hidden]{display:none}
+.garagePane .garageOption:first-child{margin-top:12px}
+.garageSwatches button{flex:1;height:34px;min-width:32px;padding:0;border-radius:999px;border:1px solid #ffffff33;background:var(--sw,#222);transition:transform .15s,border-color .2s,box-shadow .2s}
+.garageSwatches button:hover{background:var(--sw,#222);color:inherit;transform:translateY(-1px);border-color:#ffffff88}
+.garageSwatches button[aria-pressed=true]{background:var(--sw,#222);color:inherit;border-color:#fff;box-shadow:0 0 0 2px #0b1119,0 0 0 4px var(--paper)}
+.garageNums button{font:700 13px/1 var(--ui);letter-spacing:.04em;text-transform:none}
+#photoBar{position:fixed;left:50%;bottom:clamp(16px,3.4vh,34px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 18px;border:1px solid #ffffff2e;border-radius:999px;background:#05080dd9;color:#dfe6ee;font:600 12px/1 var(--ui);letter-spacing:.06em;backdrop-filter:blur(8px);box-shadow:0 12px 40px #000a;max-width:calc(100vw - 24px);direction:ltr}
+#photoBar[hidden]{display:none}
+.photoHint{font-weight:500;color:#9fb0c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.photoMsg{color:#9fe0b4;font-weight:600;white-space:nowrap}
+.photoMsg.isErr{color:#ff9a90}
+.photoMsg:empty{display:none}
+#photoBar button{height:36px;padding:0 16px;margin:0;border:1px solid #ffffff2e;border-radius:999px;background:#ffffff12;color:#f1eee7;font:700 11px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+#photoBar button:hover{background:#fff;color:#12161c;border-color:#fff}
+#photoBar button:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
+#photoSave{border-color:var(--ember,#ff6656);background:var(--ember,#ff6656);color:#190a08}
+#photoSave:hover{background:#ff8174;border-color:#ff8174;color:#190a08}
+body.photoDrive #stage ~ *:not(#photoBar){display:none!important}
+body.photoGarage #garage .garageTop,body.photoGarage #garage .garageCard,body.photoGarage #garage .garageHint,body.photoGarage #garage .garageTabs,body.photoGarage #garage .garageLive{display:none!important}
+body.photoGarage #garage{grid-template-columns:1fr}
+@media (max-width:560px){.photoHint{display:none}#photoBar{padding-left:10px}}
 .garageLoad{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:700 clamp(12px,1vw,14px)/1.4 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#dfe6ee;background:#04070c66;pointer-events:none}
 .garageLoad[hidden]{display:none}
 .garageLoad.isError{color:#ff9a90}
@@ -1908,7 +1941,10 @@ body.modsOpen #pioneer-player{display:none!important}
  <div id="garageView">
   <div class="garageTop">
    <div><span class="garageKicker" dir="ltr">−34°</span><h2 id="garageTitle">Гараж</h2></div>
-   <button id="garageClose" type="button" aria-label="Закрыть" title="Закрыть · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+   <div class="garageTopBtns">
+    <button id="garagePhoto" type="button" title="Фоторежим · T"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4zM12 16.4a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z"/></svg><span>Фото</span></button>
+    <button id="garageClose" type="button" aria-label="Закрыть" title="Закрыть · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+   </div>
   </div>
   <p class="garageHint">Потяните, чтобы повернуть гараж</p>
   <div class="garageLive" id="garageLive"><canvas id="garageTach" width="300" height="180" aria-hidden="true"></canvas></div>
@@ -1924,35 +1960,71 @@ body.modsOpen #pioneer-player{display:none!important}
   <span class="garageClass" id="garageClass">Седан · задний привод</span>
   <h3 id="garageName">BMW E34</h3>
   <p id="garageSub">Классика с атмосферным R6</p>
-  <dl class="garageSpecs">
-   <div><dt>Двигатель</dt><dd id="garageEngine">2.5 л · R6</dd></div>
-   <div><dt>Привод</dt><dd id="garageDrive">Задний</dd></div>
-   <div><dt>Масса</dt><dd id="garageMass">1445 кг</dd></div>
-   <div><dt>Максимальная скорость</dt><dd id="garageTop">150 км/ч</dd></div>
-   <div><dt>Коробка</dt><dd id="garageGears">5-ступенчатая МКПП</dd></div>
-  </dl>
-  <div class="garageOption">
-   <span class="garageOptLabel" id="garageLightLabel">Цвет фар</span>
-   <div class="garageChips" role="group" aria-labelledby="garageLightLabel">
-    <button id="garageLightWarm" type="button" data-light="warm" aria-pressed="true">Галоген</button>
-    <button id="garageLightWhite" type="button" data-light="white" aria-pressed="false">Белый</button>
-    <button id="garageLightXenon" type="button" data-light="xenon" aria-pressed="false">Ксенон</button>
+  <div class="garagePaneTabs" role="tablist" aria-label="Разделы карточки">
+   <button id="garageTabLook" type="button" role="tab" aria-selected="true" aria-controls="garagePaneLook" data-pane="look">Машина</button>
+   <button id="garageTabPaint" type="button" role="tab" aria-selected="false" aria-controls="garagePanePaint" data-pane="paint">Покраска</button>
+   <button id="garageTabCabin" type="button" role="tab" aria-selected="false" aria-controls="garagePaneCabin" data-pane="cabin" hidden>Салон</button>
+  </div>
+  <div class="garagePane" id="garagePaneLook" role="tabpanel" aria-labelledby="garageTabLook" data-pane="look">
+   <dl class="garageSpecs">
+    <div><dt>Двигатель</dt><dd id="garageEngine">2.5 л · R6</dd></div>
+    <div><dt>Привод</dt><dd id="garageDrive">Задний</dd></div>
+    <div><dt>Масса</dt><dd id="garageMass">1445 кг</dd></div>
+    <div><dt>Максимальная скорость</dt><dd id="garageTop">150 км/ч</dd></div>
+    <div><dt>Коробка</dt><dd id="garageGears">5-ступенчатая МКПП</dd></div>
+   </dl>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageLightLabel">Цвет фар</span>
+    <div class="garageChips" role="group" aria-labelledby="garageLightLabel">
+     <button id="garageLightWarm" type="button" data-light="warm" aria-pressed="true">Галоген</button>
+     <button id="garageLightWhite" type="button" data-light="white" aria-pressed="false">Белый</button>
+     <button id="garageLightXenon" type="button" data-light="xenon" aria-pressed="false">Ксенон</button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageTyreLabel">Шины</span>
+    <div class="garageChips" role="group" aria-labelledby="garageTyreLabel">
+     <button id="garageTyreStuds" type="button" data-tyre="studs" aria-pressed="false">Шипы</button>
+     <button id="garageTyreStd" type="button" data-tyre="std" aria-pressed="true">Стандарт</button>
+     <button id="garageTyreSoft" type="button" data-tyre="soft" aria-pressed="false">Липучка</button>
+    </div>
+   </div>
+   <div class="garageLiveRow">
+    <button id="garageEngine" type="button" aria-pressed="false">Завести</button>
+    <button id="garageRev" type="button" disabled>Перегазовать</button>
    </div>
   </div>
-  <div class="garageOption">
-   <span class="garageOptLabel" id="garageTyreLabel">Шины</span>
-   <div class="garageChips" role="group" aria-labelledby="garageTyreLabel">
-    <button id="garageTyreStuds" type="button" data-tyre="studs" aria-pressed="false">Шипы</button>
-    <button id="garageTyreStd" type="button" data-tyre="std" aria-pressed="true">Стандарт</button>
-    <button id="garageTyreSoft" type="button" data-tyre="soft" aria-pressed="false">Липучка</button>
+  <div class="garagePane" id="garagePanePaint" role="tabpanel" aria-labelledby="garageTabPaint" data-pane="paint" hidden>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garagePaintLabel">Цвет кузова</span>
+    <div class="garageChips garageSwatches" role="group" aria-labelledby="garagePaintLabel">
+     <button type="button" class="garageSwatch" data-paint="black" aria-pressed="true" title="Чёрный" style="--sw:#0a0a0d"></button>
+     <button type="button" class="garageSwatch" data-paint="white" aria-pressed="false" title="Белый" style="--sw:#eef0ec"></button>
+     <button type="button" class="garageSwatch" data-paint="red" aria-pressed="false" title="Красный" style="--sw:#a81c20"></button>
+     <button type="button" class="garageSwatch" data-paint="blue" aria-pressed="false" title="Синий" style="--sw:#173a86"></button>
+     <button type="button" class="garageSwatch" data-paint="yellow" aria-pressed="false" title="Жёлтый" style="--sw:#e3b117"></button>
+     <button type="button" class="garageSwatch garageSwatchCamo" data-paint="camo" aria-pressed="false" title="Камуфляж" style="--sw:linear-gradient(135deg,#f3f6f8 0 30%,#b9c4ce 30% 58%,#64717d 58% 100%)"></button>
+    </div>
    </div>
-  </div>
-  <div class="garageLiveRow">
-   <button id="garageEngine" type="button" aria-pressed="false">Завести</button>
-   <button id="garageRev" type="button" disabled>Перегазовать</button>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageNumLabel">Раллийный номер</span>
+    <div class="garageChips garageNums" role="group" aria-labelledby="garageNumLabel">
+     <button type="button" data-num="none" aria-pressed="true" title="Без номера">—</button>
+     <button type="button" data-num="34" aria-pressed="false" title="34">34</button>
+     <button type="button" data-num="7" aria-pressed="false" title="7">7</button>
+     <button type="button" data-num="12" aria-pressed="false" title="12">12</button>
+     <button type="button" data-num="99" aria-pressed="false" title="99">99</button>
+    </div>
+   </div>
   </div>
   <button id="garageChoose" type="button">Выбрать машину</button>
  </aside>
+</div>
+<div id="photoBar" hidden role="toolbar" aria-label="Фоторежим">
+ <span class="photoHint" id="photoHint"></span>
+ <span class="photoMsg" id="photoMsg" role="status"></span>
+ <button id="photoSave" type="button">Сохранить кадр</button>
+ <button id="photoExit" type="button">Выход</button>
 </div>
 <div id="mods" hidden role="dialog" aria-modal="true" aria-labelledby="modsTitle">
  <div class="modsWrap">
@@ -2084,6 +2156,24 @@ const menuText={
   "Не удалось загрузить": ["Could not load","Laden fehlgeschlagen","Échec du chargement","No se pudo cargar","Falha ao carregar","تعذّر التحميل","読み込めませんでした","加载失败"],
   "Загрузка моделей…": ["Loading models…","Modelle werden geladen…","Chargement des modèles…","Cargando modelos…","Carregando modelos…","جارٍ تحميل المجسّمات…","モデルを読み込み中…","正在加载模型…"],
   "Не удалось загрузить модели": ["Could not load the models","Modelle konnten nicht geladen werden","Impossible de charger les modèles","No se pudieron cargar los modelos","Não foi possível carregar os modelos","تعذّر تحميل المجسّمات","モデルを読み込めませんでした","无法加载模型"],
+  "Покраска": ["Paint","Lack","Peinture","Pintura","Pintura","الطلاء","ペイント","涂装"],
+  "Салон": ["Interior","Innenraum","Habitacle","Interior","Interior","المقصورة","インテリア","内饰"],
+  "Разделы карточки": ["Car card sections","Kartenbereiche","Sections de la fiche","Secciones de la ficha","Seções da ficha","أقسام البطاقة","カードのセクション","卡片分区"],
+  "Цвет кузова": ["Body color","Karosseriefarbe","Couleur de carrosserie","Color de carrocería","Cor da carroceria","لون الهيكل","ボディカラー","车身颜色"],
+  "Раллийный номер": ["Rally number","Rallye-Nummer","Numéro de rallye","Número de rally","Número de rali","رقم الرالي","ラリーナンバー","拉力号码"],
+  "Чёрный": ["Black","Schwarz","Noir","Negro","Preto","أسود","ブラック","黑色"],
+  "Красный": ["Red","Rot","Rouge","Rojo","Vermelho","أحمر","レッド","红色"],
+  "Синий": ["Blue","Blau","Bleu","Azul","Azul","أزرق","ブルー","蓝色"],
+  "Жёлтый": ["Yellow","Gelb","Jaune","Amarillo","Amarelo","أصفر","イエロー","黄色"],
+  "Камуфляж": ["Camo","Tarnlackierung","Camouflage","Camuflaje","Camuflagem","تمويه","カモフラージュ","迷彩"],
+  "Без номера": ["No number","Ohne Nummer","Sans numéro","Sin número","Sem número","بدون رقم","番号なし","无号码"],
+  "Фоторежим": ["Photo mode","Fotomodus","Mode photo","Modo foto","Modo foto","وضع الصور","フォトモード","拍照模式"],
+  "Фото": ["Photo","Foto","Photo","Foto","Foto","صورة","フォト","拍照"],
+  "Сохранить кадр": ["Save frame","Bild speichern","Enregistrer l’image","Guardar imagen","Salvar imagem","حفظ اللقطة","フレームを保存","保存画面"],
+  "Кадр сохранён": ["Frame saved","Bild gespeichert","Image enregistrée","Imagen guardada","Imagem salva","تم حفظ اللقطة","フレームを保存しました","画面已保存"],
+  "Не удалось сохранить кадр": ["Could not save the frame","Bild konnte nicht gespeichert werden","Impossible d’enregistrer l’image","No se pudo guardar la imagen","Não foi possível salvar a imagem","تعذّر حفظ اللقطة","フレームを保存できませんでした","无法保存画面"],
+  "Фоторежим · T — выход, G — кадр": ["Photo mode · T — exit, G — capture","Fotomodus · T — beenden, G — Aufnahme","Mode photo · T — quitter, G — capturer","Modo foto · T — salir, G — capturar","Modo foto · T — sair, G — capturar","وضع الصور · T — خروج، G — التقاط","フォトモード · T — 終了、G — 撮影","拍照模式 · T — 退出，G — 拍摄"],
+  "Потяните — обзор · колесо — зум · T — выход, G — кадр": ["Drag — orbit · wheel — zoom · T — exit, G — capture","Ziehen — drehen · Rad — Zoom · T — beenden, G — Aufnahme","Glissez — orbite · molette — zoom · T — quitter, G — capturer","Arrastra — orbitar · rueda — zoom · T — salir, G — capturar","Arraste — orbitar · roda — zoom · T — sair, G — capturar","اسحب — تدوير · العجلة — تكبير · T — خروج، G — التقاط","ドラッグ — 回転 · ホイール — ズーム · T — 終了、G — 撮影","拖动 — 环绕 · 滚轮 — 缩放 · T — 退出，G — 拍摄"],
   "Подготовка трассы…": ["Preparing the course…","Strecke wird vorbereitet…","Préparation du parcours…","Preparando el recorrido…","Preparando a pista…","جارٍ تجهيز المسار…","コースを準備中…","正在准备赛道…"],
   "Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.": ["Couldn’t start the 3D view. Open the file in Chrome with hardware acceleration enabled for WebGL 2.","Die 3D-Ansicht konnte nicht gestartet werden. Öffne die Datei in Chrome mit aktivierter Hardwarebeschleunigung für WebGL 2.","Impossible de lancer la 3D. Ouvrez le fichier dans Chrome avec l’accélération matérielle activée pour WebGL 2.","No se pudo iniciar la vista 3D. Abre el archivo en Chrome con la aceleración de hardware activada para WebGL 2.","Não foi possível iniciar a visualização 3D. Abra o arquivo no Chrome com a aceleração de hardware ativada para WebGL 2.","تعذّر تشغيل العرض ثلاثي الأبعاد. افتح الملف في Chrome بعد تفعيل تسريع الأجهزة لدعم WebGL 2.","3D表示を開始できませんでした。Chrome で WebGL 2 のハードウェア アクセラレーションを有効にしてファイルを開いてください。","无法启动 3D 画面。请在 Chrome 中启用 WebGL 2 硬件加速后打开文件。"],
   "На весь экран": ["Full screen","Vollbild","Plein écran","Pantalla completa","Tela cheia","ملء الشاشة","全画面","全屏"],
@@ -54005,6 +54095,133 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     const readTyre = () => { try { const v = localStorage.getItem("sever.tyres"); return TYRE_KINDS[v] ? v : "std"; } catch { return "std"; } };
     const saveTyre = (key) => { if (!TYRE_KINDS[key]) return; tyreType = key; try { localStorage.setItem("sever.tyres", key); } catch {} };
     const iceZoneAt = (s) => { const m = ((s % 430) + 430) % 430; return max(1 - smoothEdge(26, 34, abs(m - 205)), 1 - smoothEdge(11, 17, abs(m - 338)), 1 - smoothEdge(20, 28, abs(m - 54))); };
+    const PAINT_COLORS = { black: "#0a0a0d", white: "#eef0ec", red: "#a81c20", blue: "#173a86", yellow: "#e3b117", camo: "#d8dde2" };
+    const PAINT_CAMO = { a: "#f3f6f8", b: "#b9c4ce", c: "#64717d" };
+    const PAINT_NAMES = { black: "Чёрный", white: "Белый", red: "Красный", blue: "Синий", yellow: "Жёлтый", camo: "Камуфляж" };
+    const PAINT_NUMBERS = ["none", "34", "7", "12", "99"];
+    const PAINT_MATS = { bmw: ["body_paint"], evo: ["mM_CarPaint_Max_002", "mM_CarPaintNormal_Max1"], subaru: ["Sub_2M_CarPaint_Max1", "Sub_2M_CarPaintNormal_Max1"], audi: ["Metal"], lancia: ["Paint"] };
+    const PAINT_HOOD_BLACK = [0.042, 0.046, 0.050];
+    const paintLinear = (hex) => { const c = new T.Color(hex); return [c.r, c.g, c.b]; };
+    const PAINT_LIN = {}; for (const k in PAINT_COLORS) PAINT_LIN[k] = paintLinear(PAINT_COLORS[k]);
+    const PAINT_CAMO_LIN = { a: paintLinear(PAINT_CAMO.a), b: paintLinear(PAINT_CAMO.b), c: paintLinear(PAINT_CAMO.c) };
+    const paintBook = () => { try { const v = JSON.parse(localStorage.getItem("sever.paint") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+    const readPaint = (car) => { const e = paintBook()[car] || {}; return { color: PAINT_COLORS[e.color] ? e.color : "black", num: PAINT_NUMBERS.indexOf(e.num) > 0 ? e.num : "none" }; };
+    const savePaint = (car, entry) => { const book = paintBook(); book[car] = { color: entry.color, num: entry.num }; try { localStorage.setItem("sever.paint", JSON.stringify(book)); } catch {} };
+    const paintNumTex = {};
+    function drawPaintNumber(key, num) {
+      let e = paintNumTex[key];
+      if (!e) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+        const tx = new T.CanvasTexture(cv);
+        tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping; tx.anisotropy = 8;
+        e = paintNumTex[key] = { cv, g: cv.getContext("2d"), tx, val: "?" };
+      }
+      const v = num && num !== "none" ? String(num) : "";
+      if (e.val !== v) {
+        e.val = v;
+        const g = e.g, S = 256;
+        g.clearRect(0, 0, S, S);
+        if (v) {
+          const x = 12, y = 12, w = S - 24, h = S - 24, r = 34;
+          g.beginPath();
+          g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+          g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+          g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+          g.fillStyle = "#e4e7ea"; g.fill();
+          g.lineWidth = 6; g.strokeStyle = "#15191e"; g.stroke();
+          g.fillStyle = "#111418"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = "900 " + (v.length > 1 ? 128 : 156) + "px 'Arial Black', Impact, Arial, sans-serif";
+          g.fillText(v, S / 2, S / 2 + 8);
+        }
+        e.tx.needsUpdate = true;
+      }
+      return e.tx;
+    }
+    const carPaintUni = {};
+    function createCarPaintUni() {
+      const v3 = (a) => new T.Vector3(a[0], a[1], a[2]);
+      return {
+        paintCol: { value: new T.Vector3(0.003, 0.003, 0.004) }, camoOn: { value: 0 },
+        camoA: { value: v3(PAINT_CAMO_LIN.a) }, camoB: { value: v3(PAINT_CAMO_LIN.b) }, camoC: { value: v3(PAINT_CAMO_LIN.c) },
+        numOn: { value: 0 }, numMap: { value: null }, numDoor: { value: new T.Vector3() }, numRoof: { value: new T.Vector4() },
+        bounds: null, mats: []
+      };
+    }
+    const SEVER_PAINT_HEAD = [
+      "uniform vec3 paintCol; uniform float camoOn; uniform vec3 camoA, camoB, camoC; uniform float numOn; uniform sampler2D numMap; uniform vec3 numDoor; uniform vec4 numRoof;",
+      "varying vec3 vSPos; varying vec3 vSNor;",
+      "float severHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}",
+      "float severNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
+      " float a=severHash(i),b=severHash(i+vec3(1.,0.,0.)),c=severHash(i+vec3(0.,1.,0.)),d=severHash(i+vec3(1.,1.,0.));",
+      " float e=severHash(i+vec3(0.,0.,1.)),g=severHash(i+vec3(1.,0.,1.)),h=severHash(i+vec3(0.,1.,1.)),j=severHash(i+vec3(1.,1.,1.));",
+      " return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,j,f.x),f.y),f.z);}",
+      "vec3 severCamo(vec3 p){float n1=severNoise(p*2.1),n2=severNoise(p*6.2+7.3);float c=n1*.58+n2*.42;vec3 k=mix(camoA,camoB,smoothstep(.42,.46,c));return mix(k,camoC,smoothstep(.51,.55,c+.07*(n2-.5)));}",
+    ].join("\n") + "\n";
+    const SEVER_PAINT_BODY = [
+      "{",
+      " vec3 spN=normalize(vSNor);",
+      " vec3 spBase=camoOn>.5?severCamo(vSPos):paintCol;",
+      " if(numOn>.5){",
+      "  vec2 duv=vec2(0.); float inr=0.;",
+      "  if(abs(spN.x)>.35&&abs(spN.y)<.8){duv=vec2((vSPos.z-numDoor.x)*(-sign(spN.x))/numDoor.z+.5,(numDoor.y-vSPos.y)/numDoor.z+.5);inr=step(0.,duv.x)*step(duv.x,1.)*step(0.,duv.y)*step(duv.y,1.);}",
+      "  else if(spN.y>.55&&vSPos.y>numRoof.w){duv=vec2((vSPos.z-numRoof.y)/numRoof.z+.5,(numRoof.x-vSPos.x)/numRoof.z+.5);inr=step(0.,duv.x)*step(duv.x,1.)*step(0.,duv.y)*step(duv.y,1.);}",
+      "  vec4 spDec=texture2D(numMap,clamp(duv,0.,1.));",
+      "  spBase=mix(spBase,spDec.rgb,spDec.a*inr);",
+      " }",
+      " diffuseColor.rgb=spBase;",
+      "}",
+    ].join("\n") + "\n";
+    function patchModelPaint(mat, U) {
+      if (mat.userData.severPaint) return;
+      mat.userData.severPaint = true;
+      mat.userData.paintOrig = { color: mat.color.clone(), metal: mat.metalness, rough: mat.roughness };
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.paintCol = U.paintCol; sh.uniforms.camoOn = U.camoOn; sh.uniforms.camoA = U.camoA; sh.uniforms.camoB = U.camoB; sh.uniforms.camoC = U.camoC;
+        sh.uniforms.numOn = U.numOn; sh.uniforms.numMap = U.numMap; sh.uniforms.numDoor = U.numDoor; sh.uniforms.numRoof = U.numRoof;
+        sh.vertexShader = "varying vec3 vSPos;\nvarying vec3 vSNor;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vSPos=position; vSNor=normal;");
+        sh.fragmentShader = SEVER_PAINT_HEAD + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n" + SEVER_PAINT_BODY);
+      };
+      mat.customProgramCacheKey = () => "sever-paint-model-v1";
+      mat.needsUpdate = true;
+      U.mats.push(mat);
+    }
+    function applyCarPaint(key) {
+      const U = carPaintUni[key];
+      if (!U) return;
+      const p = readPaint(key), cl = p.color === "black" || p.color === "camo" ? PAINT_LIN.black : PAINT_LIN[p.color];
+      U.camoOn.value = p.color === "camo" ? 1 : 0;
+      U.paintCol.value.set(cl[0], cl[1], cl[2]);
+      U.numOn.value = p.num === "none" ? 0 : 1;
+      U.numMap.value = drawPaintNumber(key, p.num);
+      for (const mat of U.mats) {
+        const o = mat.userData.paintOrig;
+        if (!o) continue;
+        if (p.color === "black") { mat.color.copy(o.color); mat.metalness = o.metal; mat.roughness = o.rough; }
+        else if (p.color === "camo") { mat.color.copy(o.color); mat.metalness = 0.3; mat.roughness = 0.36; }
+        else { mat.color.setRGB(cl[0], cl[1], cl[2]); mat.metalness = 0.3; mat.roughness = 0.36; }
+      }
+      const b = U.bounds;
+      if (b) {
+        const L = b.z1 - b.z0, H = b.y1 - b.y0, midX = (b.x0 + b.x1) / 2, midZ = (b.z0 + b.z1) / 2;
+        const ds = Math.min(0.66, 0.142 * L);
+        U.numDoor.value.set(midZ - 0.035 * L, b.y0 + 0.43 * H, ds);
+        U.numRoof.value.set(midX, midZ - 0.055 * L, Math.min(0.92, 0.18 * L), b.y1 - 0.13 * H);
+      }
+    }
+    let bonnetPaintUni = null;
+    function applyBonnetPaint() {
+      const U = bonnetPaintUni;
+      if (!U) return;
+      const key = activeCar, p = readPaint(key), sig = key + "|" + p.color + "|" + p.num;
+      if (U.sig === sig) return;
+      U.sig = sig;
+      const cl = p.color === "camo" || p.color === "black" ? PAINT_HOOD_BLACK : PAINT_LIN[p.color];
+      U.camoOn.value = p.color === "camo" ? 1 : 0;
+      U.paintCol.value.set(cl[0], cl[1], cl[2]);
+      U.numOn.value = p.num === "none" ? 0 : 1;
+      U.numMap.value = drawPaintNumber("hood", p.num);
+    }
     const garageAudio = { running: false, rpm: 0, gas: 0, engine: "bmw" };
     const driveClamp = (v, a, b) => max(a, min(v, b));
     const respond = (x, y, k, h2) => x + (y - x) * (1 - exp(-h2 * k));
@@ -59280,7 +59497,7 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
       const axle = -1.666, bumper = axle - 0.846, lip = bumper + 0.104;
       const transform = new T2.Matrix4();
       const paint = new T2.ShaderMaterial({
-        uniforms: { ...lightUniforms, intoWorld: { value: transform } },
+        uniforms: (bonnetPaintUni = { ...lightUniforms, intoWorld: { value: transform }, paintCol: { value: V(0.042, 0.046, 0.050) }, camoOn: { value: 0 }, camoA: { value: V(PAINT_CAMO_LIN.a[0], PAINT_CAMO_LIN.a[1], PAINT_CAMO_LIN.a[2]) }, camoB: { value: V(PAINT_CAMO_LIN.b[0], PAINT_CAMO_LIN.b[1], PAINT_CAMO_LIN.b[2]) }, camoC: { value: V(PAINT_CAMO_LIN.c[0], PAINT_CAMO_LIN.c[1], PAINT_CAMO_LIN.c[2]) }, numOn: { value: 0 }, numMap: { value: null }, numRect: { value: V(0.326, -1.74, 0.6) } }),
         vertexShader: `
    uniform mat4 intoWorld;
    varying vec3 pos,N,V;
@@ -59298,6 +59515,18 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
    varying vec3 pos,N,V;
    varying vec2 panel;
    uniform vec4 lamps[6];
+   uniform vec3 paintCol;
+   uniform float camoOn;
+   uniform vec3 camoA, camoB, camoC;
+   uniform float numOn;
+   uniform sampler2D numMap;
+   uniform vec3 numRect;
+   float severHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+   float severNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+     float a=severHash(i),b=severHash(i+vec3(1.,0.,0.)),c=severHash(i+vec3(0.,1.,0.)),d=severHash(i+vec3(1.,1.,0.));
+     float e=severHash(i+vec3(0.,0.,1.)),g=severHash(i+vec3(1.,0.,1.)),h=severHash(i+vec3(0.,1.,1.)),j=severHash(i+vec3(1.,1.,1.));
+     return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,j,f.x),f.y),f.z);}
+   vec3 severCamo(vec3 p){float n1=severNoise(p*2.1),n2=severNoise(p*6.2+7.3);float c=n1*.58+n2*.42;vec3 k=mix(camoA,camoB,smoothstep(.42,.46,c));return mix(k,camoC,smoothstep(.51,.55,c+.07*(n2-.5)));}
    void main(){
      vec3 n=normalize(N),v=normalize(V);
      float nv=max(.0005,dot(n,v));
@@ -59305,7 +59534,14 @@ vec3 cameraScatter(vec2 uv,vec2 grain,float streak,float grit${phoneLayout ? "" 
      float fold=.699+.054*(panel.y+1.66);
      float seam=1.-smoothstep(.0012,.004+fwidth(d)*.48,abs(d-fold));
      // Damp dark graphite, a softened clear coat over a diffuse base.
-     vec3 pigment=vec3(.042,.046,.050)*(1.-.86*seam);
+     vec3 base=camoOn>.5?severCamo(vec3(panel.x,1.7,panel.y)):paintCol;
+     if(numOn>.5){
+       vec2 duv=vec2((panel.x-numRect.x)/numRect.z+.5,(panel.y-numRect.y)/numRect.z+.5);
+       float inr=step(0.,duv.x)*step(duv.x,1.)*step(0.,duv.y)*step(duv.y,1.);
+       vec4 dec=texture2D(numMap,clamp(duv,0.,1.));
+       base=mix(base,dec.rgb,dec.a*inr);
+     }
+     vec3 pigment=base*(1.-.86*seam);
      float a=.088+.078*seam;
      float a2=a*a;
      vec3 radiance=vec3(0.);
@@ -60931,6 +61167,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         const nowMs = performance.now();
         lightUniforms.highBeam.value = highBeamOn || nowMs < highBeamFlashUntil ? 1 : 0;
         lightUniforms.fogBeam.value = fogOn ? 1 : 0;
+        applyBonnetPaint();
       }
       lightUniforms.airTime.value = t;
       lightUniforms.unshadowedMist.value = detail.mobileDrive;
@@ -65411,7 +65648,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       };
       garage = (() => {
         const el = get("garage"), view = get("garageView");
-        let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std";
+        let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std", pane = "look";
         const eng = { on: false, phase: "off", t: 0, rpm: 0, gas: 0, boost: 0 };
         const CARS = {
           bmw: { name: "BMW E34", cls: "Седан · задний привод", sub: "Классика с атмосферным R6", engine: "2.5 л · R6", drive: "Задний", mass: "1445 кг", top: "150 км/ч", gears: "5-ступенчатая МКПП", title: "BMW E34 · задний привод" },
@@ -65448,7 +65685,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           canvas.id = "garageCanvas";
           canvas.setAttribute("aria-hidden", "true");
           view.prepend(canvas);
-          const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+          const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
           renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
           renderer.outputColorSpace = T.SRGBColorSpace;
           renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -66094,7 +66331,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             audi: { tire: /^Rubber$/, cy: 0.34, r: 0.25, top: 0.4 },
             lancia: { tire: /^Tire$/, cy: 0.295, r: 0.225, top: 0.36 }
           };
-          function decodeModel(b64, sc) {
+          function decodeModel(b64, sc, carKey) {
             const group = new T.Group();
             (async () => {
               const raw = atob(b64), n = raw.length, gz = new Uint8Array(n);
@@ -66125,7 +66362,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
                 img.src = url;
                 return tx;
               }
-              const mats = meta.mats.map((m) => {
+              const paintSet = PAINT_MATS[carKey] || [];
+              const paintU = paintSet.length ? (carPaintUni[carKey] || (carPaintUni[carKey] = createCarPaintUni())) : null;
+              const mats = meta.mats.map((m, mi) => {
                 const o = {
                   color: new T.Color().setRGB(m.color[0], m.color[1], m.color[2]),
                   metalness: m.metal, roughness: m.rough,
@@ -66143,8 +66382,9 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
                 const em = tex(m.emisMap, true);
                 if (em) o.emissiveMap = em;
                 if (o.transparent) o.depthWrite = o.opacity >= 0.98;
-                if (m.clear > 0) { o.clearcoat = m.clear; o.clearcoatRoughness = m.clearRough; return new T.MeshPhysicalMaterial(o); }
-                return new T.MeshStandardMaterial(o);
+                const mat = m.clear > 0 ? (o.clearcoat = m.clear, o.clearcoatRoughness = m.clearRough, new T.MeshPhysicalMaterial(o)) : new T.MeshStandardMaterial(o);
+                if (paintU && paintSet.indexOf(m.name) >= 0) patchModelPaint(mat, paintU);
+                return mat;
               });
               const snowPos = [], snowNor = [], snowUv = [];
               const slushPos = [], slushNor = [], slushUv = [];
@@ -66169,6 +66409,15 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
                 const ind = ms.it === 2 ? new Uint16Array(bin.buffer, base + ms.io, ms.ic) : new Uint32Array(bin.buffer, base + ms.io, ms.ic);
                 g.setIndex(new T.BufferAttribute(ind, 1));
                 const mat = mats[ms.m];
+                if (paintU && mat.userData.severPaint) {
+                  const pb = paintU.bounds || (paintU.bounds = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, z0: 1e9, z1: -1e9 });
+                  for (let i = 0; i < pv; i += 3) {
+                    const px = pos[i], py = pos[i + 1], pz = pos[i + 2];
+                    if (px < pb.x0) pb.x0 = px; if (px > pb.x1) pb.x1 = px;
+                    if (py < pb.y0) pb.y0 = py; if (py > pb.y1) pb.y1 = py;
+                    if (pz < pb.z0) pb.z0 = pz; if (pz > pb.z1) pb.z1 = pz;
+                  }
+                }
                 const mesh = new T.Mesh(g, mat);
                 mesh.castShadow = !mat.transparent;
                 mesh.receiveShadow = true;
@@ -66239,11 +66488,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
                 group.add(sm);
               }
               group.userData.keep = bin;
+              applyCarPaint(carKey);
             })();
             return group;
           }
           const models = {};
-          for (const key of order) models[key] = decodeModel(MODEL_DATA[key], SNOW[key]);
+          for (const key of order) models[key] = decodeModel(MODEL_DATA[key], SNOW[key], key);
           const LAMPS = { bmw: [[-0.62, 0.62, 2.0], [0.62, 0.62, 2.0]], evo: [[-0.63, 0.6, 1.95], [0.63, 0.6, 1.95]], subaru: [[-0.6, 0.66, 2.04], [0.6, 0.66, 2.04]], audi: [[-0.29, 0.63, 2.33], [0.29, 0.63, 2.33]], lancia: [[-0.34, 0.66, 1.93], [0.34, 0.66, 1.93]] };
           const beams = [];
           for (const key of order) {
@@ -66465,6 +66715,22 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           for (const b of el.querySelectorAll(".garageChips button[data-tyre]")) {
             b.setAttribute("aria-pressed", String(b.getAttribute("data-tyre") === tyreSel));
           }
+          const pe = readPaint(viewing);
+          for (const b of el.querySelectorAll("[data-paint]")) {
+            const k = b.getAttribute("data-paint"), nm = tr(PAINT_NAMES[k] || k);
+            b.setAttribute("aria-pressed", String(k === pe.color));
+            b.title = nm; b.setAttribute("aria-label", nm);
+          }
+          for (const b of el.querySelectorAll("[data-num]")) {
+            const v = b.getAttribute("data-num"), nm = v === "none" ? tr("Без номера") : "№ " + v;
+            b.setAttribute("aria-pressed", String(v === pe.num));
+            b.title = nm; b.setAttribute("aria-label", nm);
+          }
+          for (const b of el.querySelectorAll(".garagePaneTabs button")) {
+            b.setAttribute("aria-selected", String(b.getAttribute("data-pane") === pane));
+            b.textContent = tr(b.getAttribute("data-label"));
+          }
+          for (const pn of el.querySelectorAll(".garagePane")) pn.hidden = pn.getAttribute("data-pane") !== pane;
           const eb = get("garageEngine"), rb = get("garageRev");
           if (eb) {
             eb.textContent = tr(eng.on ? "Заглушить" : "Завести");
@@ -66760,6 +67026,17 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           saveTyre(key);
           labels();
         }
+        function setPaint(field, value) {
+          const cur = readPaint(viewing);
+          if (field === "color" && PAINT_COLORS[value]) cur.color = value;
+          else if (field === "num" && PAINT_NUMBERS.indexOf(value) > 0) cur.num = value;
+          else return;
+          savePaint(viewing, cur);
+          applyCarPaint(viewing);
+          if (viewing === activeCar) applyBonnetPaint();
+          dirty = true;
+          labels();
+        }
         function openGarage() {
           if (open || mode !== "ready" || movie.blocked) return;
           open = true;
@@ -66857,6 +67134,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         for (const k of ["studs", "std", "soft"]) {
           const b = get("garageTyre" + k.charAt(0).toUpperCase() + k.slice(1));
           if (b) b.addEventListener("click", () => setTyre(k));
+        }
+        for (const b of el.querySelectorAll("[data-paint]")) b.addEventListener("click", () => setPaint("color", b.getAttribute("data-paint")));
+        for (const b of el.querySelectorAll("[data-num]")) b.addEventListener("click", () => setPaint("num", b.getAttribute("data-num")));
+        for (const b of el.querySelectorAll(".garagePaneTabs button")) {
+          b.setAttribute("data-label", b.textContent);
+          b.addEventListener("click", () => { pane = b.getAttribute("data-pane"); labels(); });
         }
         click("garageEngine", () => { if (eng.on) engStop(); else engStart(); });
         click("garageRev", () => engRev());
