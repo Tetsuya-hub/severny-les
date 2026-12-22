@@ -10,7 +10,9 @@
   В браузерной версии: Pioneer-приложение работает через штатный
   window.pioneer и #pioneer-player, онлайн-радио — встроенный плеер
   (iframe srcdoc из buildRadioHtml). Spotify, SoundCloud, YouTube,
-  YouTube Music и Яндекс Музыка требуют Electron-сборки Minus 34.
+  YouTube Music и Яндекс Музыка тоже работают в браузере: по вставленной
+  ссылке открывается официальный embed-плеер сервиса (iframe srcdoc из
+  buildAppHtml) прямо в телефоне.
 
   Не менять id: #m34-ios, #m34-ios-btn, #m34-web-slot, #m34-web-bar;
   имена IPC-каналов m34:* и window.m34api сохранены.
@@ -22,8 +24,8 @@ SeverMods.define({
   id: "niwori-phone",
   name: "Телефон и аудиосистема Pioneer",
   author: "niwori",
-  version: "1.0",
-  description: "Mod by niwori. Based on Minus 34 by mamon.xx. iPhone XS (F8): приложение Pioneer (плеер, музыка, EQ, салон) и онлайн-радио. Spotify, SoundCloud, YouTube, YouTube Music и Яндекс Музыка — только в настольной сборке."
+  version: "1.1",
+  description: "Mod by niwori. Based on Minus 34 by mamon.xx. iPhone XS (F8): приложение Pioneer (плеер, музыка, EQ, салон), онлайн-радио и музыкальные приложения Spotify, SoundCloud, YouTube, YouTube Music и Яндекс Музыка (официальные embed-плееры по ссылке) — работают и в браузере."
 }, function (api) {
   "use strict";
 
@@ -274,6 +276,7 @@ SeverMods.define({
     }
     function showRadio(slot) {
       if (!slot) return;
+      if (appFrame) stopApp();
       if (!radioFrame) {
         var fr = document.createElement('iframe');
         fr.id = 'm34-radio-frame';
@@ -306,6 +309,79 @@ SeverMods.define({
       } catch (e) {}
       setTimeout(pollRadio, 150);
     }
+    /* Музыкальные приложения (embed-плееры) */
+    var appFrame = null;
+    var appService = '';
+    function appWin() {
+      if (!appFrame) return null;
+      try { return appFrame.contentWindow; } catch (e) { return null; }
+    }
+    function hasAppFrame(svc) { return !!appFrame && appService === svc; }
+    function bindFrameKeys(w) {
+      if (!w || !w.document || w.document.__m34keys) return;
+      try {
+        w.document.__m34keys = true;
+        w.document.addEventListener('keydown', function (e) {
+          if (!e || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+          var t = e.target;
+          if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable)) return;
+          var codes = ['F8', 'Escape', 'KeyO', 'KeyK', 'BracketLeft', 'BracketRight'];
+          if (codes.indexOf(e.code) < 0) return;
+          e.preventDefault();
+          try {
+            window.dispatchEvent(new KeyboardEvent('keydown', { code: e.code, key: e.key, bubbles: true, cancelable: true, repeat: e.repeat }));
+          } catch (err) {}
+        }, true);
+      } catch (e) {}
+    }
+    function showApp(svc, slot) {
+      if (!slot || APP_SERVICES.indexOf(svc) < 0) return;
+      if (radioFrame) stopRadio();
+      if (appFrame && appService !== svc) stopApp();
+      if (!appFrame) {
+        var fr = document.createElement('iframe');
+        fr.id = 'm34-app-frame';
+        fr.title = String(svc);
+        fr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write');
+        fr.setAttribute('allowfullscreen', '');
+        fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#0d0e15;border-radius:26px;';
+        fr.srcdoc = buildAppHtml(svc);
+        fr.addEventListener('load', function () { bindFrameKeys(appWin()); });
+        appFrame = fr;
+        appService = svc;
+      }
+      if (appFrame.parentNode !== slot || slot.childNodes.length !== 1) {
+        slot.textContent = '';
+        slot.appendChild(appFrame);
+      }
+      bindFrameKeys(appWin());
+    }
+    function stopApp() {
+      var w = appWin();
+      try { if (w && w.m34App && w.m34App.stop) w.m34App.stop(); } catch (e) {}
+      if (appFrame) {
+        try { appFrame.remove(); } catch (e) {}
+        appFrame = null;
+      }
+      appService = '';
+    }
+    function appCommand(command, value) {
+      var w = appWin();
+      if (!w || !w.m34App) return;
+      try { w.m34App.command(command, value); } catch (e) {}
+    }
+    function appBack() {
+      var w = appWin();
+      if (w && w.m34App && w.m34App.back) {
+        try { w.m34App.back(); } catch (e) {}
+      }
+    }
+    window.__m34AppBridge = {
+      media: function (info) { if (info && info.service && info.service === appService) emit('m34:media', info); },
+      open: function (url) {
+        try { window.open(String(url), '_blank', 'noopener'); } catch (e) {}
+      }
+    };
     function send(channel) {
       var a = Array.prototype.slice.call(arguments, 1);
       switch (channel) {
@@ -318,12 +394,16 @@ SeverMods.define({
           break;
         case 'm34:show':
           if (!a[0] || a[0] === 'radio') showRadio(m34Ipc.slot);
+          else showApp(a[0], m34Ipc.slot);
           break;
         case 'm34:hide':
+          break;
         case 'm34:back':
+          if (appFrame) appBack();
           break;
         case 'm34:stop':
           stopRadio();
+          stopApp();
           break;
         case 'm34:layout':
           applyMixerSoon();
@@ -336,7 +416,10 @@ SeverMods.define({
           }
           break;
         case 'm34:command':
-          if (typeof a[0] === 'string') radioCommand(a[0], a[1]);
+          if (typeof a[0] === 'string') {
+            if (appFrame) appCommand(a[0], a[1]);
+            else radioCommand(a[0], a[1]);
+          }
           break;
       }
     }
@@ -371,7 +454,7 @@ SeverMods.define({
       }
       return false;
     };
-    return { send: send, on: on, emit: emit, slot: null, hasRadioFrame: hasRadioFrame };
+    return { send: send, on: on, emit: emit, slot: null, hasRadioFrame: hasRadioFrame, hasAppFrame: hasAppFrame };
   })();
 
   /* Онлайн-радио 4.0: страница плеера (из radio_proxy.txt, грузится как srcdoc) */
@@ -646,6 +729,289 @@ window.m34Radio = {
 </html>`;
 }
 /* ===== END | Онлайн-радио 4.0 (страница плеера) ===== */
+
+  /* Музыкальные приложения в браузере: официальные embed-плееры Spotify, SoundCloud,
+     YouTube, YouTube Music и Яндекс Музыки по вставленной ссылке (srcdoc-оболочка). */
+  var APP_SERVICES = ['sp', 'sc', 'yt', 'ytm', 'ym'];
+  function buildAppHtml(service) {
+    var CFG = ({
+      sp: {
+        name: 'Spotify',
+        placeholder: 'Ссылка Spotify: трек, альбом, плейлист…',
+        hint: 'Вставьте ссылку open.spotify.com на трек, альбом или плейлист — плеер Spotify откроется здесь. Без входа доступны превью; для полных треков войдите в Spotify внутри окна.',
+        bad: 'Не похоже на ссылку Spotify. Пример: open.spotify.com/track/…',
+        empty: 'Вставьте ссылку Spotify и нажмите «Играть» — плеер появится здесь.',
+        site: 'https://open.spotify.com/',
+        control: false
+      },
+      sc: {
+        name: 'SoundCloud',
+        placeholder: 'Ссылка SoundCloud: трек или плейлист…',
+        hint: 'Вставьте ссылку soundcloud.com на трек, сет или плейлист — виджет SoundCloud заиграет здесь.',
+        bad: 'Не похоже на ссылку SoundCloud. Пример: soundcloud.com/исполнитель/трек',
+        empty: 'Вставьте ссылку SoundCloud и нажмите «Играть» — плеер появится здесь.',
+        site: 'https://soundcloud.com/',
+        control: true
+      },
+      yt: {
+        name: 'YouTube',
+        placeholder: 'Ссылка YouTube: видео или плейлист…',
+        hint: 'Вставьте ссылку youtube.com/watch, youtu.be или плейлист (list=…) — видео заиграет здесь.',
+        bad: 'Не похоже на ссылку YouTube. Пример: youtube.com/watch?v=… или youtu.be/…',
+        empty: 'Вставьте ссылку YouTube и нажмите «Играть» — видео появится здесь.',
+        site: 'https://www.youtube.com/',
+        control: true
+      },
+      ytm: {
+        name: 'YouTube Music',
+        placeholder: 'Ссылка YouTube Music: трек, альбом, плейлист…',
+        hint: 'Вставьте ссылку music.youtube.com на трек или плейлист (подойдёт и обычная ссылка YouTube) — музыка заиграет здесь. Каталог и поиск — кнопкой «Открыть сайт».',
+        bad: 'Не похоже на ссылку YouTube Music. Пример: music.youtube.com/watch?v=… или music.youtube.com/playlist?list=…',
+        empty: 'Вставьте ссылку YouTube Music и нажмите «Играть» — плеер появится здесь.',
+        site: 'https://music.youtube.com/',
+        control: true
+      },
+      ym: {
+        name: 'Яндекс Музыка',
+        placeholder: 'Ссылка Яндекс Музыки: трек, альбом, плейлист…',
+        hint: 'Вставьте ссылку music.yandex.ru на трек (album/…/track/…), альбом, плейлист или исполнителя — встроенный плеер откроется здесь. Без входа доступны превью; для полных треков войдите в Яндекс внутри окна.',
+        bad: 'Не похоже на ссылку Яндекс Музыки. Пример: music.yandex.ru/album/…/track/… или music.yandex.ru/album/…',
+        empty: 'Вставьте ссылку Яндекс Музыки и нажмите «Играть» — плеер появится здесь.',
+        site: 'https://music.yandex.ru/',
+        control: false
+      }
+    })[service];
+    if (!CFG) return '';
+    var cfgJson = JSON.stringify(CFG).replace(/</g, '\\u003c');
+    return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body {
+    margin:0; color:#fff; font-family:"Segoe UI",Arial,sans-serif;
+    background:radial-gradient(ellipse at top right,#2a2350,transparent 55%),#0d0e15;
+}
+.app { position:absolute; inset:0; display:flex; flex-direction:column; padding:14px; gap:8px; overflow:hidden; }
+h1 { margin:0; font-size:19px; }
+.sub { color:#acabc5; font-size:11px; margin-top:2px; }
+.bar { display:flex; gap:6px; }
+.bar input {
+    flex:1; min-width:0; height:36px; border-radius:11px; border:1px solid #ffffff26;
+    background:#ffffff10; color:#fff; padding:0 10px; font:12px "Segoe UI",Arial,sans-serif;
+    outline:none; user-select:text; -webkit-user-select:text;
+}
+.bar input:focus { border-color:#8f7bff; }
+button {
+    border:0; color:#fff; background:#ffffff16; border-radius:11px; cursor:pointer;
+    font:600 12px "Segoe UI",Arial,sans-serif; padding:0 12px; height:36px; white-space:nowrap;
+    font-family:"Segoe UI",Arial,sans-serif;
+}
+button.primary { background:linear-gradient(135deg,#7c5cff,#b04cff); }
+button:active { transform:scale(.97); }
+.row { display:flex; gap:6px; flex-wrap:wrap; }
+.row button { height:30px; font-weight:500; font-size:11px; }
+.note { color:#b9b8d3; font-size:11px; line-height:1.45; }
+.note.err { color:#ff9a8a; }
+.box { position:relative; flex:1; min-height:120px; border-radius:16px; overflow:hidden; background:#000; border:1px solid #ffffff1a; }
+.box iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+.box iframe[hidden] { display:none; }
+.empty {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:22px; color:#9d9cb8; font-size:12px; line-height:1.5; background:#ffffff08;
+}
+.empty[hidden] { display:none; }
+</style>
+</head>
+<body>
+<div class="app">
+ <div><h1 id="appName"></h1><div class="sub">Музыка в браузере · интернет</div></div>
+ <div class="bar">
+  <input id="link" type="text" spellcheck="false" autocomplete="off" inputmode="url" dir="ltr">
+  <button id="play" class="primary">Играть</button>
+ </div>
+ <div class="row">
+  <button id="openSite">Открыть сайт ↗</button>
+  <button id="openLink">Открыть ссылку ↗</button>
+  <button id="clear">Сброс</button>
+ </div>
+ <div class="note" id="note"></div>
+ <div class="box">
+  <div class="empty" id="empty"></div>
+  <iframe id="embed" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" allowfullscreen></iframe>
+ </div>
+</div>
+<script>
+(function () {
+    var S = ${JSON.stringify(service)};
+    var CFG = ${cfgJson};
+    var input = document.getElementById('link');
+    var iframe = document.getElementById('embed');
+    var empty = document.getElementById('empty');
+    var note = document.getElementById('note');
+    var KEY = 'sever.m34.app.' + S;
+    var playing = false, paused = false, title = '', embedUrl = '';
+    document.getElementById('appName').textContent = CFG.name;
+    input.placeholder = CFG.placeholder;
+    empty.textContent = CFG.empty;
+    function bridge() {
+        try { return window.parent && window.parent.__m34AppBridge ? window.parent.__m34AppBridge : null; } catch (e) { return null; }
+    }
+    function media(on, ttl) {
+        playing = !!on;
+        title = ttl || title || CFG.name;
+        var b = bridge();
+        if (b && b.media) {
+            try { b.media({ service: S, title: title, playing: playing, time: 0, duration: 0 }); } catch (e) {}
+        }
+    }
+    function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+    function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+    function setNote(text, err) {
+        note.textContent = text || '';
+        note.className = 'note' + (err ? ' err' : '');
+    }
+    function enc(s) { return encodeURIComponent(s); }
+    function norm(raw) {
+        raw = String(raw == null ? '' : raw).trim();
+        if (!raw) return '';
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(raw)) raw = 'https://' + raw.replace(/^\\/+/, '');
+        return raw;
+    }
+    function ytParse(raw) {
+        var m;
+        if ((m = raw.match(/(?:youtube\\.com|youtube-nocookie\\.com)\\/embed\\/(videoseries)\\?list=([A-Za-z0-9_-]+)/))) {
+            return 'https://www.youtube.com/embed/videoseries?list=' + m[2] + '&autoplay=1&enablejsapi=1';
+        }
+        if ((m = raw.match(/(?:youtube\\.com|youtube-nocookie\\.com)\\/embed\\/([A-Za-z0-9_-]{6,})/))) {
+            var lst = raw.match(/[?&]list=([A-Za-z0-9_-]+)/);
+            var extra = lst && !/^RD/i.test(lst[1]) ? '&list=' + lst[1] : '';
+            return 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1' + extra;
+        }
+        if (!/(youtu\\.be|youtube\\.com|youtube-nocookie\\.com)\\//i.test(raw)) return '';
+        var v = '', list = '';
+        if ((m = raw.match(/youtu\\.be\\/([A-Za-z0-9_-]{6,})/))) v = m[1];
+        if ((m = raw.match(/[?&]v=([A-Za-z0-9_-]{6,})/))) v = m[1];
+        if ((m = raw.match(/\\/shorts\\/([A-Za-z0-9_-]{6,})/))) v = m[1];
+        if ((m = raw.match(/\\/live\\/([A-Za-z0-9_-]{6,})/))) v = m[1];
+        if ((m = raw.match(/[?&]list=([A-Za-z0-9_-]+)/))) list = m[1];
+        if (list && /^RD/i.test(list)) list = '';
+        if (v) return 'https://www.youtube.com/embed/' + v + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1' + (list ? '&list=' + list : '');
+        if (list) return 'https://www.youtube.com/embed/videoseries?list=' + list + '&autoplay=1&enablejsapi=1';
+        return '';
+    }
+    function spParse(raw) {
+        var m = raw.match(/^spotify:(track|album|playlist|artist|episode|show|audiobook|chapter):([A-Za-z0-9]+)/i);
+        if (m) return 'https://open.spotify.com/embed/' + m[1].toLowerCase() + '/' + m[2];
+        m = raw.match(/(?:open|play)\\.spotify\\.com\\/(?:intl-[a-z]{2}\\/)?(embed\\/)?(track|album|playlist|artist|episode|show|audiobook|chapter)\\/([A-Za-z0-9]+)/i);
+        if (m) return 'https://open.spotify.com/embed/' + m[2].toLowerCase() + '/' + m[3];
+        return '';
+    }
+    function scParse(raw) {
+        if (/w\\.soundcloud\\.com\\/player/i.test(raw) && /[?&]url=/.test(raw)) return raw;
+        if (!/(^|\\/\\/|\\.)soundcloud\\.com\\//i.test(raw)) return '';
+        return 'https://w.soundcloud.com/player/?url=' + enc(raw) + '&color=%23ff5500&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false';
+    }
+    function ymParse(raw) {
+        var m = raw.match(/music\\.yandex\\.[a-z]+\\/iframe\\/(?:#\\/)?(.+)$/i);
+        if (m) return 'https://music.yandex.ru/iframe/' + m[1];
+        if (!/(music\\.yandex\\.|yandex\\.[a-z]+\\/music)/i.test(raw)) return '';
+        var host = 'https://music.yandex.ru';
+        if ((m = raw.match(/\\/album\\/(\\d+)\\/track\\/(\\d+)/))) return host + '/iframe/track/' + m[2] + '/' + m[1];
+        if ((m = raw.match(/\\/album\\/(\\d+)/))) return host + '/iframe/album/' + m[1];
+        if ((m = raw.match(/\\/users\\/([^\\/?#]+)\\/playlists\\/(\\d+)/))) return host + '/iframe/playlist/' + m[1] + '/' + m[2];
+        if ((m = raw.match(/\\/playlists\\/([^\\/?#]+)\\/(\\d+)/))) return host + '/iframe/playlist/' + m[1] + '/' + m[2];
+        if ((m = raw.match(/\\/artist\\/(\\d+)/))) return host + '/iframe/artist/' + m[1];
+        if ((m = raw.match(/\\/track\\/(\\d+)/))) return host + '/iframe/track/' + m[1] + '/';
+        return '';
+    }
+    function parse(raw) {
+        raw = norm(raw);
+        if (!raw) return '';
+        if (S === 'sp') return spParse(raw);
+        if (S === 'sc') return scParse(raw);
+        if (S === 'ym') return ymParse(raw);
+        return ytParse(raw);
+    }
+    function stopEmbed() {
+        try { iframe.src = 'about:blank'; } catch (e) {}
+        iframe.hidden = true;
+        empty.hidden = false;
+        embedUrl = '';
+        paused = false;
+        media(false);
+    }
+    function back() { if (embedUrl) { stopEmbed(); setNote(CFG.hint, false); } }
+    function play(raw) {
+        raw = String(raw == null ? input.value : raw).trim();
+        if (!raw) { setNote(CFG.hint, true); try { input.focus(); } catch (e) {} return false; }
+        var url = parse(raw);
+        if (!url) { setNote(CFG.bad, true); return false; }
+        save(raw);
+        embedUrl = url;
+        empty.hidden = true;
+        iframe.hidden = false;
+        setNote(CFG.hint, false);
+        title = CFG.name;
+        iframe.src = url;
+        paused = false;
+        media(true, CFG.name);
+        return true;
+    }
+    function post(action) {
+        try {
+            var w = iframe.contentWindow;
+            if (!w) return;
+            if (S === 'sc') w.postMessage(JSON.stringify({ method: action === 'pause' ? 'pause' : 'play' }), '*');
+            else w.postMessage(JSON.stringify({ event: 'command', func: action === 'pause' ? 'pauseVideo' : 'playVideo', args: [] }), '*');
+        } catch (e) {}
+    }
+    function command(cmd) {
+        if (!embedUrl) return;
+        if (cmd === 'back') { back(); return; }
+        if (cmd === 'toggle' || cmd === 'pause') {
+            if (!CFG.control) { setNote('Пауза недоступна: управляйте воспроизведением в самом плеере, а кнопка «Стоп» закроет его.', true); return; }
+            if (cmd === 'pause' && paused) return;
+            paused = cmd === 'pause' ? true : !paused;
+            post(paused ? 'pause' : 'play');
+            media(!paused);
+            setNote(paused ? 'Пауза.' : 'Играет.', false);
+        }
+    }
+    function openUrl(u) {
+        var b = bridge();
+        if (b && b.open) { try { b.open(u); return; } catch (e) {} }
+        try { window.open(u, '_blank', 'noopener'); } catch (e) {}
+    }
+    document.getElementById('play').onclick = function () { play(); };
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); play(); }
+        if (e.key === 'Escape') { try { input.blur(); } catch (err) {} }
+    });
+    document.getElementById('openSite').onclick = function () { openUrl(norm(input.value) || CFG.site); };
+    document.getElementById('openLink').onclick = function () {
+        var raw = norm(input.value);
+        if (!raw) { setNote(CFG.hint, true); return; }
+        openUrl(raw);
+    };
+    document.getElementById('clear').onclick = function () { input.value = ''; save(''); stopEmbed(); setNote(CFG.hint, false); };
+    window.m34App = {
+        play: play,
+        command: command,
+        back: back,
+        stop: function () { stopEmbed(); playing = false; }
+    };
+    var saved = load();
+    if (saved) input.value = saved;
+    setNote(CFG.hint, false);
+})();
+<\/script>
+</body>
+</html>`;
+  }
 
   /* ===== Mod by niwori. Based on Minus 34 by mamon.xx. ===== */
   /* Телефон iPhone XS: UI, стили, приложения, Pioneer-вкладки (из phone_ui_and_logic.js) */
@@ -3345,17 +3711,6 @@ input[type=range] {
         ) {
             return;
         }
-        if (nextService !== 'radio') {
-            notify(
-                applications[nextService] +
-                ': в браузере недоступно. Spotify, SoundCloud, ' +
-                'YouTube, YouTube Music и Яндекс Музыка ' +
-                'работают только в настольной (Electron) сборке ' +
-                'Minus 34. Здесь доступны Онлайн-радио и USB-плеер.',
-                5200
-            );
-            return;
-        }
         if (service !== nextService) {
             service = nextService;
             auxActive = !local.playing;
@@ -3363,17 +3718,18 @@ input[type=range] {
         }
         screen = 'web';
         phoneOpen = true;
-        if (!m34Ipc.hasRadioFrame()) {
-            slot.textContent =
-                'Загрузка ' +
-                applications[service] +
-                '…';
+        if (nextService === 'radio') {
+            if (!m34Ipc.hasRadioFrame()) {
+                slot.textContent = 'Загрузка ' + applications[service] + '…';
+            }
+        } else if (!m34Ipc.hasAppFrame(nextService)) {
+            slot.textContent = 'Загрузка ' + applications[service] + '…';
         }
         render();
-        if (service === 'sp') {
+        if (nextService === 'sp') {
             notify(
-                'Spotify может потребовать вход и Widevine.',
-                4500
+                'Вставьте ссылку Spotify — плеер откроется прямо в телефоне.',
+                4200
             );
         }
     }
