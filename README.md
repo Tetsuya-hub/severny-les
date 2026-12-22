@@ -44,6 +44,20 @@ Lancer Evolution IX, вид спереди:
 
 ![Фоторежим в заезде](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/photo-drive.png)
 
+Брелоки и наклейки — вкладка «Салон» в гараже и вид из кокпита:
+
+![Салон: брелоки и наклейки](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-garage.png)
+
+![Салон: открытая копейка-подвеска](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-garage-kopeck.png)
+
+![Салон: English labels](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-garage-en.png)
+
+![Брелок: советский вымпел в салоне](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-drive-pennant.png)
+
+![Брелок: значок WRC в салоне](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-drive-wrc.png)
+
+![Наклейка с номером 99 на лобовом стекле](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-drive-sticker-99.png)
+
 ## Что добавлено
 
 ### Гараж
@@ -154,6 +168,27 @@ Lancer Evolution IX, вид спереди:
 ![Фоторежим в заезде: вид сзади](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/photo-drive-rear.png)
 
 ![Фоторежим: английские подписи](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/photo-garage-en.png)
+
+### Брелоки и наклейки
+
+- Во вкладке **«Салон»** карточки гаража — шесть вариантов: **без брелока**, **ёлочка-ароматизатор** (штатная, из оригинала — доступна сразу), **советский вымпел**, **значок WRC**, **наклейка с раллийным номером** и **копейка-подвеска**.
+- Брелоки висят на зеркале и качаются вместе со штатной ёлочкой; наклейка клеится на лобовое стекло перед пассажиром, а номер на ней повторяет выбранный в «Покраске» (если номер не выбран — 34).
+- Брелоки и наклейки открываются за достижения:
+  - **советский вымпел** — первый выезд из заноса (удержание заноса и возврат машины на прямой ход);
+  - **значок WRC** — чистый спринт без касаний (финиш спринта без аварий и контактов с препятствиями);
+  - **копейка-подвеска** — осмотр всех пяти машин в гараже;
+  - **наклейка с номером** — выбор любого раллийного номера во вкладке «Покраска».
+- До открытия кнопка заблокирована (подсказка внизу вкладки объясняет, как открыть), а в момент открытия появляется сообщение «Открыто в салоне: …».
+- Выбор хранится в `localStorage` (`sever.cabin`, отдельно для каждой машины), достижения — в `sever.achv`. При пустом хранилище в салоне штатная ёлочка, как в оригинале.
+- Подписи вкладки, кнопок и подсказок переведены на 9 языков игры.
+
+![Салон: брелоки и наклейки](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-garage.png)
+
+![Брелок: советский вымпел в салоне](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-drive-pennant.png)
+
+![Брелок: значок WRC в салоне](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-drive-wrc.png)
+
+![Наклейка с номером 99 на лобовом стекле](https://raw.githubusercontent.com/Tetsuya-hub/severny-les/evo-screenshots/trinket-drive-sticker-99.png)
 
 ### Живой гараж
 
@@ -268,7 +303,7 @@ Lancer Evolution IX, вид спереди:
 | Пауза | `Esc` / `P` |
 | На старт | `R` |
 
-В гараже: вращение — перетаскивание мышью или `←`/`→`, выбор машины — табы внизу или `←`/`→`, цвет фар и шины — кнопки в карточке, цвет кузова и номер — вкладка «Покраска» в карточке, «Завести»/«Заглушить» и «Перегазовать» — кнопки в карточке, «Фото» (или `T`) — фоторежим, закрыть — `Esc` или крестик.
+В гараже: вращение — перетаскивание мышью или `←`/`→`, выбор машины — табы внизу или `←`/`→`, цвет фар и шины — кнопки в карточке, цвет кузова и номер — вкладка «Покраска» в карточке, брелоки и наклейки — вкладка «Салон», «Завести»/«Заглушить» и «Перегазовать» — кнопки в карточке, «Фото» (или `T`) — фоторежим, закрыть — `Esc` или крестик.
 
 ## Запуск
 
@@ -286,10 +321,9 @@ Lancer Evolution IX, вид спереди:
 
 Планы будущих обновлений — в [ROADMAP.md](ROADMAP.md). Кратко:
 
-- брелоки-наклейки на торпедо;
 - «укрась салон самостоятельно».
 
-Пункты «Покраска и номера» и «Фоторежим» из дорожной карты уже реализованы (см. разделы «Покраска и номера» и «Фоторежим»).
+Пункты «Покраска и номера», «Фоторежим» и «Брелоки и наклейки» из дорожной карты уже реализованы (см. разделы «Покраска и номера», «Фоторежим» и «Брелоки и наклейки»).
 
 ## Благодарности
 

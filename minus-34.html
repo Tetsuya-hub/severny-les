@@ -1859,6 +1859,13 @@ body.garageOpen #pioneer-player{display:none!important}
 .garageSwatches button:hover{background:var(--sw,#222);color:inherit;transform:translateY(-1px);border-color:#ffffff88}
 .garageSwatches button[aria-pressed=true]{background:var(--sw,#222);color:inherit;border-color:#fff;box-shadow:0 0 0 2px #0b1119,0 0 0 4px var(--paper)}
 .garageNums button{font:700 13px/1 var(--ui);letter-spacing:.04em;text-transform:none}
+.garageTrinkets{flex-wrap:wrap}
+.garageTrinkets button{flex:1 1 calc(33.33% - 6px);min-width:84px;padding:0 5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.garageChips button:disabled{opacity:.36;cursor:not-allowed}
+.garageChips button:disabled:hover{background:#ffffff08;color:#c8d2de}
+.garageCabinHint{margin:2px 0 0;min-height:2.9em;font:400 12px/1.45 var(--ui);color:#9dadbf}
+body.garageOpen #toast{z-index:70;top:clamp(70px,11vh,96px);bottom:auto}
+body.garageOpen #toast.achv,#toast.achv{z-index:70;top:clamp(70px,11vh,96px);bottom:auto}
 #photoBar{position:fixed;left:50%;bottom:clamp(16px,3.4vh,34px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 18px;border:1px solid #ffffff2e;border-radius:999px;background:#05080dd9;color:#dfe6ee;font:600 12px/1 var(--ui);letter-spacing:.06em;backdrop-filter:blur(8px);box-shadow:0 12px 40px #000a;max-width:calc(100vw - 24px);direction:ltr}
 #photoBar[hidden]{display:none}
 .photoHint{font-weight:500;color:#9fb0c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
@@ -1963,7 +1970,7 @@ body.modsOpen #pioneer-player{display:none!important}
   <div class="garagePaneTabs" role="tablist" aria-label="Разделы карточки">
    <button id="garageTabLook" type="button" role="tab" aria-selected="true" aria-controls="garagePaneLook" data-pane="look">Машина</button>
    <button id="garageTabPaint" type="button" role="tab" aria-selected="false" aria-controls="garagePanePaint" data-pane="paint">Покраска</button>
-   <button id="garageTabCabin" type="button" role="tab" aria-selected="false" aria-controls="garagePaneCabin" data-pane="cabin" hidden>Салон</button>
+   <button id="garageTabCabin" type="button" role="tab" aria-selected="false" aria-controls="garagePaneCabin" data-pane="cabin">Салон</button>
   </div>
   <div class="garagePane" id="garagePaneLook" role="tabpanel" aria-labelledby="garageTabLook" data-pane="look">
    <dl class="garageSpecs">
@@ -2016,6 +2023,20 @@ body.modsOpen #pioneer-player{display:none!important}
      <button type="button" data-num="99" aria-pressed="false" title="99">99</button>
     </div>
    </div>
+  </div>
+  <div class="garagePane" id="garagePaneCabin" role="tabpanel" aria-labelledby="garageTabCabin" data-pane="cabin" hidden>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageTrinketLabel">Брелоки и наклейки</span>
+    <div class="garageChips garageTrinkets" role="group" aria-labelledby="garageTrinketLabel">
+     <button type="button" data-trinket="none" aria-pressed="false">Без брелока</button>
+     <button type="button" data-trinket="fir" aria-pressed="true">Ёлочка</button>
+     <button type="button" data-trinket="pennant" aria-pressed="false">Вымпел</button>
+     <button type="button" data-trinket="wrc" aria-pressed="false">WRC</button>
+     <button type="button" data-trinket="sticker" aria-pressed="false">Наклейка №</button>
+     <button type="button" data-trinket="kopeck" aria-pressed="false">Копейка</button>
+    </div>
+   </div>
+   <p class="garageCabinHint" id="garageCabinHint"></p>
   </div>
   <button id="garageChoose" type="button">Выбрать машину</button>
  </aside>
@@ -2175,6 +2196,26 @@ const menuText={
   "Фоторежим · T — выход, G — кадр": ["Photo mode · T — exit, G — capture","Fotomodus · T — beenden, G — Aufnahme","Mode photo · T — quitter, G — capturer","Modo foto · T — salir, G — capturar","Modo foto · T — sair, G — capturar","وضع الصور · T — خروج، G — التقاط","フォトモード · T — 終了、G — 撮影","拍照模式 · T — 退出，G — 拍摄"],
   "Потяните — обзор · колесо — зум · T — выход, G — кадр": ["Drag — orbit · wheel — zoom · T — exit, G — capture","Ziehen — drehen · Rad — Zoom · T — beenden, G — Aufnahme","Glissez — orbite · molette — zoom · T — quitter, G — capturer","Arrastra — orbitar · rueda — zoom · T — salir, G — capturar","Arraste — orbitar · roda — zoom · T — sair, G — capturar","اسحب — تدوير · العجلة — تكبير · T — خروج، G — التقاط","ドラッグ — 回転 · ホイール — ズーム · T — 終了、G — 撮影","拖动 — 环绕 · 滚轮 — 缩放 · T — 退出，G — 拍摄"],
   "Выход": ["Exit","Beenden","Quitter","Salir","Sair","خروج","終了","退出"],
+  "Брелоки и наклейки": ["Charms & stickers","Anhänger & Aufkleber","Breloques et autocollants","Colgantes y pegatinas","Pingentes e adesivos","تعليقات وملصقات","チャームとステッカー","挂饰与贴纸"],
+  "Без брелока": ["No charm","Ohne","Aucun","Ninguno","Nada","بدون","なし","无"],
+  "Ёлочка": ["Little fir","Bäumchen","Petit sapin","Abetito","Pinheirinho","شجرة","もみの木","小冷杉"],
+  "Вымпел": ["Pennant","Wimpel","Fanion","Banderín","Flâmula","راية","ペナント","三角旗"],
+  "WRC": ["WRC","WRC","WRC","WRC","WRC","WRC","WRC","WRC"],
+  "Наклейка №": ["Sticker №","Aufkleber","Autocollant","Pegatina","Adesivo","ملصق رقم","ステッカー","号码贴纸"],
+  "Копейка": ["Kopeck","Kopeke","Kopek","Kopek","Kopek","كوبيك","コペイカ","戈比"],
+  "Ёлочка-ароматизатор": ["Cedar air freshener","Duftbaum","Sapin parfumé","Abetito ambientador","Pinheirinho aromatizante","شجرة معطرة","もみの木アロマ","小冷杉香片"],
+  "Советский вымпел": ["Soviet pennant","Sowjetischer Wimpel","Fanion soviétique","Banderín soviético","Flâmula soviética","راية سوفيتية","ソビエトのペナント","苏联三角旗"],
+  "Значок WRC": ["WRC badge","WRC-Abzeichen","Insigne WRC","Insignia WRC","Emblema WRC","شعار WRC","WRCバッジ","WRC徽章"],
+  "Наклейка с номером": ["Number sticker","Nummernaufkleber","Autocollant numéro","Pegatina de número","Adesivo de número","ملصق الرقم","ナンバーステッカー","号码贴纸"],
+  "Копейка-подвеска": ["Kopeck pendant","Kopeken-Anhänger","Pendentif kopek","Colgante de kopek","Pingente de kopek","تعليقة كوبيك","コペイカのペンダント","戈比吊坠"],
+  "Ничего не вешать в салон": ["Keep the cabin clean","Nichts in den Innenraum hängen","Rien dans l’habitacle","Nada colgado en el interior","Nada pendurado no interior","لا شيء في المقصورة","車内に何も吊るさない","车内不挂任何东西"],
+  "Доступно сразу: родная ёлочка из −34°": ["Available from the start: the original −34° cedar","Sofort verfügbar: der originale −34°-Duftbaum","Disponible dès le début : le sapin d’origine −34°","Disponible desde el inicio: el abetito original de −34°","Disponível desde o início: o pinheirinho original do −34°","متاحة من البداية: شجرة −34° الأصلية","最初から利用可能：オリジナルの−34°もみの木","初始可用：−34°原版小冷杉"],
+  "Открывается за первый выезд из заноса": ["Unlocked by recovering from your first drift","Freigeschaltet, wenn du dich zum ersten Mal aus einem Drift fängst","Débloqué après être sorti de votre premier dérapage","Se desbloquea al salir de tu primer derrapaje","Desbloqueado ao sair do seu primeiro drifte","يُفتح عند الخروج من أول انزلاق","初めてのドリフトから復帰すると解除","首次从漂移中救回后解锁"],
+  "Открывается за чистый спринт без касаний": ["Unlocked by finishing a clean sprint without touching anything","Freigeschaltet für einen sauberen Sprint ohne Berührungen","Débloqué en terminant un sprint propre sans aucun contact","Se desbloquea al terminar un sprint limpio sin tocar nada","Desbloqueado ao terminar um sprint limpo sem tocar em nada","يُفتح بإكمال سباق سريع نظيف دون أي لمس","接触なしのクリーンスプリント完走で解除","无碰撞完成一次干净冲刺后解锁"],
+  "Открывается за выбор раллийного номера в «Покраске»": ["Unlocked by picking a rally number in “Paint”","Freigeschaltet, wenn du in „Lack“ eine Rallye-Nummer wählst","Débloqué en choisissant un numéro de rallye dans « Peinture »","Se desbloquea al elegir un número de rally en «Pintura»","Desbloqueado ao escolher um número de rali em “Pintura”","يُفتح باختيار رقم رالي في «الطلاء»","「ペイント」でラリーナンバーを選ぶと解除","在“涂装”中选择拉力号码后解锁"],
+  "Открывается, когда вы посмотрите все пять машин в гараже": ["Unlocked after viewing all five cars in the garage","Freigeschaltet, wenn du dir alle fünf Autos in der Garage ansiehst","Débloqué après avoir vu les cinq voitures du garage","Se desbloquea tras ver los cinco coches del garaje","Desbloqueado após ver os cinco carros na garagem","يُفتح بعد مشاهدة السيارات الخمس في المرآب","ガレージで5台すべての車を見ると解除","查看过车库里的全部五辆车后解锁"],
+  "Открыто в салоне: ": ["Unlocked in the cabin: ","Im Innenraum freigeschaltet: ","Débloqué dans l’habitacle : ","Desbloqueado en el interior: ","Desbloqueado no interior: ","تم فتحه في المقصورة: ","インテリアで解除：","内饰新解锁："],
+  "закрыто": ["locked","gesperrt","verrouillé","bloqueado","bloqueado","مقفل","ロック中","未解锁"],
   "Подготовка трассы…": ["Preparing the course…","Strecke wird vorbereitet…","Préparation du parcours…","Preparando el recorrido…","Preparando a pista…","جارٍ تجهيز المسار…","コースを準備中…","正在准备赛道…"],
   "Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.": ["Couldn’t start the 3D view. Open the file in Chrome with hardware acceleration enabled for WebGL 2.","Die 3D-Ansicht konnte nicht gestartet werden. Öffne die Datei in Chrome mit aktivierter Hardwarebeschleunigung für WebGL 2.","Impossible de lancer la 3D. Ouvrez le fichier dans Chrome avec l’accélération matérielle activée pour WebGL 2.","No se pudo iniciar la vista 3D. Abre el archivo en Chrome con la aceleración de hardware activada para WebGL 2.","Não foi possível iniciar a visualização 3D. Abra o arquivo no Chrome com a aceleração de hardware ativada para WebGL 2.","تعذّر تشغيل العرض ثلاثي الأبعاد. افتح الملف في Chrome بعد تفعيل تسريع الأجهزة لدعم WebGL 2.","3D表示を開始できませんでした。Chrome で WebGL 2 のハードウェア アクセラレーションを有効にしてファイルを開いてください。","无法启动 3D 画面。请在 Chrome 中启用 WebGL 2 硬件加速后打开文件。"],
   "На весь экран": ["Full screen","Vollbild","Plein écran","Pantalla completa","Tela cheia","ملء الشاشة","全画面","全屏"],
@@ -54223,6 +54264,53 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       U.numOn.value = p.num === "none" ? 0 : 1;
       U.numMap.value = drawPaintNumber("hood", p.num);
     }
+    const TRINKETS = ["none", "fir", "pennant", "wrc", "sticker", "kopeck"];
+    const TRINKET_NAMES = { none: "Без брелока", fir: "Ёлочка-ароматизатор", pennant: "Советский вымпел", wrc: "Значок WRC", sticker: "Наклейка с номером", kopeck: "Копейка-подвеска" };
+    const TRINKET_CHIPS = { none: "Без брелока", fir: "Ёлочка", pennant: "Вымпел", wrc: "WRC", sticker: "Наклейка №", kopeck: "Копейка" };
+    const TRINKET_HINTS = { none: "Ничего не вешать в салон", fir: "Доступно сразу: родная ёлочка из −34°", pennant: "Открывается за первый выезд из заноса", wrc: "Открывается за чистый спринт без касаний", sticker: "Открывается за выбор раллийного номера в «Покраске»", kopeck: "Открывается, когда вы посмотрите все пять машин в гараже" };
+    const CARS_SEEN_ALL = ["bmw", "evo", "subaru", "audi", "lancia"];
+    const ACHV_BOOK = () => { try { const v = JSON.parse(localStorage.getItem("sever.achv") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+    const ACHV_SAVE = (b) => { try { localStorage.setItem("sever.achv", JSON.stringify(b)); } catch {} };
+    const trinketOwned = (id) => { if (id === "fir" || id === "none") return true; const b = ACHV_BOOK(); return !!(b.unlocked && b.unlocked[id]); };
+    const seenCount = () => { const b = ACHV_BOOK(); return CARS_SEEN_ALL.filter((k) => b.seen && b.seen[k]).length; };
+    const cabinBook = () => { try { const v = JSON.parse(localStorage.getItem("sever.cabin") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+    const readCabin = (car) => { const e = cabinBook()[car] || {}; return { trinket: TRINKETS.indexOf(e.trinket) >= 0 ? e.trinket : "fir" }; };
+    const saveCabin = (car, entry) => { const book = cabinBook(); book[car] = { trinket: TRINKETS.indexOf(entry.trinket) >= 0 ? entry.trinket : "fir" }; try { localStorage.setItem("sever.cabin", JSON.stringify(book)); } catch {} };
+    function unlockAchv(id) {
+      if (!TRINKET_NAMES[id] || id === "fir" || id === "none" || trinketOwned(id)) return false;
+      const b = ACHV_BOOK(); b.unlocked = b.unlocked || {}; b.unlocked[id] = 1; ACHV_SAVE(b);
+      try { garage?.refreshCabin?.(); } catch (err) {}
+      return true;
+    }
+    function markCarSeen(key) {
+      if (CARS_SEEN_ALL.indexOf(key) < 0) return "";
+      const b = ACHV_BOOK(); b.seen = b.seen || {};
+      if (!b.seen[key]) { b.seen[key] = 1; ACHV_SAVE(b); }
+      if (CARS_SEEN_ALL.every((k) => b.seen[k]) && unlockAchv("kopeck")) return "kopeck";
+      return "";
+    }
+    let cabinLook = null;
+    const ACHV_RUN = { car: null, clean: true, driftT: 0 };
+    function achvStep(c, m, dt) {
+      if (m !== "run" || !c) return "";
+      if (ACHV_RUN.car !== c) { ACHV_RUN.car = c; ACHV_RUN.clean = true; ACHV_RUN.driftT = 0; }
+      if (c.crashing || c.crashed || c.recoverableHit || c.treeNote > 0 || (c.impactSounds && c.impactSounds.length > 0)) ACHV_RUN.clean = false;
+      const beta = Math.abs(c.beta || 0), sp = c.speed || 0, alive = !c.crashing && !c.crashed;
+      if (alive && sp > 4 && beta > 0.24) ACHV_RUN.driftT += dt;
+      else if (alive && beta < 0.07 && sp > 2 && ACHV_RUN.driftT > 0.55) { ACHV_RUN.driftT = 0; if (unlockAchv("pennant")) return "pennant"; }
+      else if (!alive || (alive && beta < 0.05)) ACHV_RUN.driftT = 0;
+      return "";
+    }
+    function applyCabinLook() {
+      const L = cabinLook;
+      if (!L) return;
+      const cab = readCabin(activeCar), trk = trinketOwned(cab.trinket) ? cab.trinket : "fir";
+      const p = readPaint(activeCar), num = p.num === "none" ? "34" : p.num;
+      const sig = activeCar + "|" + trk + "|" + num;
+      if (L.sig === sig) return;
+      L.sig = sig;
+      L.setTrinket(trk, num);
+    }
     const garageAudio = { running: false, rpm: 0, gas: 0, engine: "bmw" };
     const PHOTO = { where: "", prev: "run", az: 0, el: 0.16, dist: 5.4, msgT: 0, drag: null, save: null, exit: null };
     function photoBar(show) {
@@ -58207,8 +58295,130 @@ vec4 wipeMarks(vec2 p){
           swing();
         };
       };
+      swing.tree = tree;
+      swing.firParts = [card, holeRim, knot];
       swing();
       return swing;
+    }
+    function buildTrinkets(T2, swing, glassBase) {
+      const tree = swing.tree;
+      const goldMat = new T2.MeshStandardMaterial({ color: 0xc9a24c, roughness: 0.36, metalness: 0.72, emissive: 0x6b5220, emissiveIntensity: 0.55 });
+      const darkRed = new T2.MeshStandardMaterial({ color: 0x7d1116, roughness: 0.84, metalness: 0.02, emissive: 0x4a0c10, emissiveIntensity: 0.7 });
+      const copperMat = new T2.MeshStandardMaterial({ color: 0xa8662c, roughness: 0.42, metalness: 0.66, emissive: 0x56341a, emissiveIntensity: 0.6 });
+      const makeTex = (w, h, draw) => {
+        const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        draw(cv.getContext("2d"), w, h);
+        const tx = new T2.CanvasTexture(cv); tx.colorSpace = T2.SRGBColorSpace; tx.anisotropy = 8;
+        return tx;
+      };
+      const pennant = group(tree);
+      pennant.name = "Soviet pennant";
+      const pShape = new T2.Shape();
+      pShape.moveTo(-0.03, 0.001); pShape.lineTo(0.03, 0.001); pShape.lineTo(0, -0.071); pShape.closePath();
+      const pGeo = new T2.ExtrudeGeometry(pShape, { depth: 7e-4, bevelEnabled: false });
+      const pPos = pGeo.attributes.position, pUv = pGeo.attributes.uv;
+      for (let j = 0; j < pPos.count; j++) {
+        const px = pPos.getX(j), py = pPos.getY(j);
+        pUv.setXY(j, (px + 0.03) / 0.06, (py + 0.071) / 0.072);
+      }
+      pGeo.translate(0, 0, -3.5e-4);
+      pGeo.computeVertexNormals();
+      const pTex = makeTex(256, 328, (g, W, H) => {
+        const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#b4161c"); bg.addColorStop(1, "#7f0f15");
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+        g.strokeStyle = "#e2c06a"; g.lineWidth = 7; g.lineJoin = "round";
+        g.beginPath(); g.moveTo(10, 8); g.lineTo(W - 10, 8); g.lineTo(W / 2, H - 12); g.closePath(); g.stroke();
+        g.fillStyle = "#ecc972";
+        g.beginPath();
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 9 : 22; g[i ? "lineTo" : "moveTo"](W / 2 + Math.cos(a) * r, 70 + Math.sin(a) * r); }
+        g.closePath(); g.fill();
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = "900 48px Arial, sans-serif"; g.fillText("СССР", W / 2, 142);
+        g.font = "700 22px Arial, sans-serif"; g.fillStyle = "#f3d98e";
+        g.fillText("−34°", W / 2, 190);
+      });
+      const pMat = new T2.MeshStandardMaterial({ map: pTex, roughness: 0.86, metalness: 0.02, emissive: 0xffffff, emissiveMap: pTex, emissiveIntensity: 0.42 });
+      piece(pennant, pGeo, [pMat, darkRed]);
+      piece(pennant, new T2.TorusGeometry(0.0026, 0.0008, 6, 16), goldMat, 0, 0.003, 0);
+      const wrc = group(tree);
+      wrc.name = "WRC badge";
+      const wr = 0.0225, wy = -0.0215;
+      const wTex = makeTex(256, 256, (g, W, H) => {
+        const bg = g.createRadialGradient(110, 92, 8, 128, 128, 132); bg.addColorStop(0, "#2c5aa0"); bg.addColorStop(1, "#0a1a33");
+        g.fillStyle = bg; g.beginPath(); g.arc(128, 128, 128, 0, Math.PI * 2); g.fill();
+        for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) { g.fillStyle = "#eceee9"; g.fillRect(i * 16, 132 + j * 16, 16, 16); }
+        g.strokeStyle = "#d8b25a"; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 116, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "#f4f1e6"; g.font = "italic 900 76px Arial Black, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("WRC", 128, 92);
+        g.fillStyle = "#e0483c"; g.fillRect(48, 128, 160, 4);
+      });
+      const wMat = new T2.MeshStandardMaterial({ map: wTex, roughness: 0.46, metalness: 0.32, emissive: 0xffffff, emissiveMap: wTex, emissiveIntensity: 0.46 });
+      const wBackMat = new T2.MeshStandardMaterial({ color: 0x16243a, roughness: 0.5, metalness: 0.4, emissive: 0x101d33, emissiveIntensity: 0.7 });
+      piece(wrc, new T2.CircleGeometry(wr, 36), wMat, 0, wy, 0.0012);
+      const wBack = piece(wrc, new T2.CircleGeometry(wr, 36), wBackMat, 0, wy, -0.0012);
+      wBack.rotation.y = PI;
+      piece(wrc, new T2.TorusGeometry(wr, 0.0015, 8, 40), goldMat, 0, wy, 0);
+      piece(wrc, new T2.TorusGeometry(0.0027, 0.0008, 6, 16), goldMat, 0, 0.003, 0);
+      const kopeck = group(tree);
+      kopeck.name = "Kopeck pendant";
+      const kr = 0.0158, ky = -0.016;
+      const kTex = makeTex(256, 256, (g, W, H) => {
+        const bg = g.createRadialGradient(104, 96, 10, 128, 128, 130); bg.addColorStop(0, "#e0a35a"); bg.addColorStop(0.55, "#c07f3b"); bg.addColorStop(1, "#8a5626");
+        g.fillStyle = bg; g.beginPath(); g.arc(128, 128, 128, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#6f431c"; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 114, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = "#4a2b11"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = "900 26px Arial, sans-serif"; g.fillText("1991", 128, 54);
+        g.font = "900 118px Arial Black, Arial, sans-serif"; g.fillText("1", 128, 118);
+        g.font = "900 25px Arial, sans-serif"; g.fillText("К О П Е Й К А", 128, 194);
+      });
+      const kMat = new T2.MeshStandardMaterial({ map: kTex, roughness: 0.44, metalness: 0.55, emissive: 0xffffff, emissiveMap: kTex, emissiveIntensity: 0.46 });
+      const kEdge = piece(kopeck, new T2.CylinderGeometry(kr, kr, 0.0018, 36), copperMat, 0, ky, 0);
+      kEdge.rotation.x = PI / 2;
+      piece(kopeck, new T2.CircleGeometry(kr, 36), kMat, 0, ky, 0.00096);
+      const kBack = piece(kopeck, new T2.CircleGeometry(kr, 36), copperMat, 0, ky, -0.00096);
+      kBack.rotation.y = PI;
+      piece(kopeck, new T2.TorusGeometry(0.0026, 0.0008, 6, 16), goldMat, 0, 0.003, 0);
+      const skCv = document.createElement("canvas"); skCv.width = 256; skCv.height = 200;
+      const skG = skCv.getContext("2d");
+      const skTex = new T2.CanvasTexture(skCv); skTex.colorSpace = T2.SRGBColorSpace; skTex.anisotropy = 8;
+      const skMat = new T2.MeshStandardMaterial({ map: skTex, transparent: true, roughness: 0.5, metalness: 0.04, emissive: 0xffffff, emissiveMap: skTex, emissiveIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const sticker = piece(glassBase, new T2.PlaneGeometry(0.156, 0.122), skMat, -0.225, 0.345, paneZ + 0.0014);
+      sticker.name = "Rally number sticker";
+      let skNum = "";
+      function drawSticker(num) {
+        const v = String(num || "34");
+        if (v === skNum) return;
+        skNum = v;
+        const g = skG, W = 256, H = 200, r = 20;
+        g.clearRect(0, 0, W, H);
+        g.beginPath();
+        g.moveTo(8 + r, 8); g.lineTo(W - 8 - r, 8); g.quadraticCurveTo(W - 8, 8, W - 8, 8 + r);
+        g.lineTo(W - 8, H - 8 - r); g.quadraticCurveTo(W - 8, H - 8, W - 8 - r, H - 8);
+        g.lineTo(8 + r, H - 8); g.quadraticCurveTo(8, H - 8, 8, H - 8 - r);
+        g.lineTo(8, 8 + r); g.quadraticCurveTo(8, 8, 8 + r, 8); g.closePath();
+        g.fillStyle = "#f2f0e9"; g.fill();
+        g.save(); g.clip();
+        g.fillStyle = "#b01c22"; g.fillRect(8, 8, W - 16, 50);
+        g.fillStyle = "#ffffff"; g.font = "900 28px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("−34°  РАЛЛИ", W / 2, 34);
+        g.fillStyle = "#15191e";
+        g.font = "900 " + (v.length > 2 ? 86 : 104) + "px Arial Black, Arial, sans-serif";
+        g.fillText(v, W / 2, 118);
+        g.restore();
+        g.lineWidth = 8; g.strokeStyle = "#15191e"; g.stroke();
+        skTex.needsUpdate = true;
+      }
+      const firParts = swing.firParts || [];
+      function setTrinket(kind, num) {
+        for (const m of firParts) m.visible = kind === "fir";
+        pennant.visible = kind === "pennant";
+        wrc.visible = kind === "wrc";
+        kopeck.visible = kind === "kopeck";
+        sticker.visible = kind === "sticker";
+        if (kind === "sticker") drawSticker(num);
+      }
+      setTrinket("fir", "34");
+      return { sig: "", setTrinket };
     }
     const glassCentre = 0.326;
     function glassTop(x) {
@@ -59047,6 +59257,7 @@ vec4 wipeMarks(vec2 p){
       glassBase.rotation.x = paneTilt;
       const wipers = fitWipers(glassBase, box, barrel, black, trim, rubber, steel);
       const swing = hangFir(T, mirror, finish);
+      cabinLook = buildTrinkets(T, swing, glassBase);
       const makeSun = (size) => {
         let a = new T.DirectionalLight(16777215, 1);
         a.castShadow = true;
@@ -61212,6 +61423,7 @@ varying vec2 v;void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}`, fragmen
         lightUniforms.highBeam.value = highBeamOn || nowMs < highBeamFlashUntil ? 1 : 0;
         lightUniforms.fogBeam.value = fogOn ? 1 : 0;
         applyBonnetPaint();
+        applyCabinLook();
       }
       lightUniforms.airTime.value = t;
       lightUniforms.unshadowedMist.value = detail.mobileDrive;
@@ -63691,8 +63903,10 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         if (mode === "run" && musicHint) musicHint.hidden = true;
         clearTimeout(toastTimer);
         get("toast").textContent = s;
+        get("toast").classList.remove("achv");
         get("toast").hidden = false;
-        toastTimer = setTimeout(() => get("toast").hidden = true, 1650);
+        window.achvToast = function() { get("toast").classList.add("achv"); };
+        toastTimer = setTimeout(() => { get("toast").hidden = true; get("toast").classList.remove("achv"); }, 1650);
       }, setMode = function(m) {
         modHost?.modeChanged(m);
         nextRear = null;
@@ -64870,6 +65084,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           movie.step(input);
         }
         driveTick(input);
+        const ag = achvStep(car, mode, stepSize);
+        if (ag) try { flash(tr("Открыто в салоне: ") + tr(TRINKET_NAMES[ag])); window.achvToast?.(); } catch (err) {}
         if (!endless && mode === "run" && !practice) rankedRun?.checkpoint(car.distance, car.t, input);
         if (endless && mode === "run") {
           highWater = max(highWater, car.distance);
@@ -64896,7 +65112,12 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           crash();
           return;
         }
-        if (!endless && car.distance >= routeLength && !car.crashing) finish();
+        if (!endless && car.distance >= routeLength && !car.crashing) {
+          let gotWrc = false;
+          if (ACHV_RUN.car === car && ACHV_RUN.clean) gotWrc = unlockAchv("wrc");
+          finish();
+          if (gotWrc) try { flash(tr("Открыто в салоне: ") + tr(TRINKET_NAMES["wrc"])); window.achvToast?.(); } catch (err) {}
+        }
       }, rearDue = function(now) {
         const hits = poleImpacts.fallen + roadside.motion.fallen + (ensureChevrons?.motion.fallen ?? 0);
         const first = nextRear === null || hits !== previousHits;
@@ -67104,6 +67325,17 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             b.setAttribute("aria-pressed", String(v === pe.num));
             b.title = nm; b.setAttribute("aria-label", nm);
           }
+          const ce = readCabin(viewing);
+          for (const b of el.querySelectorAll("[data-trinket]")) {
+            const k = b.getAttribute("data-trinket"), owned = trinketOwned(k);
+            b.textContent = tr(TRINKET_CHIPS[k] || k);
+            b.setAttribute("aria-pressed", String(k === ce.trinket));
+            b.disabled = !owned;
+            b.title = owned ? tr(TRINKET_NAMES[k]) : tr(TRINKET_NAMES[k]) + " · " + tr(TRINKET_HINTS[k]);
+            b.setAttribute("aria-label", tr(TRINKET_NAMES[k]) + (owned ? "" : " (" + tr("закрыто") + ")"));
+          }
+          const ch = get("garageCabinHint");
+          if (ch) ch.textContent = tr(TRINKET_HINTS[ce.trinket]) + (ce.trinket === "kopeck" && !trinketOwned("kopeck") ? " (" + seenCount() + "/5)" : "");
           const gpb = get("garagePhoto");
           if (gpb) { const sp = gpb.querySelector("span"); if (sp) sp.textContent = tr("Фото"); gpb.title = tr("Фоторежим") + " · T"; gpb.setAttribute("aria-label", tr("Фоторежим")); }
           if (photoOn) photoLabels();
@@ -67217,6 +67449,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           const next = CARS[key] ? key : "bmw";
           if (next !== viewing) { engQuiet(); if (gl && gl.resetMelt) gl.resetMelt(); }
           viewing = next;
+          const gotSeen = markCarSeen(viewing);
+          if (gotSeen) try { flash(tr("Открыто в салоне: ") + tr(TRINKET_NAMES[gotSeen])); window.achvToast?.(); } catch (err) {}
           if (resetYaw) yaw = 0.52;
           if (gl) for (const k of order) gl.cars[k].visible = k === viewing;
           labels();
@@ -67416,7 +67650,15 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           savePaint(viewing, cur);
           applyCarPaint(viewing);
           if (viewing === activeCar) applyBonnetPaint();
+          if (field === "num" && unlockAchv("sticker")) try { flash(tr("Открыто в салоне: ") + tr(TRINKET_NAMES["sticker"])); window.achvToast?.(); } catch (err) {}
           dirty = true;
+          labels();
+        }
+        function setTrinket(key) {
+          if (TRINKETS.indexOf(key) < 0 || !trinketOwned(key)) return;
+          const cur = readCabin(viewing);
+          cur.trinket = key;
+          saveCabin(viewing, cur);
           labels();
         }
         function photoCam() {
@@ -67566,6 +67808,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         for (const b of el.querySelectorAll("[data-paint]")) b.addEventListener("click", () => setPaint("color", b.getAttribute("data-paint")));
         for (const b of el.querySelectorAll("[data-num]")) b.addEventListener("click", () => setPaint("num", b.getAttribute("data-num")));
+        for (const b of el.querySelectorAll("[data-trinket]")) b.addEventListener("click", () => setTrinket(b.getAttribute("data-trinket")));
         for (const b of el.querySelectorAll(".garagePaneTabs button")) {
           b.setAttribute("data-label", b.textContent);
           b.addEventListener("click", () => { pane = b.getAttribute("data-pane"); labels(); });
@@ -67573,7 +67816,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         click("garageEngine", () => { if (eng.on) engStop(); else engStart(); });
         click("garageRev", () => engRev());
         click("garageChoose", choose);
-        return { get open() { return open; }, get photo() { return photoOn; }, get ready() { return ready; }, labels, step, close: closeGarage, enterPhoto, exitPhoto, photoSave: photoSaveShot, orbit: photoOrbit };
+        return { get open() { return open; }, get photo() { return photoOn; }, get ready() { return ready; }, labels, step, close: closeGarage, enterPhoto, exitPhoto, photoSave: photoSaveShot, orbit: photoOrbit, refreshCabin: () => { if (open && !photoOn) labels(); } };
       })();
       modsPanel = (() => {
         const el = get("mods"), listEl = get("modsList"), emptyEl = get("modsEmpty"), msgEl = get("modsMsg"), urlEl = get("modsUrl"), filesEl = get("modsFiles");
