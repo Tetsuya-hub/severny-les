@@ -34,6 +34,7 @@ window.__assetsReady=(()=>{const base="assets/",get=(n,t)=>fetch(base+n).then(r=
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020304;color:#f7f6f2;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 :root{--accent:#ffb574;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--gutter:clamp(20px,3.8vw,82px);--shade:0 2px 6px #000b}
+select{color-scheme:dark}select option{background:#15171c;color:#eef0f4}
 body{display:grid;place-items:center}
 [hidden]{display:none!important}
 #stage{width:min(100vw,177.7777778vh);height:min(56.25vw,100vh);position:relative;touch-action:none}
@@ -3363,9 +3364,9 @@ THE SOFTWARE.
     ".north #sevBar{position:absolute;left:50%;bottom:calc(17vh + 108px);transform:translateX(-50%);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);gap:8px;pointer-events:auto}",
     ".north.driverPage #sevBar,.north.drive #sevBar{display:none}",
     "#sevBar label{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 13px;margin:0;border:1px solid #ffffff2e;border-radius:999px;background:#070c13b8;box-shadow:0 8px 26px #00000066;backdrop-filter:blur(8px);color:#9fb0c2;font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}",
-    "#sevBar select{height:28px;max-width:150px;margin:0;padding:0 22px 0 9px;border:0;border-radius:999px;background:#ffffff12;color:#eef3f8;font:600 12px/1 var(--ui);letter-spacing:.03em;cursor:pointer;outline:none}",
+    "#sevBar select{height:28px;max-width:190px;margin:0;padding:0 22px 0 9px;border:0;border-radius:999px;background:#ffffff12;color:#eef3f8;font:600 12px/1 var(--ui);letter-spacing:.03em;cursor:pointer;outline:none}",
     "#sevBar select:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:1px}",
-    "@media (max-width:680px){.north #sevBar{bottom:calc(19vh + 98px)}#sevBar label{height:32px;padding-left:10px}#sevBar select{height:24px;max-width:110px;font-size:11px}}",
+    "@media (max-width:680px){.north #sevBar{bottom:calc(19vh + 98px)}#sevBar label{height:32px;padding-left:10px}#sevBar select{height:24px;max-width:160px;font-size:11px}}",
     "@media (max-height:560px){.north #sevBar{bottom:calc(13vh + 90px)}}",
     ".handheld .north #sevBar{bottom:calc(var(--edgeB) + clamp(56px,16dvh,150px) + 98px)}",
     "#sevOptions{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}",
