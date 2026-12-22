@@ -1787,7 +1787,7 @@ html.handheld body.north.home.driverPage #intro h1[dir]{
 .garageTabs button:hover{color:#fff;background:#ffffff14}
 .garageTabs button[aria-pressed=true]{color:#12161c;background:var(--paper)}
 .garageTabs button:focus-visible,#garageChoose:focus-visible,#garageClose:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
-.garageCard{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(26px,5vh,54px) clamp(22px,2.6vw,40px);border-left:1px solid #ffffff1c;background:linear-gradient(180deg,#0d1726e6,#070c14f2);box-shadow:-24px 0 60px #00000066;backdrop-filter:blur(10px);overflow-y:auto}
+.garageCard{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:safe center;gap:10px;padding:clamp(26px,5vh,54px) clamp(22px,2.6vw,40px);border-left:1px solid #ffffff1c;background:linear-gradient(180deg,#0d1726e6,#070c14f2);box-shadow:-24px 0 60px #00000066;backdrop-filter:blur(10px);overflow-y:auto}
 .garageClass{font:700 clamp(10px,.8vw,11.5px)/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--ember,#ff6656)}
 #garageName{margin:2px 0 0;font:600 clamp(21px,1.9vw,28px)/1.06 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:#f6f4ee}
 #garageSub{margin:0;font:400 clamp(12.5px,1.02vw,14px)/1.5 var(--ui);color:#9dadbf;max-width:30ch}
@@ -1852,7 +1852,8 @@ body.garageOpen #pioneer-player{display:none!important}
 .garagePaneTabs button[aria-selected=true]{color:#12161c;background:var(--paper)}
 .garagePaneTabs button[hidden]{display:none}
 .garagePaneTabs button:focus-visible{outline:2px solid var(--ember,#ff6656);outline-offset:2px}
-.garagePane{display:flex;flex-direction:column;min-height:0}
+.garagePane{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}
+.garagePane>*{flex:0 0 auto}
 .garagePane[hidden]{display:none}
 .garagePane .garageOption:first-child{margin-top:12px}
 .garageSwatches button{flex:1;height:34px;min-width:32px;padding:0;border-radius:999px;border:1px solid #ffffff33;background:var(--sw,#222);transition:transform .15s,border-color .2s,box-shadow .2s}
@@ -1864,6 +1865,11 @@ body.garageOpen #pioneer-player{display:none!important}
 .garageChips button:disabled{opacity:.36;cursor:not-allowed}
 .garageChips button:disabled:hover{background:#ffffff08;color:#c8d2de}
 .garageCabinHint{margin:2px 0 0;min-height:2.9em;font:400 12px/1.45 var(--ui);color:#9dadbf}
+.garageCabinPane .garageOption{margin-bottom:9px;gap:6px}
+.garageCabinPane .garageCabinHint{margin:-2px 0 10px;min-height:0;line-height:1.3}
+.garageCabinPane .garageOptLabel{font-size:10px}
+.garageCabinPane .garageChips button{font-size:10.5px;letter-spacing:.03em;padding:0 4px}
+.garageCabinPane .garageSwatches button{height:30px;min-width:26px}
 body.garageOpen #toast{z-index:70;top:clamp(70px,11vh,96px);bottom:auto}
 body.garageOpen #toast.achv,#toast.achv{z-index:70;top:clamp(70px,11vh,96px);bottom:auto}
 #photoBar{position:fixed;left:50%;bottom:clamp(16px,3.4vh,34px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 18px;border:1px solid #ffffff2e;border-radius:999px;background:#05080dd9;color:#dfe6ee;font:600 12px/1 var(--ui);letter-spacing:.06em;backdrop-filter:blur(8px);box-shadow:0 12px 40px #000a;max-width:calc(100vw - 24px);direction:ltr}
@@ -1974,7 +1980,7 @@ body.modsOpen #pioneer-player{display:none!important}
   </div>
   <div class="garagePane" id="garagePaneLook" role="tabpanel" aria-labelledby="garageTabLook" data-pane="look">
    <dl class="garageSpecs">
-    <div><dt>Двигатель</dt><dd id="garageEngine">2.5 л · R6</dd></div>
+    <div><dt>Двигатель</dt><dd id="garageEngineSpec">2.5 л · R6</dd></div>
     <div><dt>Привод</dt><dd id="garageDrive">Задний</dd></div>
     <div><dt>Масса</dt><dd id="garageMass">1445 кг</dd></div>
     <div><dt>Максимальная скорость</dt><dd id="garageTop">150 км/ч</dd></div>
@@ -2024,7 +2030,7 @@ body.modsOpen #pioneer-player{display:none!important}
     </div>
    </div>
   </div>
-  <div class="garagePane" id="garagePaneCabin" role="tabpanel" aria-labelledby="garageTabCabin" data-pane="cabin" hidden>
+  <div class="garagePane garageCabinPane" id="garagePaneCabin" role="tabpanel" aria-labelledby="garageTabCabin" data-pane="cabin" hidden>
    <div class="garageOption">
     <span class="garageOptLabel" id="garageTrinketLabel">Брелоки и наклейки</span>
     <div class="garageChips garageTrinkets" role="group" aria-labelledby="garageTrinketLabel">
@@ -2037,6 +2043,84 @@ body.modsOpen #pioneer-player{display:none!important}
     </div>
    </div>
    <p class="garageCabinHint" id="garageCabinHint"></p>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageTPosLabel" data-cabin-label="Брелок на зеркале">Брелок на зеркале</span>
+    <div class="garageChips" role="group" aria-labelledby="garageTPosLabel">
+     <button type="button" data-cabin="tPos" data-val="left" aria-pressed="false">Слева</button>
+     <button type="button" data-cabin="tPos" data-val="center" aria-pressed="true">По центру</button>
+     <button type="button" data-cabin="tPos" data-val="right" aria-pressed="false">Справа</button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageSPosLabel" data-cabin-label="Наклейка на стекле">Наклейка на стекле</span>
+    <div class="garageChips" role="group" aria-labelledby="garageSPosLabel">
+     <button type="button" data-cabin="sPos" data-val="left" aria-pressed="true">Слева</button>
+     <button type="button" data-cabin="sPos" data-val="center" aria-pressed="false">По центру</button>
+     <button type="button" data-cabin="sPos" data-val="right" aria-pressed="false">Справа</button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageDashLabel" data-cabin-label="Торпедо">Торпедо</span>
+    <div class="garageChips garageSwatches" role="group" aria-labelledby="garageDashLabel">
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="stock" aria-pressed="true" title="Заводское" style="--sw:linear-gradient(135deg,#565b63 0 48%,#1c1a1b 48% 100%)"></button>
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="black" aria-pressed="false" title="Чёрное" style="--sw:#0c0d0f"></button>
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="graphite" aria-pressed="false" title="Графит" style="--sw:#2f343b"></button>
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="beige" aria-pressed="false" title="Бежевое" style="--sw:#b39b7c"></button>
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="brown" aria-pressed="false" title="Коричневое" style="--sw:#5a3823"></button>
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="red" aria-pressed="false" title="Красное" style="--sw:#6e181c"></button>
+     <button type="button" class="garageSwatch" data-cabin="dash" data-val="blue" aria-pressed="false" title="Синее" style="--sw:#1b2d4f"></button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageInsertLabel" data-cabin-label="Вставки">Вставки</span>
+    <div class="garageChips garageSwatches" role="group" aria-labelledby="garageInsertLabel">
+     <button type="button" class="garageSwatch" data-cabin="insert" data-val="stock" aria-pressed="true" title="Заводские" style="--sw:linear-gradient(135deg,#565b63 0 48%,#1b1918 48% 100%)"></button>
+     <button type="button" class="garageSwatch" data-cabin="insert" data-val="silver" aria-pressed="false" title="Серебро" style="--sw:linear-gradient(135deg,#eef1f4,#9aa3ad 55%,#6b7580)"></button>
+     <button type="button" class="garageSwatch" data-cabin="insert" data-val="carbon" aria-pressed="false" title="Карбон" style="--sw:repeating-linear-gradient(45deg,#1a1c20 0 3px,#2a2e35 3px 6px)"></button>
+     <button type="button" class="garageSwatch" data-cabin="insert" data-val="wood" aria-pressed="false" title="Дерево" style="--sw:linear-gradient(135deg,#a8703c,#6b3f1e 55%,#43250f)"></button>
+     <button type="button" class="garageSwatch" data-cabin="insert" data-val="red" aria-pressed="false" title="Красный" style="--sw:#8c1c20"></button>
+     <button type="button" class="garageSwatch" data-cabin="insert" data-val="blue" aria-pressed="false" title="Синий" style="--sw:#1a3a7a"></button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageSeatLabel" data-cabin-label="Сиденья">Сиденья</span>
+    <div class="garageChips garageSwatches" role="group" aria-labelledby="garageSeatLabel">
+     <button type="button" class="garageSwatch" data-cabin="seat" data-val="stock" aria-pressed="true" title="Заводские" style="--sw:linear-gradient(135deg,#565b63 0 48%,#252126 48% 100%)"></button>
+     <button type="button" class="garageSwatch" data-cabin="seat" data-val="black" aria-pressed="false" title="Чёрные" style="--sw:#0d0e10"></button>
+     <button type="button" class="garageSwatch" data-cabin="seat" data-val="beige" aria-pressed="false" title="Бежевые" style="--sw:#b89f80"></button>
+     <button type="button" class="garageSwatch" data-cabin="seat" data-val="brown" aria-pressed="false" title="Коричневые" style="--sw:#6b4126"></button>
+     <button type="button" class="garageSwatch" data-cabin="seat" data-val="bordeaux" aria-pressed="false" title="Бордо" style="--sw:#5c1218"></button>
+     <button type="button" class="garageSwatch" data-cabin="seat" data-val="blue" aria-pressed="false" title="Синие" style="--sw:#1c3055"></button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageGlowLabel" data-cabin-label="Подсветка приборов">Подсветка приборов</span>
+    <div class="garageChips" role="group" aria-labelledby="garageGlowLabel">
+     <button type="button" data-cabin="glow" data-val="stock" aria-pressed="true">Штатная</button>
+     <button type="button" data-cabin="glow" data-val="warm" aria-pressed="false">Тёплая</button>
+     <button type="button" data-cabin="glow" data-val="cold" aria-pressed="false">Холодная</button>
+     <button type="button" data-cabin="glow" data-val="sport" aria-pressed="false">Спорт</button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageSeamLabel" data-cabin-label="Цвет швов">Цвет швов</span>
+    <div class="garageChips garageSwatches" role="group" aria-labelledby="garageSeamLabel">
+     <button type="button" class="garageSwatch" data-cabin="seam" data-val="stock" aria-pressed="true" title="Штатный" style="--sw:linear-gradient(135deg,#6a6663 0 48%,#2a2826 48% 100%)"></button>
+     <button type="button" class="garageSwatch" data-cabin="seam" data-val="white" aria-pressed="false" title="Белый" style="--sw:#f2f0ea"></button>
+     <button type="button" class="garageSwatch" data-cabin="seam" data-val="red" aria-pressed="false" title="Красный" style="--sw:#c0201c"></button>
+     <button type="button" class="garageSwatch" data-cabin="seam" data-val="yellow" aria-pressed="false" title="Жёлтый" style="--sw:#e8c21e"></button>
+     <button type="button" class="garageSwatch" data-cabin="seam" data-val="blue" aria-pressed="false" title="Синий" style="--sw:#2248a8"></button>
+    </div>
+   </div>
+   <div class="garageOption">
+    <span class="garageOptLabel" id="garageEmblemLabel" data-cabin-label="Логотип на руле">Логотип на руле</span>
+    <div class="garageChips" role="group" aria-labelledby="garageEmblemLabel">
+     <button type="button" data-cabin="emblem" data-val="stock" aria-pressed="true">Штатный</button>
+     <button type="button" data-cabin="emblem" data-val="none" aria-pressed="false">Без знака</button>
+     <button type="button" data-cabin="emblem" data-val="north" aria-pressed="false" dir="ltr">−34°</button>
+     <button type="button" data-cabin="emblem" data-val="snow" aria-pressed="false">Снежинка</button>
+    </div>
+   </div>
   </div>
   <button id="garageChoose" type="button">Выбрать машину</button>
  </aside>
@@ -2053,7 +2137,7 @@ body.modsOpen #pioneer-player{display:none!important}
    <div><span class="garageKicker" dir="ltr">−34°</span><h2 id="modsTitle">Моды</h2></div>
    <button id="modsClose" type="button" aria-label="Закрыть" title="Закрыть · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
   </div>
-  <p class="modsIntro">Моды подключаются отдельно и не входят в игру. Это сторонний код — устанавливайте только файлы, которым доверяете. После установки страница перезагрузится.</p>
+  <p class="modsIntro">Моды не входят в игру: это сторонний код — устанавливайте только файлы, которым доверяете. Папка mods/ подключается автоматически при запуске. После установки страница перезагрузится.</p>
   <div class="modsSection">Установленные моды</div>
   <p class="modsEmpty" id="modsEmpty">Модов пока нет</p>
   <div class="modsList" id="modsList"></div>
@@ -2064,7 +2148,7 @@ body.modsOpen #pioneer-player{display:none!important}
     <input id="modsUrl" type="url" placeholder="Ссылка на mod.json или mod.js" spellcheck="false" autocomplete="off" inputmode="url">
     <button id="modsLoad" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16"/></svg><span>Загрузить</span></button>
    </div>
-   <p class="modsHint">Выберите mod.json и mod.js (или один .js с SeverMods.define) либо укажите ссылку на mod.json. Моды хранятся в этом браузере.</p>
+   <p class="modsHint">Выберите mod.json и mod.js (или один .js с SeverMods.define) либо укажите ссылку на mod.json. Моды из папки mods/ подтягиваются сами; установленные вручную хранятся в этом браузере.</p>
    <p class="modsMsg" id="modsMsg" hidden></p>
   </div>
  </div>
@@ -2155,14 +2239,14 @@ const menuText={
   "Перегазовать": ["Rev engine","Aufheulen lassen","Donner un coup d’accélérateur","Acelerar","Dar uma acelerada","دعس البنزين","空ぶかし","轰油门"],
   "об/мин": ["rpm","U/min","tr/min","rpm","rpm","دورة/د","回転/分","转/分"],
   "Моды": ["Mods","Mods","Mods","Mods","Mods","التعديلات","モッド","模组"],
-  "Моды подключаются отдельно и не входят в игру. Это сторонний код — устанавливайте только файлы, которым доверяете. После установки страница перезагрузится.": ["Mods are connected separately and are not part of the game. They are third-party code — only install files you trust. The page will reload after installation.","Mods werden separat verbunden und sind nicht Teil des Spiels. Es ist Fremdcode — installiere nur Dateien, denen du vertraust. Nach der Installation wird die Seite neu geladen.","Les mods sont connectés séparément et ne font pas partie du jeu. C’est du code tiers — n’installez que des fichiers auxquels vous faites confiance. La page se rechargera après l’installation.","Los mods se conectan por separado y no forman parte del juego. Es código de terceros: instala solo archivos de confianza. La página se recargará tras la instalación.","Os mods são conectados separadamente e não fazem parte do jogo. É código de terceiros — instale apenas arquivos em que confia. A página será recarregada após a instalação.","تُضاف التعديلات بشكل منفصل وليست جزءًا من اللعبة. إنها شيفرة طرف ثالث — ثبّت فقط الملفات التي تثق بها. ستُعاد تحميل الصفحة بعد التثبيت.","モッドは別途接続され、ゲーム本体には含まれません。第三者のコードです。信頼できるファイルのみをインストールしてください。インストール後、ページが再読み込みされます。","模组需单独连接，不属于游戏本体。它们是第三方代码——请只安装你信任的文件。安装后页面将重新加载。"],
+  "Моды не входят в игру: это сторонний код — устанавливайте только файлы, которым доверяете. Папка mods/ подключается автоматически при запуске. После установки страница перезагрузится.": ["Mods are not part of the game: they are third-party code — only install files you trust. The mods/ folder is loaded automatically on start. The page will reload after installation.","Mods sind nicht Teil des Spiels: Es ist Fremdcode — installiere nur Dateien, denen du vertraust. Der Ordner mods/ wird beim Start automatisch geladen. Nach der Installation wird die Seite neu geladen.","Les mods ne font pas partie du jeu : c’est du code tiers — n’installez que des fichiers auxquels vous faites confiance. Le dossier mods/ est chargé automatiquement au démarrage. La page se rechargera après l’installation.","Los mods no forman parte del juego: es código de terceros; instala solo archivos de confianza. La carpeta mods/ se carga automáticamente al iniciar. La página se recargará tras la instalación.","Os mods não fazem parte do jogo: é código de terceiros — instale apenas arquivos em que confia. A pasta mods/ é carregada automaticamente ao iniciar. A página será recarregada após a instalação.","التعديلات ليست جزءًا من اللعبة: إنها شيفرة طرف ثالث — ثبّت فقط الملفات التي تثق بها. يُحمَّل مجلد mods/ تلقائيًا عند التشغيل. ستُعاد تحميل الصفحة بعد التثبيت.","モッドはゲーム本体に含まれません。第三者のコードです。信頼できるファイルのみをインストールしてください。mods/ フォルダーは起動時に自動で読み込まれます。インストール後、ページが再読み込みされます。","模组不属于游戏本体：它们是第三方代码——请只安装你信任的文件。mods/ 文件夹会在启动时自动加载。安装后页面将重新加载。"],
   "Установленные моды": ["Installed mods","Installierte Mods","Mods installés","Mods instalados","Mods instalados","التعديلات المثبتة","インストール済みモッド","已安装的模组"],
   "Модов пока нет": ["No mods yet","Noch keine Mods","Aucun mod pour l’instant","Aún no hay mods","Nenhum mod ainda","لا توجد تعديلات بعد","モッドはまだありません","暂无模组"],
   "Добавить мод": ["Add a mod","Mod hinzufügen","Ajouter un mod","Añadir un mod","Adicionar um mod","إضافة تعديل","モッドを追加","添加模组"],
   "Выбрать файлы": ["Choose files","Dateien wählen","Choisir des fichiers","Elegir archivos","Escolher arquivos","اختيار الملفات","ファイルを選択","选择文件"],
   "Ссылка на mod.json или mod.js": ["Link to mod.json or mod.js","Link zu mod.json oder mod.js","Lien vers mod.json ou mod.js","Enlace a mod.json o mod.js","Link para mod.json ou mod.js","رابط mod.json أو mod.js","mod.json または mod.js のリンク","mod.json 或 mod.js 的链接"],
   "Загрузить": ["Load","Laden","Charger","Cargar","Carregar","تحميل","読み込む","加载"],
-  "Выберите mod.json и mod.js (или один .js с SeverMods.define) либо укажите ссылку на mod.json. Моды хранятся в этом браузере.": ["Pick mod.json and mod.js (or a single .js with SeverMods.define) or enter a link to mod.json. Mods are stored in this browser.","Wähle mod.json und mod.js (oder eine einzelne .js mit SeverMods.define) oder gib einen Link zu mod.json an. Mods werden in diesem Browser gespeichert.","Choisissez mod.json et mod.js (ou un seul .js avec SeverMods.define) ou indiquez un lien vers mod.json. Les mods sont stockés dans ce navigateur.","Elige mod.json y mod.js (o un solo .js con SeverMods.define) o indica un enlace a mod.json. Los mods se guardan en este navegador.","Escolha mod.json e mod.js (ou um único .js com SeverMods.define) ou informe um link para mod.json. Os mods ficam salvos neste navegador.","اختر mod.json وmod.js (أو ملف .js واحدًا مع SeverMods.define) أو أدخل رابط mod.json. تُحفظ التعديلات في هذا المتصفح.","mod.json と mod.js（または SeverMods.define を含む単一の .js）を選択するか、mod.json へのリンクを入力してください。モッドはこのブラウザに保存されます。","选择 mod.json 和 mod.js（或含 SeverMods.define 的单个 .js），或输入 mod.json 的链接。模组保存在此浏览器中。"],
+  "Выберите mod.json и mod.js (или один .js с SeverMods.define) либо укажите ссылку на mod.json. Моды из папки mods/ подтягиваются сами; установленные вручную хранятся в этом браузере.": ["Pick mod.json and mod.js (or a single .js with SeverMods.define) or enter a link to mod.json. Mods from the mods/ folder load automatically; manually installed ones are stored in this browser.","Wähle mod.json und mod.js (oder eine einzelne .js mit SeverMods.define) oder gib einen Link zu mod.json an. Mods aus dem Ordner mods/ werden automatisch geladen; manuell installierte werden in diesem Browser gespeichert.","Choisissez mod.json et mod.js (ou un seul .js avec SeverMods.define) ou indiquez un lien vers mod.json. Les mods du dossier mods/ sont chargés automatiquement ; ceux installés manuellement sont stockés dans ce navigateur.","Elige mod.json y mod.js (o un solo .js con SeverMods.define) o indica un enlace a mod.json. Los mods de la carpeta mods/ se cargan solos; los instalados a mano se guardan en este navegador.","Escolha mod.json e mod.js (ou um único .js com SeverMods.define) ou informe um link para mod.json. Os mods da pasta mods/ carregam automaticamente; os instalados manualmente ficam salvos neste navegador.","اختر mod.json وmod.js (أو ملف .js واحدًا مع SeverMods.define) أو أدخل رابط mod.json. تُحمَّل تعديلات مجلد mods/ تلقائيًا، وتُحفظ المثبَّتة يدويًا في هذا المتصفح.","mod.json と mod.js（または SeverMods.define を含む単一の .js）を選択するか、mod.json へのリンクを入力してください。mods/ フォルダーのモッドは自動で読み込まれ、手動でインストールしたものはこのブラウザに保存されます。","选择 mod.json 和 mod.js（或含 SeverMods.define 的单个 .js），或输入 mod.json 的链接。mods/ 文件夹中的模组会自动加载；手动安装的模组保存在此浏览器中。"],
   "Включён": ["On","Aktiv","Activé","Activado","Ativado","مفعّل","有効","已启用"],
   "Выключен": ["Off","Inaktiv","Désactivé","Desactivado","Desativado","معطّل","無効","已停用"],
   "Включить": ["Enable","Aktivieren","Activer","Activar","Ativar","تفعيل","有効にする","启用"],
@@ -2216,6 +2300,43 @@ const menuText={
   "Открывается, когда вы посмотрите все пять машин в гараже": ["Unlocked after viewing all five cars in the garage","Freigeschaltet, wenn du dir alle fünf Autos in der Garage ansiehst","Débloqué après avoir vu les cinq voitures du garage","Se desbloquea tras ver los cinco coches del garaje","Desbloqueado após ver os cinco carros na garagem","يُفتح بعد مشاهدة السيارات الخمس في المرآب","ガレージで5台すべての車を見ると解除","查看过车库里的全部五辆车后解锁"],
   "Открыто в салоне: ": ["Unlocked in the cabin: ","Im Innenraum freigeschaltet: ","Débloqué dans l’habitacle : ","Desbloqueado en el interior: ","Desbloqueado no interior: ","تم فتحه في المقصورة: ","インテリアで解除：","内饰新解锁："],
   "закрыто": ["locked","gesperrt","verrouillé","bloqueado","bloqueado","مقفل","ロック中","未解锁"],
+  "Брелок на зеркале": ["Mirror charm","Spiegel-Anhänger","Breloque de rétroviseur","Colgante del espejo","Pingente do espelho","تعليقة المرآة","ミラーチャーム","后视镜挂饰"],
+  "Наклейка на стекле": ["Windshield sticker","Aufkleber an der Scheibe","Autocollant sur le pare-brise","Pegatina en el parabrisas","Adesivo no para-brisa","ملصق الزجاج الأمامي","ウインドウステッカー","挡风玻璃贴纸"],
+  "Слева": ["Left","Links","Gauche","Izquierda","Esquerda","يسار","左","左"],
+  "По центру": ["Center","Mitte","Centre","Centro","Centro","وسط","中央","居中"],
+  "Справа": ["Right","Rechts","Droite","Derecha","Direita","يمين","右","右"],
+  "Торпедо": ["Dashboard","Armaturenbrett","Planche de bord","Salpicadero","Painel","لوحة القيادة","ダッシュボード","仪表台"],
+  "Заводское": ["Stock","Serie","Origine","De serie","De fábrica","أصلي","純正","原厂"],
+  "Чёрное": ["Black","Schwarz","Noir","Negro","Preto","أسود","ブラック","黑色"],
+  "Графит": ["Graphite","Graphit","Graphite","Grafito","Grafite","جرافيت","グラファイト","石墨灰"],
+  "Бежевое": ["Beige","Beige","Beige","Beige","Bege","بيج","ベージュ","米色"],
+  "Коричневое": ["Brown","Braun","Marron","Marrón","Marrom","بني","ブラウン","棕色"],
+  "Красное": ["Red","Rot","Rouge","Rojo","Vermelho","أحمر","レッド","红色"],
+  "Синее": ["Blue","Blau","Bleu","Azul","Azul","أزرق","ブルー","蓝色"],
+  "Вставки": ["Trim","Zierleisten","Insert d’habitacle","Molduras","Apliques","الإطارات الداخلية","インテリアトリム","内饰饰条"],
+  "Заводские": ["Stock","Serie","Origine","De serie","De fábrica","أصلي","純正","原厂"],
+  "Серебро": ["Silver","Silber","Argent","Plata","Prata","فضي","シルバー","银色"],
+  "Карбон": ["Carbon","Carbon","Carbone","Carbono","Carbono","كربون","カーボン","碳纤维"],
+  "Дерево": ["Wood","Holz","Bois","Madera","Madeira","خشب","ウッド","木纹"],
+  "Сиденья": ["Seats","Sitze","Sièges","Asientos","Bancos","المقاعد","シート","座椅"],
+  "Чёрные": ["Black","Schwarz","Noir","Negro","Preto","أسود","ブラック","黑色"],
+  "Бежевые": ["Beige","Beige","Beige","Beige","Bege","بيج","ベージュ","米色"],
+  "Коричневые": ["Brown","Braun","Marron","Marrón","Marrom","بني","ブラウン","棕色"],
+  "Бордо": ["Bordeaux","Bordeaux","Bordeaux","Burdeos","Bordô","عنابي","ボルドー","酒红"],
+  "Синие": ["Blue","Blau","Bleu","Azul","Azul","أزرق","ブルー","蓝色"],
+  "Подсветка приборов": ["Gauge lighting","Instrumentenbeleuchtung","Éclairage des compteurs","Iluminación del cuadro","Iluminação do painel","إضاءة العدادات","メーター照明","仪表背光"],
+  "Штатная": ["Stock","Serie","Origine","De serie","De fábrica","أصلي","純正","原厂"],
+  "Тёплая": ["Warm","Warm","Chaude","Cálida","Quente","دافئة","ウォーム","暖色"],
+  "Холодная": ["Cool","Kalt","Froide","Fría","Fria","باردة","クール","冷色"],
+  "Спортивная": ["Sport","Sport","Sport","Deportiva","Esportiva","رياضية","スポーツ","运动"],
+  "Спорт": ["Sport","Sport","Sport","Sport","Esportiva","رياضية","スポーツ","运动"],
+  "Цвет швов": ["Stitch color","Nahtfarbe","Couleur des coutures","Color de costuras","Cor das costuras","لون الخياطة","ステッチの色","缝线颜色"],
+  "Штатный": ["Stock","Serie","Origine","De serie","De fábrica","أصلي","純正","原厂"],
+  "Логотип на руле": ["Steering wheel emblem","Lenkrad-Emblem","Logo du volant","Emblema del volante","Emblema do volante","شعار المقود","ステアリングのエンブレム","方向盘标志"],
+  "Без логотипа": ["No emblem","Ohne Emblem","Sans logo","Sin emblema","Sem emblema","بدون شعار","エンブレムなし","无标志"],
+  "Без знака": ["Plain","Ohne Zeichen","Sans logo","Sin logo","Sem logo","بدون شعار","なし","无标志"],
+  "−34°": ["−34°","−34°","−34°","−34°","−34°","−34°","−34°","−34°"],
+  "Снежинка": ["Snowflake","Schneeflocke","Flocon","Copo de nieve","Floco de neve","ندفة ثلج","雪花","雪花"],
   "Подготовка трассы…": ["Preparing the course…","Strecke wird vorbereitet…","Préparation du parcours…","Preparando el recorrido…","Preparando a pista…","جارٍ تجهيز المسار…","コースを準備中…","正在准备赛道…"],
   "Не удалось запустить 3D. Открой файл в Chrome с аппаратным ускорением WebGL 2.": ["Couldn’t start the 3D view. Open the file in Chrome with hardware acceleration enabled for WebGL 2.","Die 3D-Ansicht konnte nicht gestartet werden. Öffne die Datei in Chrome mit aktivierter Hardwarebeschleunigung für WebGL 2.","Impossible de lancer la 3D. Ouvrez le fichier dans Chrome avec l’accélération matérielle activée pour WebGL 2.","No se pudo iniciar la vista 3D. Abre el archivo en Chrome con la aceleración de hardware activada para WebGL 2.","Não foi possível iniciar a visualização 3D. Abra o arquivo no Chrome com a aceleração de hardware ativada para WebGL 2.","تعذّر تشغيل العرض ثلاثي الأبعاد. افتح الملف في Chrome بعد تفعيل تسريع الأجهزة لدعم WebGL 2.","3D表示を開始できませんでした。Chrome で WebGL 2 のハードウェア アクセラレーションを有効にしてファイルを開いてください。","无法启动 3D 画面。请在 Chrome 中启用 WebGL 2 硬件加速后打开文件。"],
   "На весь экран": ["Full screen","Vollbild","Plein écran","Pantalla completa","Tela cheia","ملء الشاشة","全画面","全屏"],
@@ -3129,6 +3250,78 @@ THE SOFTWARE.
     return writeStore(readStore().filter(function (r) { return r.id !== id; }));
   }
 
+  function fetchText(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    });
+  }
+  function modsBase() {
+    try {
+      var u = new URL("mods/", location.href);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+      return u;
+    } catch (e) { return null; }
+  }
+  function pullDir(base, dir) {
+    if (!/^[A-Za-z0-9._-]+$/.test(dir)) return Promise.reject(new Error("bad folder name"));
+    var root = new URL(encodeURIComponent(dir) + "/", base);
+    return fetchText(new URL("mod.json", root).href).then(function (txt) {
+      var raw = JSON.parse(txt);
+      var entry = String((raw && raw.entry) || "mod.js");
+      if (!/^[A-Za-z0-9._-]+\.js$/.test(entry)) throw new Error("bad entry name");
+      return fetchText(new URL(entry, root).href).then(function (code) {
+        return { dir: dir, manifest: raw, code: code, source: "folder: mods/" + dir };
+      });
+    });
+  }
+  function autoLoad() {
+    var base = modsBase();
+    if (!base || typeof fetch !== "function") return;
+    fetchText(new URL("index.json", base).href).then(function (txt) {
+      var idx = JSON.parse(txt);
+      var dirs = idx && Array.isArray(idx.mods) ? idx.mods : [];
+      return Promise.all(dirs.map(function (d) {
+        return pullDir(base, String(d)).catch(function (err) {
+          try { console.warn("[SeverMods] autoload: " + d + " skipped: " + ((err && err.message) || err)); } catch (e) {}
+          return null;
+        });
+      }));
+    }).then(function (items) {
+      if (!items) return;
+      var changed = false;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (!it) continue;
+        try {
+          var m = normalizeManifest(it.manifest);
+          var store = readStore(), cur = null;
+          for (var j = 0; j < store.length; j++) if (store[j].id === m.id) { cur = store[j]; break; }
+          if (cur && cur.code === it.code && cur.source === it.source) continue;
+          var wasOff = !!(cur && !cur.enabled);
+          install(it.manifest, it.code, it.source);
+          if (wasOff) setEnabled(m.id, false);
+          else if (cur && cur.addedAt) {
+            var kept = readStore();
+            for (var k = 0; k < kept.length; k++) if (kept[k].id === m.id) { kept[k].addedAt = cur.addedAt; break; }
+            writeStore(kept);
+          }
+          changed = true;
+        } catch (err) {
+          try { console.warn("[SeverMods] autoload: " + (it && it.dir) + " failed: " + ((err && err.message) || err)); } catch (e) {}
+        }
+      }
+      if (!changed) return;
+      var now = Date.now();
+      try {
+        var last = Number(sessionStorage.getItem("sever.autoload.reload")) || 0;
+        if (now - last < 5000) return;
+        sessionStorage.setItem("sever.autoload.reload", String(now));
+      } catch (e) {}
+      location.reload();
+    }).catch(function () {});
+  }
+
   window.SeverMods = {
     version: "1.0",
     api: API_VERSION,
@@ -3144,8 +3337,11 @@ THE SOFTWARE.
     setEnabled: setEnabled,
     remove: remove,
     extractManifest: extractManifest,
-    normalizeManifest: normalizeManifest
+    normalizeManifest: normalizeManifest,
+    autoLoad: autoLoad
   };
+  if (document.readyState === "complete") setTimeout(autoLoad, 0);
+  else window.addEventListener("load", autoLoad);
 })();
 </script>
 <script>(() => {
@@ -50607,7 +50803,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
         return update;
       }
     }
-    function buildWheelBmw(THREE, hub) {
+    function buildWheelBmw(THREE, hub, th) {
+      th = th || CABIN_THEMES.bmw.wheel;
       const root = new THREE.Group();
       root.name = "BMW \u2022 leather steering wheel";
       hub.add(root);
@@ -50670,7 +50867,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       });
       const grip = leather(1513241, 0.39, 0.62), pad = leather(2368293, 0.55, 1.05);
       const spoke = leather(1907999, 0.49, 0.95), vinyl = leather(1513242, 0.54, 0.67);
-      const rubber = mat(526345, 0.82), thread = mat(4999494, 0.68), blackChrome = mat(3618876, 0.26, 0.56);
+      const rubber = mat(526345, 0.82), thread = mat(th.thread, 0.68), blackChrome = mat(3618876, 0.26, 0.56);
       const bright = mat(12172995, 0.23, 0.74, { envMapIntensity: 1.04 });
       const add = (g, m, name) => {
         const mesh = new THREE.Mesh(g, m);
@@ -50763,6 +50960,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         }
       }
       finishCords(thread, "Cross stitches on inner rim");
+      th.threadMat = thread;
       turned([[32, -86], [40, -84], [42, -80], [42, -53], [50, -50], [52, -35], [50, -28]], rubber, "Steering boss");
       turned([[45, -56], [52, -53], [56, -47], [65, -41], [71, -31], [73, -21], [73, -15], [69, -11], [51, -9]], vinyl, "Horn bucket");
       ring(71.1, 1.2, -17, rubber, "Horn return gap");
@@ -51079,6 +51277,158 @@ float lampShadow(int i,vec3 p,vec3 n) {
           c.font = "bold 44px Arial, sans-serif";
           c.fillStyle = "#ffd34a";
           c.fillText("HF", 0, -136);
+        },
+        bmw(c, TAU) {
+          c.fillStyle = "#07090c";
+          c.fillRect(-256, -256, 512, 512);
+          const circle = (rad, stroke, width) => {
+            c.strokeStyle = stroke;
+            c.lineWidth = width;
+            c.beginPath();
+            c.arc(0, 0, rad, 0, TAU);
+            c.stroke();
+          };
+          for (let i = 0; i < 4; i++) {
+            c.fillStyle = i % 2 ? "#f1f3f5" : "#1675c5";
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.arc(0, 0, 151, i * TAU / 4, (i + 1) * TAU / 4);
+            c.closePath();
+            c.fill();
+          }
+          c.strokeStyle = "#c9ccd0";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(-151, 0);
+          c.lineTo(151, 0);
+          c.moveTo(0, -151);
+          c.lineTo(0, 151);
+          c.stroke();
+          circle(153, "#d7d9de", 5);
+          circle(247, "#a3abb0", 3);
+          circle(251, "#fafbfc", 3);
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.font = "900 88px Arial, sans-serif";
+          c.fillStyle = "#f8f8fa";
+          for (let j = 0; j < 3; j++) {
+            c.save();
+            c.rotate((j - 1) * 0.86);
+            c.translate(0, -196);
+            c.scale(1.05, 0.95);
+            c.fillText("BMW"[j], 0, 0);
+            c.restore();
+          }
+        },
+        none(c, TAU) {
+          const bg = c.createRadialGradient(0, -70, 20, 0, 0, 256);
+          bg.addColorStop(0, "#20242b");
+          bg.addColorStop(0.55, "#0d1014");
+          bg.addColorStop(1, "#040507");
+          c.fillStyle = bg;
+          c.fillRect(-256, -256, 512, 512);
+          c.strokeStyle = "#3a4048";
+          c.lineWidth = 8;
+          c.beginPath();
+          c.arc(0, 0, 236, 0, TAU);
+          c.stroke();
+          c.strokeStyle = "#14171c";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.arc(0, 0, 214, 0, TAU);
+          c.stroke();
+        },
+        north(c, TAU) {
+          const bg = c.createRadialGradient(0, -70, 20, 0, 0, 256);
+          bg.addColorStop(0, "#1d2c44");
+          bg.addColorStop(0.55, "#0b1526");
+          bg.addColorStop(1, "#03060c");
+          c.fillStyle = bg;
+          c.fillRect(-256, -256, 512, 512);
+          c.strokeStyle = "#cfd8e4";
+          c.lineWidth = 8;
+          c.beginPath();
+          c.arc(0, 0, 236, 0, TAU);
+          c.stroke();
+          c.strokeStyle = "#5d84b8";
+          c.lineWidth = 3;
+          c.beginPath();
+          c.arc(0, 0, 214, 0, TAU);
+          c.stroke();
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.font = "900 172px Arial, sans-serif";
+          c.fillStyle = "#f4f8fd";
+          c.fillText("\u221234\u00B0", 0, -6);
+          c.font = "bold 40px Arial, sans-serif";
+          c.fillStyle = "#9fc0e8";
+          c.fillText("SEVERNY LES", 0, 118);
+        },
+        snow(c, TAU) {
+          const bg = c.createRadialGradient(0, -70, 20, 0, 0, 256);
+          bg.addColorStop(0, "#22344e");
+          bg.addColorStop(0.55, "#0d1a2e");
+          bg.addColorStop(1, "#040912");
+          c.fillStyle = bg;
+          c.fillRect(-256, -256, 512, 512);
+          c.strokeStyle = "#cfd8e4";
+          c.lineWidth = 8;
+          c.beginPath();
+          c.arc(0, 0, 236, 0, TAU);
+          c.stroke();
+          c.strokeStyle = "#e8f2ff";
+          c.lineCap = "round";
+          for (let i = 0; i < 6; i++) {
+            c.save();
+            c.rotate(i * TAU / 6);
+            c.lineWidth = 14;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(0, -170);
+            c.stroke();
+            c.lineWidth = 9;
+            for (const [y, dx, dy] of [[-110, 44, -40], [-150, 26, -24]]) {
+              c.beginPath();
+              c.moveTo(0, y);
+              c.lineTo(-dx, y + dy);
+              c.stroke();
+              c.beginPath();
+              c.moveTo(0, y);
+              c.lineTo(dx, y + dy);
+              c.stroke();
+            }
+            c.restore();
+          }
+          c.fillStyle = "#e8f2ff";
+          c.beginPath();
+          c.arc(0, 0, 22, 0, TAU);
+          c.fill();
+        }
+      };
+      const glow = {
+        warm: {
+          hot: "#ffe4b8", orange: "#ffbe7a", small: "#dd9858", red: "#ff4a1a", zone: "#ff4a10", zoneHot: "#ff8a40",
+          accent1: "#ffb060", accent2: "#cf8a4c", accent3: "#d99a58", accent4: "#cf8a4c", badgeColor: "#ff8a3a",
+          faceGrad: [[0, "#0a0502"], [0.49, "#120a04"], [0.83, "#1c1006"], [0.956, "#0d0703"], [1, "#140b05"]],
+          ringColor: "#4a2410", tachRing: "#241007", fuelArc: "#ff5a1a", tempArc: "#ffb050", tickMinor: "#f0a050", subLabel: "#f5b878",
+          enamel: ["#0a0604", "#17100a", "#0c0806"],
+          lit: [2.8, 1.95, 1.0], needle: ["#7a2a08", "#ff5a10", "#ff9a50", "#ffe3b8"], needleLit: [2.6, 1.55, 0.9], hubRing: "#5a3520"
+        },
+        cold: {
+          hot: "#f2f9ff", orange: "#a8d4ff", small: "#6aa2d8", red: "#ff3a2a", zone: "#d8200c", zoneHot: "#ff5a3a",
+          accent1: "#8fc6ff", accent2: "#4f86c4", accent3: "#7fb3e8", accent4: "#4f86c4", badgeColor: "#5ab0ff",
+          faceGrad: [[0, "#02040a"], [0.49, "#050a14"], [0.83, "#09182c"], [0.956, "#04101e"], [1, "#071626"]],
+          ringColor: "#14345a", tachRing: "#0e1e33", fuelArc: "#e0301a", tempArc: "#5ac8ff", tickMinor: "#8fc0f0", subLabel: "#9fc8f0",
+          enamel: ["#05080f", "#0d1624", "#080c14"],
+          lit: [1.7, 2.1, 2.7], needle: ["#0e2a5a", "#2a8aff", "#6fc0ff", "#e0f4ff"], needleLit: [1.6, 2.0, 2.6], hubRing: "#2a4466"
+        },
+        sport: {
+          hot: "#fff4f0", orange: "#ff8a6a", small: "#d05a4a", red: "#ff2012", zone: "#ff1a10", zoneHot: "#ff4a30",
+          accent1: "#ff7a5a", accent2: "#c4442c", accent3: "#e85a3a", accent4: "#c4442c", badgeColor: "#ff3a22",
+          faceGrad: [[0, "#0a0202"], [0.49, "#140404"], [0.83, "#260808"], [0.956, "#120303"], [1, "#1c0606"]],
+          ringColor: "#5a1410", tachRing: "#2a0a08", fuelArc: "#ff2a1a", tempArc: "#ff7a5a", tickMinor: "#ff8a6a", subLabel: "#ff9a7a",
+          enamel: ["#0c0404", "#1c0808", "#0e0505"],
+          lit: [2.85, 1.4, 1.25], needle: ["#7a1008", "#ff2a10", "#ff6a40", "#ffd8c0"], needleLit: [2.6, 1.35, 1.2], hubRing: "#5a2018"
         }
       };
       const wheel = (o) => Object.assign({
@@ -51157,6 +51507,17 @@ float lampShadow(int i,vec3 p,vec3 n) {
           enamel: ["#080402", "#140b05", "#0a0502"],
           lit: [2.7, 1.85, 1.2],
           needle: ["#6e0d04", "#ff2a0a", "#ff4024", "#ffc4a8"], needleLit: [2.6, 1.12, 0.96], hubRing: "#563526"
+        },
+        bmw: {
+          back: "#070707",
+          hot: "#ff9f66", orange: "#ff804a", small: "#dc693c", red: "#ff3920",
+          zone: "#c0210b", zoneHot: "#ff8b57",
+          faceGrad: [[0, "#040202"], [0.49, "#060301"], [0.83, "#090302"], [0.956, "#050202"], [1, "#070303"]],
+          ringColor: "#38150d", tachRing: "#170906", fuelArc: "#ae270f", tempArc: "#57758f",
+          tickMinor: "#d96939", subLabel: "#da7c4c", accent1: "#c77345", accent2: "#945031",
+          enamel: ["#070606", "#100d0d", "#080808"],
+          lit: [2.62, 1.11, 1.03],
+          needle: ["#731b08", "#fb3909", "#ff8d50", "#ffddac"], needleLit: [2.25, 1.58, 1.53], hubRing: "#563526"
         }
       };
       const stacks = {
@@ -51167,6 +51528,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
       };
       const out = {};
       for (const key of ["evo", "subaru", "audi", "lancia"]) out[key] = { wheel: wheels[key], cluster: clusters[key], stack: stacks[key] };
+      out.bmw = { wheel: wheel({ emblem: emblems.bmw, emblemName: "BMW enamel roundel" }), cluster: clusters.bmw };
+      out.emblems = emblems;
+      out.glow = glow;
       return out;
     })();
     function buildWheelEvo(THREE, hub, th) {
@@ -51325,6 +51689,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         }
       }
       finishCords(thread, "Cross stitches on inner rim");
+      th.threadMat = thread;
       turned([[32, -86], [40, -84], [42, -80], [42, -53], [50, -50], [52, -35], [50, -28]], rubber, "Steering boss");
       turned([[45, -56], [52, -53], [56, -47], [65, -41], [71, -31], [73, -21], [73, -15], [69, -11], [51, -9]], vinyl, "Horn bucket");
       ring(71.1, 1.2, -17, rubber, "Horn return gap");
@@ -51431,7 +51796,8 @@ float lampShadow(int i,vec3 p,vec3 n) {
       }, enamel, th.emblemName, true);
       return root;
     }
-    function buildClusterBmw(THREE, cluster) {
+    function buildClusterBmw(THREE, cluster, th) {
+      th = th || CABIN_THEMES.bmw.cluster;
       const scale = 7, tau = Math.PI * 2, deg = Math.PI / 180;
       const frame = new THREE.Group();
       frame.scale.set(1e-3, 1e-3, 42e-5);
@@ -51453,7 +51819,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       }
       const main = paint(324, 134);
       let g = main;
-      const hot = "#ff9f66", orange = "#ff804a", small = "#dc693c", red = "#ff3920";
+      const hot = th.hot, orange = th.orange, small = th.small, red = th.red;
       function rect(x, y, w2, h2, c) {
         g.fillStyle = c;
         g.fillRect(x, y, w2, h2);
@@ -51522,12 +51888,12 @@ float lampShadow(int i,vec3 p,vec3 n) {
           text(s[i], l + w2 * 0.49, y + (i === s.length - 1 ? 0.09 : 0), h2 * 0.91, pale ? "#34180e" : "#f19563", 0.83, "Courier New");
         }
       }
-      rect(-162, -67, 324, 134, "#070707");
+      rect(-162, -67, 324, 134, th.back);
       const gauges = [[-51, -8, 46], [51, -8, 46], [-125, 14, 20], [125, 14, 20]];
       for (const [x, y, r] of gauges) {
         local(x, y, () => {
-          grad(0, 0, r + 0.12, [[0, "#040202"], [0.49, "#060301"], [0.83, "#090302"], [0.956, "#050202"], [1, "#070303"]]);
-          ring(r - 1, 0, 360, 0.32, "#38150d");
+          grad(0, 0, r + 0.12, th.faceGrad);
+          ring(r - 1, 0, 360, 0.32, th.ringColor);
         });
       }
       local(-51, -8, () => {
@@ -51541,29 +51907,29 @@ float lampShadow(int i,vec3 p,vec3 n) {
         }
         for (let k = 1; k < 15; k++) {
           const t = -131 + 262 * k * 16.0934 / 240;
-          tick(27.5, t, k % 2 ? 1.05 : 1.75, 0.41, "#d96939");
-          if (k % 2 === 0) label(k * 10, 23.1, t, 3.3, "#da7c4c", 0.75);
+          tick(27.5, t, k % 2 ? 1.05 : 1.75, 0.41, th.tickMinor);
+          if (k % 2 === 0) label(k * 10, 23.1, t, 3.3, th.subLabel, 0.75);
         }
         counter(0, -11.6, "183626", 4.38, 6.1, false);
         counter(0, 11.1, "3046", 4.53, 5.75, true);
         text("km/h", 0, 26.8, 4.45, orange, 0.89);
-        text("MPH", 0, 31.7, 2.4, "#c77345", 0.91);
-        text("VDO", 0, 38.8, 2.05, "#945031", 0.96);
+        text("MPH", 0, 31.7, 2.4, th.accent1, 0.91);
+        text("VDO", 0, 38.8, 2.05, th.accent2, 0.96);
       });
       local(51, -8, () => {
-        ring(40.15, 85, 110, 5.31, "#c0210b");
+        ring(40.15, 85, 110, 5.31, th.zone);
         for (let i = 0; i < 6; i++) tick(42.85, 85 + i * 4.4, 5.5, 0.9, red);
         for (let k = 0; k <= 28; k++) {
           const t = -111 + 221 * k / 28;
           if (k % 4 === 0) {
-            tick(43, t, 7.23, 1.55, k === 28 ? "#ff8b57" : hot);
+            tick(43, t, 7.23, 1.55, k === 28 ? th.zoneHot : hot);
             label(k / 4, 31.7, t, 7.05, hot, 0.89);
           } else if (k % 2 === 0) tick(43, t, 4.25, 0.875, orange);
           else tick(43, t, 1.7, 0.45, small);
         }
         text("1/min", 0, -16, 3.91, orange, 0.93);
         text("x 1000", 0, -11.4, 3.9, orange, 0.93);
-        ring(40, 132, 228, 7, "#170906");
+        ring(40, 132, 228, 7, th.tachRing);
         for (let k = 0; k <= 20; k++) {
           const t = 226 - 92 * k / 20;
           tick(42, t, k % 5 === 0 ? 5.4 : 2.6, k % 5 === 0 ? 1.02 : 0.42, k % 5 === 0 ? hot : orange);
@@ -51572,7 +51938,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         text("l/100 km", 0, 24, 2.94, orange, 0.8);
       });
       local(-125, 14, () => {
-        ring(16.7, -63, -52, 3.4, "#ae270f");
+        ring(16.7, -63, -52, 3.4, th.fuelArc);
         for (let k = 0; k <= 4; k++) tick(17.9, -62 + k * 31, k % 2 === 0 ? 4.6 : 2.56, k % 2 === 0 ? 1.25 : 0.85, hot);
         label("0", 10.8, -65, 3.44);
         label("1/2", 10.77, 0, 3.64);
@@ -51586,7 +51952,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
         segment(2.35, 0, 2.35, -2, 0.61, orange);
       });
       local(125, 14, () => {
-        ring(16.43, -65, -46, 3.95, "#57758f");
+        ring(16.43, -65, -46, 3.95, th.tempArc);
         ring(16.41, 46, 65, 3.92, red);
         for (let i = -1; i <= 1; i++) tick(18.35, 30 * i, i === 0 ? 5 : 3.85, 1.06, hot);
         segment(-1.3, -7, -1.3, -1, 1.07, orange);
@@ -51610,9 +51976,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
       const face = paint(324, 134);
       g = face;
       const enamel = g.createLinearGradient(0, -67, 0, 67);
-      enamel.addColorStop(0, "#070606");
-      enamel.addColorStop(0.48, "#100d0d");
-      enamel.addColorStop(1, "#080808");
+      enamel.addColorStop(0, th.enamel[0]);
+      enamel.addColorStop(0.48, th.enamel[1]);
+      enamel.addColorStop(1, th.enamel[2]);
       rect(-162, -67, 324, 134, enamel);
       let seed = 64073;
       const rnd2 = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
@@ -51688,7 +52054,7 @@ float lampShadow(int i,vec3 p,vec3 n) {
       function unlit(ctx, opts = {}) {
         return new THREE.MeshBasicMaterial({ map: map(ctx), toneMapped: false, ...opts });
       }
-      addMesh(new THREE.PlaneGeometry(324, 134), unlit(main, { color: new THREE.Color(2.62, 1.11, 1.03) }), -5, "Illuminated instrument faces");
+      addMesh(new THREE.PlaneGeometry(324, 134), unlit(main, { color: new THREE.Color(th.lit[0], th.lit[1], th.lit[2]) }), -5, "Illuminated instrument faces");
       const plate = new THREE.Shape();
       plate.moveTo(-162, -67);
       plate.lineTo(-162, 67);
@@ -51755,9 +52121,9 @@ float lampShadow(int i,vec3 p,vec3 n) {
         g.shadowBlur = 10;
         g.shadowOffsetX = 5;
         g.shadowOffsetY = 9;
-        segment(0, tail, 0, -length, width * 1.05, "#731b08");
+        segment(0, tail, 0, -length, width * 1.05, th.needle[0]);
         g.shadowOffsetX = g.shadowOffsetY = 0;
-        g.shadowColor = "#fb3909";
+        g.shadowColor = th.needle[1];
         g.shadowBlur = 17;
         g.beginPath();
         g.moveTo(-width * 0.78, tail);
@@ -51765,14 +52131,14 @@ float lampShadow(int i,vec3 p,vec3 n) {
         g.lineTo(width * 0.28, -length);
         g.lineTo(width * 0.78, tail);
         g.closePath();
-        g.fillStyle = "#ff8d50";
+        g.fillStyle = th.needle[2];
         g.fill();
         g.shadowBlur = 0;
-        segment(0, tail - 0.35, 0, -length, 0.49 * width, "#ffddac");
+        segment(0, tail - 0.35, 0, -length, 0.49 * width, th.needle[3]);
         const r = diameter * 0.5;
         grad(0, 0, r, [[0, "#211b18"], [0.75, "#160d0a"], [0.86, "#361c12"], [0.93, "#140c08"], [1, "#080505"]]);
-        ring(r * 0.79, -73, 29, 0.28, "#563526");
-        const m = unlit(g, { color: new THREE.Color(2.25, 1.58, 1.53), transparent: true, depthWrite: false, alphaTest: 8e-3 });
+        ring(r * 0.79, -73, 29, 0.28, th.hubRing);
+        const m = unlit(g, { color: new THREE.Color(th.needleLit[0], th.needleLit[1], th.needleLit[2]), transparent: true, depthWrite: false, alphaTest: 8e-3 });
         const p = addMesh(geom, m, z, name);
         p.position.x = x;
         p.position.y = -y;
@@ -54274,8 +54640,16 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
     const trinketOwned = (id) => { if (id === "fir" || id === "none") return true; const b = ACHV_BOOK(); return !!(b.unlocked && b.unlocked[id]); };
     const seenCount = () => { const b = ACHV_BOOK(); return CARS_SEEN_ALL.filter((k) => b.seen && b.seen[k]).length; };
     const cabinBook = () => { try { const v = JSON.parse(localStorage.getItem("sever.cabin") || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
-    const readCabin = (car) => { const e = cabinBook()[car] || {}; return { trinket: TRINKETS.indexOf(e.trinket) >= 0 ? e.trinket : "fir" }; };
-    const saveCabin = (car, entry) => { const book = cabinBook(); book[car] = { trinket: TRINKETS.indexOf(entry.trinket) >= 0 ? entry.trinket : "fir" }; try { localStorage.setItem("sever.cabin", JSON.stringify(book)); } catch {} };
+    const CABIN_DASH = { stock: null, black: [0x0c0d0f, 0.62, 0.02], graphite: [0x2f343b, 0.58, 0.06], beige: [0xb39b7c, 0.72, 0.01], brown: [0x5a3823, 0.62, 0.01], red: [0x6e181c, 0.56, 0.02], blue: [0x1b2d4f, 0.58, 0.02] };
+    const CABIN_INSERT = { stock: null, silver: [0xb9c0c8, 0.3, 0.78], carbon: [0x16181c, 0.34, 0.28], wood: [0x6b3f1e, 0.42, 0.06], red: [0x8c1c20, 0.36, 0.1], blue: [0x1a3a7a, 0.36, 0.1] };
+    const CABIN_SEAT = { stock: null, black: [0x0d0e10, 0.56, 0.02], beige: [0xb89f80, 0.66, 0.01], brown: [0x6b4126, 0.58, 0.01], bordeaux: [0x5c1218, 0.52, 0.01], blue: [0x1c3055, 0.56, 0.01] };
+    const CABIN_SEAM = { stock: null, white: 0xf2f0ea, red: 0xc0201c, yellow: 0xe8c21e, blue: 0x2248a8 };
+    const CABIN_FIELDS = { tPos: ["left", "center", "right"], sPos: ["left", "center", "right"], dash: ["stock", "black", "graphite", "beige", "brown", "red", "blue"], insert: ["stock", "silver", "carbon", "wood", "red", "blue"], seat: ["stock", "black", "beige", "brown", "bordeaux", "blue"], glow: ["stock", "warm", "cold", "sport"], seam: ["stock", "white", "red", "yellow", "blue"], emblem: ["stock", "none", "north", "snow"] };
+    const CABIN_DEFAULT = { trinket: "fir", tPos: "center", sPos: "left", dash: "stock", insert: "stock", seat: "stock", glow: "stock", seam: "stock", emblem: "stock" };
+    const CABIN_OPT_NAMES = { tPos: { left: "Слева", center: "По центру", right: "Справа" }, sPos: { left: "Слева", center: "По центру", right: "Справа" }, dash: { stock: "Заводское", black: "Чёрное", graphite: "Графит", beige: "Бежевое", brown: "Коричневое", red: "Красное", blue: "Синее" }, insert: { stock: "Заводские", silver: "Серебро", carbon: "Карбон", wood: "Дерево", red: "Красный", blue: "Синий" }, seat: { stock: "Заводские", black: "Чёрные", beige: "Бежевые", brown: "Коричневые", bordeaux: "Бордо", blue: "Синие" }, glow: { stock: "Штатная", warm: "Тёплая", cold: "Холодная", sport: "Спортивная" }, seam: { stock: "Штатный", white: "Белый", red: "Красный", yellow: "Жёлтый", blue: "Синий" }, emblem: { stock: "Штатный", none: "Без логотипа", north: "−34°", snow: "Снежинка" } };
+    const CABIN_OPT_CHIPS = { glow: { stock: "Штатная", warm: "Тёплая", cold: "Холодная", sport: "Спорт" }, emblem: { stock: "Штатный", none: "Без знака", north: "−34°", snow: "Снежинка" } };
+    const readCabin = (car) => { const e = cabinBook()[car] || {}, out = { trinket: TRINKETS.indexOf(e.trinket) >= 0 ? e.trinket : CABIN_DEFAULT.trinket }; for (const f in CABIN_FIELDS) out[f] = CABIN_FIELDS[f].indexOf(e[f]) >= 0 ? e[f] : CABIN_DEFAULT[f]; return out; };
+    const saveCabin = (car, entry) => { const book = cabinBook(), out = { trinket: TRINKETS.indexOf(entry.trinket) >= 0 ? entry.trinket : CABIN_DEFAULT.trinket }; for (const f in CABIN_FIELDS) out[f] = CABIN_FIELDS[f].indexOf(entry[f]) >= 0 ? entry[f] : CABIN_DEFAULT[f]; book[car] = out; try { localStorage.setItem("sever.cabin", JSON.stringify(book)); } catch {} };
     function unlockAchv(id) {
       if (!TRINKET_NAMES[id] || id === "fir" || id === "none" || trinketOwned(id)) return false;
       const b = ACHV_BOOK(); b.unlocked = b.unlocked || {}; b.unlocked[id] = 1; ACHV_SAVE(b);
@@ -54306,10 +54680,10 @@ varying vec3 P,N;void main(){gl_FragColor=vec4(winterFog(vec3(.113,.087,.074)*wi
       if (!L) return;
       const cab = readCabin(activeCar), trk = trinketOwned(cab.trinket) ? cab.trinket : "fir";
       const p = readPaint(activeCar), num = p.num === "none" ? "34" : p.num;
-      const sig = activeCar + "|" + trk + "|" + num;
+      const sig = activeCar + "|" + trk + "|" + num + "|" + cab.tPos + "|" + cab.sPos + "|" + cab.dash + "|" + cab.insert + "|" + cab.seat + "|" + cab.glow + "|" + cab.seam + "|" + cab.emblem;
       if (L.sig === sig) return;
       L.sig = sig;
-      L.setTrinket(trk, num);
+      if (L.applyLook) L.applyLook(cab, trk, num); else L.setTrinket(trk, num);
     }
     const garageAudio = { running: false, rpm: 0, gas: 0, engine: "bmw" };
     const PHOTO = { where: "", prev: "run", az: 0, el: 0.16, dist: 5.4, msgT: 0, drag: null, save: null, exit: null };
@@ -58300,7 +58674,7 @@ vec4 wipeMarks(vec2 p){
       swing();
       return swing;
     }
-    function buildTrinkets(T2, swing, glassBase) {
+    function buildTrinkets(T2, swing, glassBase, lookCfg) {
       const tree = swing.tree;
       const goldMat = new T2.MeshStandardMaterial({ color: 0xc9a24c, roughness: 0.36, metalness: 0.72, emissive: 0x6b5220, emissiveIntensity: 0.55 });
       const darkRed = new T2.MeshStandardMaterial({ color: 0x7d1116, roughness: 0.84, metalness: 0.02, emissive: 0x4a0c10, emissiveIntensity: 0.7 });
@@ -58409,6 +58783,59 @@ vec4 wipeMarks(vec2 p){
         skTex.needsUpdate = true;
       }
       const firParts = swing.firParts || [];
+      const mount = tree.parent, mountX = mount.position.x;
+      const TRINKET_X = { left: -0.062, center: 0, right: 0.062 };
+      const STICKER_X = { left: -0.225, center: 0.326, right: 0.726 };
+      const cfg = lookCfg || {};
+      const MAT_ORIG = {}, PAL = { dash: CABIN_DASH, insert: CABIN_INSERT, seat: CABIN_SEAT };
+      for (const id of ["dash", "insert", "seat"]) {
+        const m = cfg[id];
+        if (m) MAT_ORIG[id] = { m, color: m.color.getHex(), rough: m.roughness, metal: m.metalness };
+      }
+      function paintMat(id, key) {
+        const o = MAT_ORIG[id];
+        if (!o) return;
+        const p = key && PAL[id] ? PAL[id][key] : null;
+        if (!p) { o.m.color.setHex(o.color); o.m.roughness = o.rough; o.m.metalness = o.metal; }
+        else { o.m.color.setHex(p[0]); o.m.roughness = p[1]; o.m.metalness = p[2]; }
+      }
+      const kit = cfg.kit, glowCache = {}, EMBLEM_MAT = {}, EMBLEM_STATE = {};
+      function rimEmblem(car) {
+        if (EMBLEM_MAT[car] !== undefined) return EMBLEM_MAT[car];
+        let found = null;
+        const rr = cfg.rims && cfg.rims[car];
+        if (rr) rr.traverse((o) => {
+          if (found || !o.isMesh) return;
+          const mm = o.material;
+          if (mm && mm.isMeshPhysicalMaterial && mm.clearcoat === 1 && mm.map && mm.map.image && typeof mm.map.image.getContext === "function") found = mm;
+        });
+        EMBLEM_MAT[car] = found;
+        return found;
+      }
+      function paintEmblem(car, id) {
+        if (EMBLEM_STATE[car] === id) return;
+        EMBLEM_STATE[car] = id;
+        const mm = rimEmblem(car);
+        if (!mm) return;
+        const th = CABIN_THEMES[car] && CABIN_THEMES[car].wheel;
+        const fn = th && (id === "stock" ? th.emblem : CABIN_THEMES.emblems[id]);
+        if (!fn) return;
+        const cv = mm.map.image, cg = cv.getContext("2d");
+        cg.save();
+        cg.setTransform(1, 0, 0, 1, 0, 0);
+        cg.clearRect(0, 0, cv.width, cv.height);
+        cg.translate(cv.width / 2, cv.height / 2);
+        fn(cg, Math.PI * 2);
+        cg.restore();
+        mm.map.needsUpdate = true;
+      }
+      function clusterFor(car, glow) {
+        if (!kit) return null;
+        if (!glow || glow === "stock" || !CABIN_THEMES.glow[glow] || !kit.base[car]) return kit.instruments[car] || null;
+        const key = car + ":" + glow;
+        if (!glowCache[key]) glowCache[key] = kit.make[car](Object.assign({}, kit.base[car], CABIN_THEMES.glow[glow]));
+        return glowCache[key];
+      }
       function setTrinket(kind, num) {
         for (const m of firParts) m.visible = kind === "fir";
         pennant.visible = kind === "pennant";
@@ -58417,8 +58844,28 @@ vec4 wipeMarks(vec2 p){
         sticker.visible = kind === "sticker";
         if (kind === "sticker") drawSticker(num);
       }
+      const look = { sig: "", instrument: null, setTrinket };
+      look.syncCluster = function (car) {
+        if (!kit) return;
+        const upd = clusterFor(car, readCabin(car).glow);
+        for (const kk in kit.instruments) kit.instruments[kk].frame.visible = kit.instruments[kk] === upd;
+        for (const k in glowCache) glowCache[k].frame.visible = glowCache[k] === upd;
+        look.instrument = upd;
+      };
+      look.applyLook = function (cab, kind, num) {
+        setTrinket(kind, num);
+        mount.position.x = mountX + (TRINKET_X[cab.tPos] || 0);
+        sticker.position.x = STICKER_X[cab.sPos] != null ? STICKER_X[cab.sPos] : STICKER_X.left;
+        paintMat("dash", cab.dash);
+        paintMat("insert", cab.insert);
+        paintMat("seat", cab.seat);
+        const wh = CABIN_THEMES[activeCar] && CABIN_THEMES[activeCar].wheel;
+        if (wh && wh.threadMat) { const sh = CABIN_SEAM[cab.seam]; wh.threadMat.color.setHex(sh != null ? sh : wh.thread); }
+        paintEmblem(activeCar, cab.emblem);
+        look.syncCluster(activeCar);
+      };
       setTrinket("fir", "34");
-      return { sig: "", setTrinket };
+      return look;
     }
     const glassCentre = 0.326;
     function glassTop(x) {
@@ -58914,8 +59361,9 @@ vec4 wipeMarks(vec2 p){
       const dials = group(dash, driverAxisX, 0.895, -0.688);
       dials.rotation.x = -0.215;
       box(dials, black, 0, 0, -0.045, 0.355, 0.154, 0.075, 0.025);
-      const instrumentUpdate = buildClusterBmw(T, dials), instruments = { bmw: instrumentUpdate };
+      const instrumentUpdate = buildClusterBmw(T, dials, CABIN_THEMES.bmw.cluster), instruments = { bmw: instrumentUpdate };
       for (const kc of ["evo", "subaru", "audi", "lancia"]) instruments[kc] = buildClusterEvo(T, dials, CABIN_THEMES[kc].cluster);
+      const clusterKit = { instruments, base: { bmw: CABIN_THEMES.bmw.cluster, evo: CABIN_THEMES.evo.cluster, subaru: CABIN_THEMES.subaru.cluster, audi: CABIN_THEMES.audi.cluster, lancia: CABIN_THEMES.lancia.cluster }, make: { bmw: (th) => buildClusterBmw(T, dials, th), evo: (th) => buildClusterEvo(T, dials, th), subaru: (th) => buildClusterEvo(T, dials, th), audi: (th) => buildClusterEvo(T, dials, th), lancia: (th) => buildClusterEvo(T, dials, th) } };
       for (let side of [-1, 1]) box(dash, rubber, driverAxisX + 0.178 * side, 0.882, -0.681, 0.032, 0.133, 0.107, 0.012, 0.02, 0, 0.13 * side);
       for (const side of [-1, 1]) {
         const slot = group(dash, driverAxisX + side * 0.208, 0.858, -0.68);
@@ -58989,7 +59437,7 @@ vec4 wipeMarks(vec2 p){
           g2.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
         }
       }
-      const rim = buildWheelBmw(T, hub), rims = { bmw: rim }, moveHands = buildArms(T, c, {});
+      const rim = buildWheelBmw(T, hub, CABIN_THEMES.bmw.wheel), rims = { bmw: rim }, moveHands = buildArms(T, c, {});
       for (const kc of ["evo", "subaru", "audi", "lancia"]) rims[kc] = buildWheelEvo(T, hub, CABIN_THEMES[kc].wheel);
       const worn = /* @__PURE__ */ new Set();
       for (const rr of Object.values(rims)) rr.traverse((o) => {
@@ -59257,7 +59705,7 @@ vec4 wipeMarks(vec2 p){
       glassBase.rotation.x = paneTilt;
       const wipers = fitWipers(glassBase, box, barrel, black, trim, rubber, steel);
       const swing = hangFir(T, mirror, finish);
-      cabinLook = buildTrinkets(T, swing, glassBase);
+      cabinLook = buildTrinkets(T, swing, glassBase, { dash: soft, insert: trim, seat: cushion, rims, kit: clusterKit });
       const makeSun = (size) => {
         let a = new T.DirectionalLight(16777215, 1);
         a.castShadow = true;
@@ -59332,7 +59780,7 @@ vec4 wipeMarks(vec2 p){
         const { t, s, x, sorted, body } = state;
         poseDriver(state);
         swing();
-        (instruments[activeCar] || instruments.evo)(t, state.speed * 3.6, state.rpm, state.gas || 0);
+        ((cabinLook && cabinLook.instrument) || instruments[activeCar] || instruments.evo)(t, state.speed * 3.6, state.rpm, state.gas || 0);
         const phase = bladePhase(t);
         for (let i = 0; i < 2; i++) wipers[i].rotation.z = bladeRest + sweepAngle[i] * phase;
         shellQ.setFromEuler(shellAxes.set(state.roadPitch + state.bodyPitch, -body, state.roadRoll + state.bodyRoll, "YXZ"));
@@ -59399,8 +59847,8 @@ vec4 wipeMarks(vec2 p){
           const on = kk === key;
           rims[kk].visible = on;
           stacks[kk].visible = on;
-          instruments[kk].frame.visible = on;
         }
+        if (cabinLook && cabinLook.syncCluster) cabinLook.syncCluster(key); else for (const kk in instruments) instruments[kk].frame.visible = kk === key;
       };
       applyCarVisual(activeCar);
       updateCar2.pose = poseDriver;
@@ -66248,7 +66696,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       garage = (() => {
         const el = get("garage"), view = get("garageView");
         let open = false, ready = false, viewing = "bmw", yaw = 0.52, dragging = null, releasedAt = 0, raf = 0, lastT = 0, gl = null, lampSel = "warm", tyreSel = "std", pane = "look", photoOn = false, pEl = 0.12, pDist = 6.4;
-        const eng = { on: false, phase: "off", t: 0, rpm: 0, gas: 0, boost: 0 };
+        const eng = { on: false, phase: "off", t: 0, rpm: 0, gas: 0, boost: 0, want: false };
         const CARS = {
           bmw: { name: "BMW E34", cls: "Седан · задний привод", sub: "Классика с атмосферным R6", engine: "2.5 л · R6", drive: "Задний", mass: "1445 кг", top: "150 км/ч", gears: "5-ступенчатая МКПП", title: "BMW E34 · задний привод" },
           evo: { name: "Lancer Evolution IX", cls: "Седан · полный привод", sub: "Турбина, полный привод и характер ралли", engine: "2.0 л · Turbo · R4", drive: "Полный", mass: "1430 кг", top: "215 км/ч", gears: "5-ступенчатая МКПП", title: "Lancer Evolution IX · полный привод" },
@@ -67292,7 +67740,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           get("garageClass").textContent = tr(info.cls);
           get("garageName").textContent = info.name;
           get("garageSub").textContent = tr(info.sub);
-          get("garageEngine").textContent = tr(info.engine);
+          get("garageEngineSpec").textContent = tr(info.engine);
           get("garageDrive").textContent = tr(info.drive);
           get("garageMass").textContent = tr(info.mass);
           get("garageTop").textContent = tr(info.top);
@@ -67336,6 +67784,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
           const ch = get("garageCabinHint");
           if (ch) ch.textContent = tr(TRINKET_HINTS[ce.trinket]) + (ce.trinket === "kopeck" && !trinketOwned("kopeck") ? " (" + seenCount() + "/5)" : "");
+          for (const s of el.querySelectorAll("[data-cabin-label]")) s.textContent = tr(s.getAttribute("data-cabin-label"));
+          for (const b of el.querySelectorAll("[data-cabin]")) {
+            const f = b.getAttribute("data-cabin"), v = b.getAttribute("data-val");
+            const nm = tr((CABIN_OPT_NAMES[f] && CABIN_OPT_NAMES[f][v]) || v), chip = CABIN_OPT_CHIPS[f] && CABIN_OPT_CHIPS[f][v];
+            b.setAttribute("aria-pressed", String(v === ce[f]));
+            b.title = nm; b.setAttribute("aria-label", nm);
+            if (!b.classList.contains("garageSwatch")) b.textContent = chip ? tr(chip) : nm;
+          }
           const gpb = get("garagePhoto");
           if (gpb) { const sp = gpb.querySelector("span"); if (sp) sp.textContent = tr("Фото"); gpb.title = tr("Фоторежим") + " · T"; gpb.setAttribute("aria-label", tr("Фоторежим")); }
           if (photoOn) photoLabels();
@@ -67353,7 +67809,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           }
           if (rb) {
             rb.textContent = tr("Перегазовать");
-            rb.title = tr("Перегазовать");
+            rb.title = tr("Перегазовать") + " · W";
             rb.disabled = !eng.on;
           }
         }
@@ -67362,6 +67818,8 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           if (!tachG) return;
           const g = tachG, W = tachCv.width, H = tachCv.height, cx = W / 2, cy = 92, R = 78;
           g.clearRect(0, 0, W, H);
+          tachCv.dataset.rpm = String(Math.round(Math.max(0, eng.rpm)));
+          tachCv.dataset.phase = eng.phase;
           const es = CAR_SPECS[viewing] || CAR_SPECS.bmw, turbo = viewing !== "bmw";
           const maxR = es.maxRpm || 6750, on = eng.on, rpm = Math.max(0, eng.rpm);
           const redFrom = Math.round(maxR * 0.82 / 500) * 500;
@@ -67420,7 +67878,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           garageAudio.engine = viewing;
         }
         function engQuiet() {
-          eng.on = false; eng.phase = "off"; eng.t = 0; eng.rpm = 0; eng.gas = 0; eng.boost = 0;
+          eng.on = false; eng.phase = "off"; eng.t = 0; eng.rpm = 0; eng.gas = 0; eng.boost = 0; eng.want = false;
           engAudio();
           audioDrive.sync();
           labels();
@@ -67436,14 +67894,19 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         }
         function engStop() {
           if (!eng.on) return;
-          eng.on = false; eng.phase = "off"; eng.t = 0; eng.gas = 0;
+          eng.on = false; eng.phase = "off"; eng.t = 0; eng.gas = 0; eng.want = false;
           engAudio();
           audioDrive.sync();
           labels();
         }
         function engRev() {
-          if (!eng.on || eng.phase === "crank" || eng.phase === "off") return;
+          if (!eng.on || eng.phase === "off") return;
           eng.phase = "blip"; eng.t = 0;
+        }
+        function engGas(down) {
+          if (!open) return;
+          eng.want = !!down;
+          if (down && !eng.on) engStart();
         }
         function show(key, resetYaw) {
           const next = CARS[key] ? key : "bmw";
@@ -67473,20 +67936,26 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             if (eng.phase === "crank") {
               eng.gas = 0.06;
               eng.rpm = Math.max(0, 140 + 70 * Math.sin(eng.t * 44) + 300 * (eng.t / 0.5));
-              if (eng.t > 0.5) { eng.phase = "blip"; eng.t = 0; }
-            } else if (eng.phase === "blip") {
-              if (eng.t < 0.42) {
+              if (eng.t > 0.5) { eng.phase = eng.want ? "hold" : "blip"; eng.t = 0; }
+            } else if (eng.phase === "hold") {
+              eng.gas = 0.86;
+              eng.rpm += (top - eng.rpm) * Math.min(1, edt * 7);
+              if (!eng.want) { eng.phase = "release"; eng.t = 0; }
+            } else if (eng.phase === "blip" || eng.phase === "release") {
+              if (eng.phase === "blip" && eng.t < 0.42) {
                 const u = eng.t / 0.42;
-                eng.rpm = idle + (top - idle) * (1 - (1 - u) * (1 - u));
+                eng.rpm = Math.max(eng.rpm, idle + (top - idle) * (1 - (1 - u) * (1 - u)));
                 eng.gas = 0.86;
               } else {
-                eng.rpm = idle + (top - idle) * Math.exp(-(eng.t - 0.42) * 3.1);
+                eng.rpm = idle + Math.max(0, eng.rpm - idle) * Math.exp(-edt * 3.1);
                 eng.gas = 0.05;
               }
-              if (eng.t > 1.45) { eng.phase = "idle"; eng.t = 0; }
+              if (eng.want) { eng.phase = "hold"; eng.t = 0; }
+              else if (eng.phase === "blip" ? eng.t > 1.45 : eng.rpm - idle < 18) { eng.phase = "idle"; eng.t = 0; }
             } else {
               eng.gas = 0;
               eng.rpm = idle + (es.idleWobble || 14) * Math.sin(eng.t * 11) + 5 * Math.sin(eng.t * 39 + 1.3);
+              if (eng.want) { eng.phase = "hold"; eng.t = 0; }
             }
             const want = turbo ? Math.max(0, Math.min(1, (eng.rpm - 2900) / 2500)) * eng.gas : 0;
             eng.boost += (want - eng.boost) * (turbo ? 4.2 : 0) * edt;
@@ -67661,6 +68130,14 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
           saveCabin(viewing, cur);
           labels();
         }
+        function setCabinOption(field, value) {
+          if (!CABIN_FIELDS[field] || CABIN_FIELDS[field].indexOf(value) < 0) return;
+          const cur = readCabin(viewing);
+          cur[field] = value;
+          saveCabin(viewing, cur);
+          dirty = true;
+          labels();
+        }
         function photoCam() {
           const eff = Math.min(pEl, Math.asin(Math.max(0.02, Math.min(0.98, 1.75 / pDist))));
           const ce2 = Math.cos(eff), se2 = Math.sin(eff);
@@ -67809,6 +68286,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         for (const b of el.querySelectorAll("[data-paint]")) b.addEventListener("click", () => setPaint("color", b.getAttribute("data-paint")));
         for (const b of el.querySelectorAll("[data-num]")) b.addEventListener("click", () => setPaint("num", b.getAttribute("data-num")));
         for (const b of el.querySelectorAll("[data-trinket]")) b.addEventListener("click", () => setTrinket(b.getAttribute("data-trinket")));
+        for (const b of el.querySelectorAll("[data-cabin]")) b.addEventListener("click", () => setCabinOption(b.getAttribute("data-cabin"), b.getAttribute("data-val")));
         for (const b of el.querySelectorAll(".garagePaneTabs button")) {
           b.setAttribute("data-label", b.textContent);
           b.addEventListener("click", () => { pane = b.getAttribute("data-pane"); labels(); });
@@ -67816,7 +68294,7 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
         click("garageEngine", () => { if (eng.on) engStop(); else engStart(); });
         click("garageRev", () => engRev());
         click("garageChoose", choose);
-        return { get open() { return open; }, get photo() { return photoOn; }, get ready() { return ready; }, labels, step, close: closeGarage, enterPhoto, exitPhoto, photoSave: photoSaveShot, orbit: photoOrbit, refreshCabin: () => { if (open && !photoOn) labels(); } };
+        return { get open() { return open; }, get photo() { return photoOn; }, get ready() { return ready; }, gas: engGas, labels, step, close: closeGarage, enterPhoto, exitPhoto, photoSave: photoSaveShot, orbit: photoOrbit, refreshCabin: () => { if (open && !photoOn) labels(); } };
       })();
       modsPanel = (() => {
         const el = get("mods"), listEl = get("modsList"), emptyEl = get("modsEmpty"), msgEl = get("modsMsg"), urlEl = get("modsUrl"), filesEl = get("modsFiles");
@@ -68113,6 +68591,11 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
             if (!e.repeat) garage.close();
             return;
           }
+          if (e.code === "KeyW") {
+            e.preventDefault();
+            if (!e.repeat) garage.gas(true);
+            return;
+          }
           if (e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "KeyA" || e.code === "KeyD") {
             e.preventDefault();
             if (!e.repeat) garage.step(e.code === "ArrowLeft" || e.code === "KeyA" ? -1 : 1);
@@ -68233,9 +68716,11 @@ ${phoneLayout ? `         for(int i=0;i<6;i++){
       watchWindow("keyup", (e) => {
         keys.delete(e.code);
         if (e.code === "KeyE" && modWipers) modWipers.keyUp(e, mode);
+        if (e.code === "KeyW" && garage?.open) garage.gas(false);
       });
       watchWindow("blur", () => {
         if (modWipers) modWipers.cancelPress();
+        if (garage?.open) garage.gas(false);
         unfocus();
       });
       watchDocument("visibilitychange", () => {
