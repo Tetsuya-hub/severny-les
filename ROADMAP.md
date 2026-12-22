@@ -1,6 +1,6 @@
 # Дорожная карта · Северный лес — версия с гаражом и пятью машинами
 
-Документ описывает будущие обновления локальной версии `minus-34.html` (ветка `evo-second-car`, форк [Tetsuya-hub/severny-les](https://github.com/Tetsuya-hub/severny-les/tree/evo-second-car), PR [#3](https://github.com/imperatoranton/severny-les/pull/3) в оригинальный репозиторий).
+Документ описывает будущие обновления локальной версии `minus-34.html` (ветка `evo-second-car`, неофициальный форк [Tetsuya-hub/severny-les](https://github.com/Tetsuya-hub/severny-les/tree/evo-second-car), PR [#3](https://github.com/imperatoranton/severny-les/pull/3) в оригинальный репозиторий). Условия использования оригинальной игры — в [LICENSE](LICENSE), сторонние компоненты — в [THIRD_PARTY.md](THIRD_PARTY.md), права и статус форка — в разделе README «Условия использования и права».
 
 ## Уже готово
 
