@@ -7,7 +7,7 @@
   var finiteCache = { key: "", pts: null, minX: 0, maxX: 0, len: 0 };
 
   var CSS = [
-    "#" + ID + "{position:absolute;right:var(--track-pad,clamp(18px,3.55vw,84px));top:50%;transform:translateY(-50%);width:clamp(104px,min(24vw,29dvh),152px);aspect-ratio:1;border-radius:19px;overflow:hidden;pointer-events:none;z-index:3;background:radial-gradient(125% 105% at 50% 0%,#182330d9 0%,#0a1018cc 56%,#070b10db 100%);border:1px solid #ffffff24;box-shadow:0 14px 34px #00000099,inset 0 1px 0 #ffffff14;backdrop-filter:blur(9px) saturate(1.1);-webkit-backdrop-filter:blur(9px) saturate(1.1)}",
+    "#" + ID + "{position:absolute;right:var(--track-pad,clamp(18px,3.55vw,84px));top:50%;transform:translateY(-50%);width:clamp(104px,min(24vw,29dvh),152px);aspect-ratio:1;border-radius:19px;overflow:hidden;pointer-events:none;z-index:3;background:radial-gradient(125% 105% at 50% 0%,#182330d9 0%,#0a1018cc 56%,#070b10db 100%);border:1px solid #ffffff24;box-shadow:0 14px 34px #00000099,inset 0 1px 0 #ffffff14}",
     "#" + ID + ":after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff0d,inset 0 -22px 28px #00000052;pointer-events:none}",
     "#" + ID + " canvas{position:absolute;inset:0;width:100%;height:100%;display:block}",
     ".handheld .north.drive #" + ID + "{right:var(--edgeR);top:calc(50% + 2px)}",
